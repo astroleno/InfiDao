@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { betaCaps, betaModelCeiling, betaPaceDelay, betaParentMatches, betaScopeMatches, betaSnapshot,
@@ -16,8 +21,75 @@ const poetry = await loadBetaPoetry(load);
 const cohort = await loadBetaCohort(release, core, poetry);
 const timings = Object.fromEntries(stageTimingKeys.map((key, index) => [key, index + 1]));
 const validStages = { status: 'valid', ms: timings };
-const passing = (word, rawReadable = 5000, normalizedReadable = rawReadable) => ({ position: word.id, outcome: 'pass',
+const passing = (word, rawReadable = 5000, normalizedReadable = rawReadable) => ({ position: word.id, sent: true, outcome: 'pass',
   ms: { rawReadable, normalizedReadable }, arrivalMode: 'auto', stageTiming: validStages });
+
+test('CLI interruption preserves completed and in-flight evidence with private atomic files', { timeout: 10000 }, async () => {
+  const moduleUrl = new URL('./probe-flow-beta.mjs', import.meta.url).href;
+  const run = `
+    import { betaEvidence, handleBetaInterrupt, writeBetaEvidence } from ${JSON.stringify(moduleUrl)};
+    const report = JSON.parse(process.env.FLOW_BETA_TEST_REPORT);
+    report.ownerClaims = new Map([['C01', 'fixture-owner-hash'], ['C02', 'fixture-cookie']]);
+    const lifecycle = handleBetaInterrupt(report, () => new Promise(() => {}), 100);
+    lifecycle.signal.addEventListener('abort', () => process.stdout.write('blocked\\n'));
+    writeBetaEvidence(report.output, 'checkpoint.json', betaEvidence(report));
+    process.stdout.write('ready\\n');
+    setInterval(() => {}, 1000);
+  `;
+  const interruptionCases = [
+    ['SIGINT', 130, 'C02', 'open', 'default_open', 'not_attempted'],
+    ['SIGTERM', 143, 'C06', 'branch', 'expiration_check', 'not_attempted'],
+    ['SIGINT', 130, 'C02', 'branch', 'word_branch', 'unverified'],
+    ['SIGKILL', null, 'C06', 'open', 'source_restart', 'unverified'],
+  ];
+  for (const [signal, status, position, operation, role, outcome] of interruptionCases) {
+    const directory = await mkdtemp(join(tmpdir(), 'flow-beta-signal-test-'));
+    const fixture = { output: directory, cohort, roots: {}, attempts: [{ ...passing(cohort[0]), token: 'fixture-token',
+      selection: { ...cohort[0].selection, requestId: 'fixture-request' } }], activePosition: position,
+    dispatches: { [position]: [{ operation, role, state: 'in_flight', at: '2026-11-29T00:00:00Z',
+      owner: 'fixture-owner', chainId: 'fixture-chain', requestId: 'fixture-request' }] },
+    blocked: { requestId: 'fixture-request' }, sent: { session: 2, open: 1, branch: 1 }, viewport: { width: 390, height: 844, dpr: 3 } };
+    const child = spawn(process.execPath, ['--input-type=module', '--eval', run], {
+      env: { ...process.env, FLOW_BETA_TEST_REPORT: JSON.stringify(fixture) }, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    const ready = new Promise(resolve => child.stdout.on('data', chunk => {
+      stdout += chunk;
+      if (stdout.includes('ready\n')) resolve();
+    }));
+    const exited = once(child, 'close');
+    try {
+      assert.equal(await Promise.race([ready.then(() => true), exited.then(() => stderr)]), true);
+      assert.ok(child.kill(signal));
+      assert.deepEqual(await exited, [status, status === null ? signal : null]);
+      const file = status === null ? 'checkpoint.json' : 'result.json';
+      const raw = await readFile(join(directory, file), 'utf8');
+      const evidence = JSON.parse(raw);
+      assert.equal((await stat(join(directory, file))).mode & 0o777, 0o600);
+      assert.ok((await readdir(directory)).every(name => !name.endsWith('.tmp')));
+      assert.doesNotMatch(raw, /fixture-(?:owner|cookie|chain|request|token)/);
+      assert.equal(evidence.distinctOwners, 2);
+      assert.equal(evidence.summary.gate, 'incomplete');
+      assert.equal(evidence.summary.cases.length, 23);
+      assert.equal(evidence.summary.cases[0].outcome, 'pass');
+      assert.equal(evidence.attempts[0].ms.normalizedReadable, 5000);
+      const interrupted = evidence.summary.cases.find(item => item.id === position);
+      assert.equal(interrupted.outcome, outcome);
+      assert.deepEqual(interrupted.dispatch[0], { operation, role, state: 'in_flight', at: '2026-11-29T00:00:00Z' });
+      assert.equal(evidence.summary.cases[2].outcome, 'not_attempted');
+      assert.equal(evidence.summary.core.attempted, outcome === 'unverified' ? 2 : 1);
+      if (status !== null) {
+        assert.equal(evidence.interruption, signal);
+        assert.match(stdout, /blocked/);
+      }
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      await rm(directory, { recursive: true, force: true });
+    }
+  }
+});
 
 test('locks 20 distinct words across four canonical openings and P1–P3 across three poetry authorities', async () => {
   assert.equal(cohort.length, 23);
@@ -65,13 +137,13 @@ test('requires a witnessed denominator, terminal phase metadata, complete succes
   assert.equal(summarizeBeta(report).core.phases.planMs.p50, 1);
   report.attempts[0].ms.normalizedReadable = 9001;
   assert.equal(summarizeBeta(report).gate, 'fail');
-  report.attempts[0] = { position: 'C01', outcome: 'relation_failure', stageTiming: { status: 'valid', ms: { ...timings, reviewToFirstQuoteMs: null } } };
-  for (let i = 1; i < 5; i++) report.attempts[i] = { position: cohort[i].id, outcome: 'relation_failure', stageTiming: validStages };
+  report.attempts[0] = { position: 'C01', sent: true, outcome: 'relation_failure', stageTiming: { status: 'valid', ms: { ...timings, reviewToFirstQuoteMs: null } } };
+  for (let i = 1; i < 5; i++) report.attempts[i] = { position: cohort[i].id, sent: true, outcome: 'relation_failure', stageTiming: validStages };
   assert.equal(summarizeBeta(report).core.outcomes.pass, 15);
   assert.equal(summarizeBeta(report).gate, 'fail');
   report.attempts[1] = passing(cohort[1]);
   assert.equal(summarizeBeta(report).gate, 'pass');
-  report.attempts[2] = { position: 'C03', outcome: 'service_error' };
+  report.attempts[2] = { position: 'C03', sent: true, outcome: 'service_error' };
   assert.equal(summarizeBeta(report).checks.noServiceErrors, false);
   report.attempts[3] = { ...passing(cohort[3]), stageTiming: { status: 'absent' } };
   assert.equal(summarizeBeta(report).gate, 'incomplete');
@@ -79,6 +151,20 @@ test('requires a witnessed denominator, terminal phase metadata, complete succes
   report.attempts.pop();
   assert.equal(summarizeBeta(report).poetry.denominator, 3);
   assert.equal(summarizeBeta(report).poetry.outcomes.not_attempted, 1);
+});
+
+test('preparation service failures count once and leave the point unattempted', () => {
+  const report = { cohort, roots: { C01: { serviceError: true } },
+    dispatches: { C01: [{ role: 'default_open' }], C06: [{ role: 'expiration_check' }] },
+    attempts: [{ position: 'C01', sent: false, outcome: 'service_error' },
+      { position: 'C06', sent: false, outcome: 'service_error', status: 503 }] };
+  const result = summarizeBeta(report);
+  assert.equal(result.core.attempted, 0);
+  assert.equal(result.core.outcomes.not_attempted, 20);
+  assert.equal(result.core.outcomes.service_error, 0);
+  assert.equal(result.preparationServiceErrors, 2);
+  assert.equal(result.serviceErrors, 2);
+  assert.equal(result.checks.noServiceErrors, false);
 });
 
 test('stops owner reuse across positions even when the expiry and signature change', () => {
@@ -108,13 +194,13 @@ test('real browser heading recovers an authentic local stale response and measur
   { skip: !localOrigin, timeout: 120_000 }, async () => {
     assert.match(localOrigin, /^http:\/\/127\.0\.0\.1:\d+$/);
     const url = localOrigin + '/InfiDao';
-    const browser = await chromium.launch({ headless: true });
+    const browser = await chromium.launch({ channel: 'chromium', headless: true });
     const projection = { source: load('src/lib/flow-browser/classic-display-projector.cjs').toString(),
       data: JSON.parse(load('src/lib/flow-browser/classic-display.generated.json')) };
     try {
       for (const word of [cohort.find(word => word.id === 'C06'), cohort.find(word => word.id === 'P2')]) {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3,
-          reducedMotion: 'reduce', serviceWorkers: 'block' });
+          serviceWorkers: 'block' });
         try {
           const page = await context.newPage();
           await page.addInitScript({ content: browserProbeScript(1000, projection) });
@@ -160,7 +246,7 @@ test('real browser heading recovers an authentic local stale response and measur
           }, { parent, word, anchorId, chainId: record.chain.chainId });
           permits.push({ op: 'branch', selection: word.selection, parentId: parent.id, chainId: record.chain.chainId, packs: word.packs },
             { op: 'restart', selection: word.selection, restartFrom: sourceRestartFor(word), packs: word.packs });
-          await hitButton(page, button);
+          await hitButton(page, button, true);
           let expiry;
           try {
             await page.waitForFunction(() => window.flowPublicProbe.calls.some(call => call.request.op === 'branch' && call.end),

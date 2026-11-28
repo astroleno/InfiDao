@@ -8,8 +8,9 @@ import { parseArgs, isDeepStrictEqual as equal } from 'node:util';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import classicText from '../shared/flow/classic-text.js';
-import { betaCaps, betaModelCeiling, betaPaceDelay, betaPacing, betaParentMatches, betaScopeMatches, betaServiceError, betaSnapshot,
-  claimBetaOwner, loadBetaCohort, loadBetaPoetry, preloadBetaSnapshot, sourceRestartFor, stageTimingKeys, summarizeBeta } from './probe-flow-beta.mjs';
+import { betaCaps, betaEvidence, betaModelCeiling, betaPaceDelay, betaPacing, betaParentMatches, betaScopeMatches, betaServiceError, betaSnapshot,
+  claimBetaOwner, handleBetaInterrupt, loadBetaCohort, loadBetaPoetry, preloadBetaSnapshot, sourceRestartFor, stageTimingKeys,
+  writeBetaEvidence } from './probe-flow-beta.mjs';
 
 const origin = 'https://aitoshuu.me';
 const cdn = 'https://assets.aitoshuu.me';
@@ -472,11 +473,12 @@ async function browserSlot(browser, owner, report, label) {
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
-    if (['GET', 'HEAD'].includes(method) && [origin, cdn].includes(url.origin)) return route.continue();
     const reject = kind => {
       report.blocked[kind] = (report.blocked[kind] || 0) + 1;
       return route.abort('blockedbyclient');
     };
+    if (report.interruption) return reject('interrupted');
+    if (['GET', 'HEAD'].includes(method) && [origin, cdn].includes(url.origin)) return route.continue();
     if (method !== 'POST' || url.origin !== origin || url.search ||
         !['/api/flow', '/api/flow/session'].includes(url.pathname)) return reject('other');
     let body;
@@ -511,11 +513,22 @@ async function browserSlot(browser, owner, report, label) {
       return reject('owner');
     }
     if (report.stop || slot.permit !== parentPermit || permit.sent || report.sent[body.op] >= report.caps[body.op]) return reject('cap');
+    let dispatch;
     if (report.beta) {
       const identity = claimBetaOwner(report.ownerClaims, label, owners[0].value);
       if (identity !== 'accepted') {
         report.stop = identity === 'duplicate' ? 'Anonymous owner already used for another position' : 'Anonymous identity missing or changed';
         return reject('owner');
+      }
+      const records = report.dispatches[label] ??= [];
+      dispatch = { operation: body.op, role: permit.op === 'restart' ? 'source_restart' : permit.restart ? 'expiration_check' :
+        permit.op === 'open' ? 'default_open' : 'word_branch', state: 'in_flight', at: new Date().toISOString() };
+      records.push(dispatch);
+      try { report.checkpoint(); }
+      catch {
+        records.pop();
+        report.stop = 'Pre-dispatch checkpoint failed';
+        return reject('evidence');
       }
     }
     slot.owner = owners[0];
@@ -525,7 +538,17 @@ async function browserSlot(browser, owner, report, label) {
     report.wireIds?.add(body.requestId);
     if (report.beta) report.flowPostTimes.push(performance.now());
     permit.signal?.();
-    return route.continue();
+    if (!dispatch) return route.continue();
+    try {
+      await route.continue();
+      dispatch.state = 'released';
+      dispatch.releasedAt = new Date().toISOString();
+    } catch {
+      dispatch.state = 'dispatch_uncertain';
+      if (!report.interruption) report.stop ??= 'Flow dispatch could not be confirmed';
+    }
+    try { report.checkpoint(); }
+    catch { report.stop ??= 'Post-dispatch checkpoint failed'; }
   });
   const projection = loadDisplayProjection(report.release);
   if (projection) await page.addInitScript({ content: browserProbeScript(postDoneMs, projection) });
@@ -556,8 +579,26 @@ export async function trustedBlank(page) {
   return point;
 }
 
-export async function hitButton(page, locator) {
+export async function hitButton(page, locator, settleQuote = false) {
   await locator.waitFor({ state: 'attached', timeout: 4500 });
+  if (settleQuote) {
+    await locator.evaluate(el => el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
+    const element = await locator.elementHandle();
+    try {
+      await page.waitForFunction(async el => {
+        const heading = el.closest('[data-flow-heading]');
+        const panel = heading?.closest('[data-flow-viewport]');
+        const ready = () => document.visibilityState === 'visible' && panel && !panel.hasAttribute('data-flow-rising') &&
+          heading.dataset.inkPhase === 'settled' && heading.dataset.entryPhase === 'settled' && !el.closest('[data-flow-bent]') &&
+          !el.closest('[data-flow-stream][data-pending="true"]');
+        if (!ready()) return false;
+        const before = el.getBoundingClientRect();
+        await new Promise(done => requestAnimationFrame(done));
+        const after = el.getBoundingClientRect();
+        return ready() && Math.abs(before.x - after.x) < 0.5 && Math.abs(before.y - after.y) < 0.5;
+      }, element, { timeout: 12000 });
+    } finally { await element.dispose(); }
+  }
   const point = await locator.evaluate(el => {
     el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     const rect = el.getBoundingClientRect();
@@ -815,7 +856,7 @@ async function tryBranch(slot, word, report, corpus, cold, beta) {
   let postDoneScreenshot;
   let checkpoint = 'restoring root';
   try {
-    await page.bringToFront();
+    if (!report.beta) await page.bringToFront();
     if (await page.evaluate(() => history.state?.flowPathId) !== slot.rootPath) {
       await page.goBack({ timeout: 8000 });
       await page.waitForFunction(path => history.state?.flowPathId === path, slot.rootPath, { timeout: 8000 });
@@ -842,7 +883,7 @@ async function tryBranch(slot, word, report, corpus, cold, beta) {
       buttonIndex: word.buttonIndex, cohort: !!report.cohort, beta: !!beta, restartFrom: permit.restart?.restartFrom });
     armed = true;
     slot.permit = permit;
-    attempt.pointer = await hitButton(page, button);
+    attempt.pointer = await hitButton(page, button, !!beta);
     await page.waitForFunction(() => window.flowPublicProbe.clicks.slice(window.flowPublicProbe.target.clickIndex).some(click => click.kind === 'word'),
       null, { timeout: 4000 });
     const deadline = Date.now() + 95000;
@@ -1004,7 +1045,10 @@ async function runBetaCohort(browser, report, corpus, beta, blind) {
   for (const word of report.cohort) {
     if (report.stop) break;
     const delay = betaPaceDelay(report.flowPostTimes, performance.now());
-    if (delay) await wait(delay);
+    if (delay) await wait(delay, undefined, { signal: beta.signal });
+    if (report.stop) break;
+    report.activePosition = word.id;
+    report.checkpoint();
     const slot = await browserSlot(browser, undefined, report, word.id);
     try {
       const defaultRoot = word.prepare === 'public-default-open';
@@ -1021,14 +1065,22 @@ async function runBetaCohort(browser, report, corpus, beta, blind) {
       if (attempt.outcome === 'pass') blind.push({ id: word.id, word: word.word, from: blindFrame(slot.parent),
         to: { ...blindFrame(result.final), meaning: result.final.meaning } });
     } finally {
-      await slot.context.close();
+      try {
+        if (!report.interruption) {
+          delete report.activePosition;
+          report.checkpoint();
+          writeBetaEvidence(report.output, 'blind.json', blind);
+        }
+      } finally { await slot.context.close(); }
     }
   }
 }
 
-async function liveRun(report, corpus, beta) {
+async function liveRun(report, corpus, beta, onBrowser) {
   const blind = [];
-  const browser = await chromium.launch({ headless: false });
+  const browser = await chromium.launch({ ...(beta ? { channel: 'chromium' } : {}),
+    headless: Boolean(beta), handleSIGINT: !beta, handleSIGTERM: !beta });
+  onBrowser?.(browser);
   try {
     if (beta) return await runBetaCohort(browser, report, corpus, beta, blind);
     if (report.cohort) {
@@ -1111,7 +1163,7 @@ async function liveRun(report, corpus, beta) {
   } finally {
     await browser.close();
     // Blind-review inputs intentionally omit route, timing, and outcome.
-    await writeFile(resolve(report.output, 'blind.json'), JSON.stringify(blind, null, 2) + '\n', { mode: 0o600 });
+    if (!beta) await writeFile(resolve(report.output, 'blind.json'), JSON.stringify(blind, null, 2) + '\n', { mode: 0o600 });
   }
 }
 
@@ -1119,10 +1171,10 @@ async function main() {
   const config = options();
   if (config.help) {
     console.log('Dry: node scripts/probe-flow-public.mjs [--commit <git-sha>] [--release <release-id>] [--entry-sha <sha256>] [--output <new-dir>]');
-    console.log('Live: add --live and supply all four options. Chromium uses a foreground 390 × 844 viewport.');
+    console.log('Live: add --live and supply all four options. Chromium uses a 390 × 844 viewport.');
     console.log('Add --cold-only to limit a live run to one fresh root and one cold 静 branch.');
     console.log('Add --cohort <10-20> to predeclare distinct cold positions and test each in a fresh anonymous context.');
-    console.log('Add --beta-baseline for the fixed 20 core plus 3 poetry positions. Independent anonymous readings, at most 107 model calls.');
+    console.log('Add --beta-baseline for headless Chromium and per-position checkpoints across 20 core plus 3 poetry positions. At most 107 model calls.');
     return;
   }
   const release = await verifyRelease(config);
@@ -1134,6 +1186,8 @@ async function main() {
     sent: { session: 0, open: 0, branch: 0 },
     roots: {}, attempts: [], blocked: {}, started: new Date().toISOString(), output: config.output };
   if (config.output) await mkdir(config.output, { mode: 0o700 });
+  let browser;
+  const interruption = betaBaseline ? handleBetaInterrupt(report, () => browser?.close()) : null;
   try {
     if (config.live) {
       const core = betaBaseline ? new Map() : null;
@@ -1148,7 +1202,12 @@ async function main() {
         report.wireIds = new Set();
         report.ownerClaims = new Map();
         report.flowPostTimes = [];
-        beta = { core, poetry: poetry.rows };
+        report.dispatches = Object.create(null);
+        report.checkpoint = () => {
+          if (!report.interruption) writeBetaEvidence(report.output, 'checkpoint.json', betaEvidence(report));
+        };
+        beta = { core, poetry: poetry.rows, signal: interruption.signal };
+        report.checkpoint();
         const { data } = await (await publicGet(origin + '/api/flow/content-packs')).json();
         report.contentPacks = Object.fromEntries((Array.isArray(data) ? data : []).filter(pack => ['core', 'poetry'].includes(pack.id))
           .map(pack => [pack.id, { available: pack.available === true, version: pack.version }]));
@@ -1163,28 +1222,34 @@ async function main() {
         await writeFile(resolve(config.output, 'cohort.json'), frozen, { flag: 'wx', mode: 0o600 });
       }
       await writeFile(resolve(config.output, 'run.lock'), 'Production probe started\n', { flag: 'wx', mode: 0o600 });
-      await liveRun(report, corpus, beta);
+      await liveRun(report, corpus, beta, opened => { browser = opened; });
     }
-  } catch (error) {
-    report.stop ??= betaBaseline && error instanceof Error && !error.message.includes('\n')
-      ? error.message : 'Corpus, browser, or evidence operation failed';
-    process.exitCode = 1;
+  } catch {
+    if (!report.interruption) {
+      report.stop ??= 'Corpus, browser, or evidence operation failed';
+      process.exitCode = 1;
+    }
   } finally {
-    report.finished = new Date().toISOString();
-    report.summary = betaBaseline ? report.cohort ? summarizeBeta(report) : { gate: 'incomplete' } : summarize(report);
-    if (betaBaseline && report.summary.gate !== 'pass') process.exitCode ||= report.summary.gate === 'incomplete' ? 2 : 1;
-    if (config.live && !betaBaseline && !report.reuse) report.reuse = { eligible: 0, reason: report.stop || 'Complete comparable roots unavailable' };
-    delete report.wireIds;
-    if (report.ownerClaims) report.distinctOwners = report.ownerClaims.size;
-    delete report.ownerClaims;
-    delete report.flowPostTimes;
-    delete report.output;
-    const json = JSON.stringify(report, null, 2) + '\n';
-    if (config.output) {
-      const output = resolve(config.output, 'result.json');
-      await writeFile(output, json, { mode: 0o600 });
-      console.log('Saved ' + output);
-    } else process.stdout.write(json);
+    if (!report.interruption) {
+      report.finished = new Date().toISOString();
+      if (betaBaseline) {
+        const final = betaEvidence(report);
+        if (final.summary.gate !== 'pass') process.exitCode ||= final.summary.gate === 'incomplete' ? 2 : 1;
+        writeBetaEvidence(config.output, 'result.json', final);
+        console.log('Saved ' + resolve(config.output, 'result.json'));
+      } else {
+        report.summary = summarize(report);
+        if (config.live && !report.reuse) report.reuse = { eligible: 0, reason: report.stop || 'Complete comparable roots unavailable' };
+        delete report.output;
+        const json = JSON.stringify(report, null, 2) + '\n';
+        if (config.output) {
+          const output = resolve(config.output, 'result.json');
+          await writeFile(output, json, { mode: 0o600 });
+          console.log('Saved ' + output);
+        } else process.stdout.write(json);
+      }
+    }
+    interruption?.dispose();
   }
 }
 

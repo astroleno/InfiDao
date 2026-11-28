@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { closeSync, fsyncSync, openSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual as equal } from 'node:util';
@@ -202,8 +203,12 @@ export function summarizeBeta(report) {
   const attempts = new Map(report.attempts.map(item => [item.position, item]));
   const cases = report.cohort.map(word => {
     const attempt = attempts.get(word.id);
+    const dispatch = report.dispatches?.[word.id];
+    const measured = attempt?.sent || dispatch?.some(item => ['word_branch', 'source_restart'].includes(item.role));
+    const outcome = !measured ? 'not_attempted' : attempt?.outcome && attempt.outcome !== 'not_attempted' ? attempt.outcome : 'unverified';
     return { id: word.id, pack: word.pack, wireOperation: word.wireOperation,
-      outcome: attempt?.outcome ?? 'not_attempted', attempt, reason: attempt?.interrupted || report.roots[word.id]?.reason || undefined };
+      outcome, attempt, dispatch,
+      reason: attempt?.interrupted || report.roots[word.id]?.reason || undefined };
   });
   const measure = group => {
     const eligible = group.filter(item => item.outcome === 'pass');
@@ -224,7 +229,8 @@ export function summarizeBeta(report) {
   const poetry = measure(cases.filter(item => item.pack === 'poetry'));
   const branches = measure(cases.filter(item => item.wireOperation === 'branch'));
   const coreRestarts = measure(cases.filter(item => item.pack === 'core' && item.wireOperation === 'open/restartFrom'));
-  const preparationServiceErrors = Object.values(report.roots).filter(root => root.serviceError).length;
+  const preparationServiceErrors = cases.filter(item => report.roots[item.id]?.serviceError ||
+    item.outcome === 'not_attempted' && item.attempt?.outcome === 'service_error').length;
   const serviceErrors = core.outcomes.service_error + poetry.outcomes.service_error + preparationServiceErrors;
   const timing = core.normalizedReadableMs;
   const missingEvidence = core.outcomes.unverified + poetry.outcomes.unverified ||
@@ -235,4 +241,96 @@ export function summarizeBeta(report) {
   return { gate: !checks.fullyAttempted || !checks.completeEvidence ? 'incomplete' : Object.values(checks).every(Boolean) ? 'pass' : 'fail',
     checks, serviceErrors, preparationServiceErrors, core, poetry, branches, coreRestarts,
     cases: cases.map(({ attempt: _attempt, ...item }) => item) };
+}
+
+const pick = (object, keys) => object && Object.fromEntries(keys.filter(key => Object.hasOwn(object, key)).map(key => [key, object[key]]));
+const describeFrame = frame => pick(frame, ['sourceId', 'source', 'chapter', 'corpusVersion', 'textHash', 'start', 'end', 'quote']);
+const describeStages = timing => timing && { status: timing.status, ms: pick(timing.ms, stageTimingKeys) };
+const describePoint = point => pick(point, ['x', 'y']);
+const wireStates = ['in_flight', 'released', 'dispatch_uncertain'];
+
+export function betaEvidence(report) {
+  const roots = Object.fromEntries((report.cohort || []).filter(word => report.roots[word.id]).map(({ id }) => {
+    const root = report.roots[id];
+    return [id, { ...pick(root, ['preparation', 'sessionStatus', 'status', 'error', 'serviceError', 'reason', 'ready', 'sent', 'reflectionSha256']),
+      blank: describePoint(root.blank), stageTiming: describeStages(root.stageTiming) }];
+  }));
+  const attempts = report.attempts.map(attempt => ({ ...pick(attempt, ['position', 'root', 'word', 'expectedRoute', 'wireOperation', 'sent', 'trustedWord',
+    'trustedGo', 'status', 'relation', 'route', 'error', 'checkedCorpus', 'firstEvent', 'arrivalMode', 'outcome', 'interrupted', 'screenshot']),
+  first: describeFrame(attempt.first), final: describeFrame(attempt.final), stageTiming: describeStages(attempt.stageTiming),
+  selection: pick(attempt.selection, ['start', 'end', 'textHash', 'corpusVersion']),
+  expirationCheck: pick(attempt.expirationCheck, ['sent', 'status', 'code', 'verified']), trustedMouse: describePoint(attempt.trustedMouse),
+  geometry: attempt.geometry && { ...pick(attempt.geometry, ['ink', 'obstructed', 'hintVisible', 'hintObstructed', 'edges']),
+    bounds: pick(attempt.geometry.bounds, ['top', 'bottom', 'left', 'right']), glyphs: pick(attempt.geometry.glyphs, ['count', 'visible']) },
+  events: attempt.events?.filter(event => ['head', 'progress', 'frame', 'done', 'error'].includes(event)),
+  ms: pick(attempt.ms, ['request', 'firstQuote', 'goAvailable', 'go', 'rawReadable', 'readableConfirmed',
+    'frame', 'done', 'goDwell', 'readableMinusGoDwell', 'normalizedReadable']) }));
+  const dispatches = Object.fromEntries((report.cohort || []).filter(word => report.dispatches?.[word.id]).map(({ id }) =>
+    [id, report.dispatches[id].filter(item => wireStates.includes(item.state))
+      .map(item => pick(item, ['operation', 'role', 'state', 'at', 'releasedAt']))]));
+  const summary = report.cohort ? summarizeBeta({ cohort: report.cohort, roots, attempts, dispatches }) : { gate: 'incomplete' };
+  if (!report.finished || report.interruption) summary.gate = 'incomplete';
+  return { schemaVersion: 1, mode: 'live', beta: true, browser: 'headless-chromium',
+    ...pick(report, ['started', 'finished', 'stop', 'interruption', 'activePosition', 'cohortSha256']),
+    modelCalls: pick(report.modelCalls, ['routine', 'maximum']), pacing: pick(report.pacing, ['postLimit', 'windowMs', 'postsPerPosition']),
+    contentPacks: report.contentPacks && Object.fromEntries(['core', 'poetry'].map(pack =>
+      [pack, pick(report.contentPacks[pack], ['available', 'version'])])),
+    viewport: pick(report.viewport, ['width', 'height', 'dpr']), caps: pick(report.caps, ['session', 'open', 'branch']),
+    sent: pick(report.sent, ['session', 'open', 'branch']), blocked: pick(report.blocked, ['interrupted', 'other', 'invalidBody',
+      'closed', 'session', 'prefetch', 'unpermittedFlow', 'untrustedWord', 'expirationUnverified', 'owner', 'cap', 'evidence']),
+    release: pick(report.release, ['id', 'commit', 'entry', 'manifestUrl', 'codeSha256', 'entrySha256', 'fontSha256',
+      'corpusVersion', 'corpusSha256', 'classicalDisplaySha256']), distinctOwners: report.ownerClaims?.size ?? 0,
+    roots, attempts, summary };
+}
+
+export function writeBetaEvidence(directory, name, document) {
+  const path = join(directory, name);
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  const fd = openSync(temporary, 'wx', 0o600);
+  try {
+    try {
+      writeFileSync(fd, JSON.stringify(document, null, 2) + '\n');
+      fsyncSync(fd);
+    } finally { closeSync(fd); }
+    renameSync(temporary, path);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
+}
+
+export function handleBetaInterrupt(report, closeBrowser, timeoutMs = 2500) {
+  const handlers = new Map();
+  const controller = new AbortController();
+  let stopping = false;
+  for (const [signal, status] of [['SIGINT', 130], ['SIGTERM', 143]]) {
+    const handler = () => {
+      if (stopping) return;
+      stopping = true;
+      report.interruption = signal;
+      report.stop ??= 'Operator interrupted sampling';
+      report.finished = new Date().toISOString();
+      controller.abort();
+      const deadline = setTimeout(() => process.exit(status), timeoutMs);
+      const path = join(report.output, 'result.json');
+      const temporary = `${path}.${randomUUID()}.tmp`;
+      const save = async () => {
+        try {
+          await writeFile(temporary, JSON.stringify(betaEvidence(report), null, 2) + '\n', { flag: 'wx', mode: 0o600, flush: true });
+          await rename(temporary, path);
+          console.log('Saved interrupted evidence ' + path);
+        } catch {
+          console.error('Interrupted evidence could not be written. Retained the previous checkpoint.');
+        } finally { await rm(temporary, { force: true }); }
+      };
+      Promise.allSettled([save(), Promise.resolve().then(closeBrowser)]).finally(() => {
+        clearTimeout(deadline);
+        process.exit(status);
+      });
+    };
+    handlers.set(signal, handler);
+    process.on(signal, handler);
+  }
+  return { signal: controller.signal, dispose: () => {
+    if (!stopping) for (const [signal, handler] of handlers) process.off(signal, handler);
+  } };
 }
