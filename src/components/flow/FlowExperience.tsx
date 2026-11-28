@@ -8,7 +8,7 @@ import { createBrowserController, type FlowController, type ControllerState } fr
 import { observeFlowViewport } from '@/lib/flow-browser/viewport';
 import { createPathId, deleteNote, listNotes, loadPath, restoreNote, saveNote, loadDraft, saveDraft, type FlowPathRecord, type PersonalNote, type ReadingSnapshot } from '@/lib/flow-browser/storage';
 import { connectedRecords, entryKey, streamEntries, type StreamEntry } from '@/lib/flow-browser/continuity';
-import { FlowStream, type FlowArrival, type FlowArrivalAction } from './FlowStream';
+import { FlowStream, type FlowArrival, type FlowArrivalAction, type FlowArrivalIntent } from './FlowStream';
 import { SeedSheet } from './SeedSheet';
 import { FlowResume, FlowWaiting } from './FlowWaiting';
 import { LibrarySheet } from './LibrarySheet';
@@ -103,6 +103,7 @@ export function FlowExperience() {
   const undoNoteRef = useRef<PersonalNote | null>(null);
   const lastSelectionRef = useRef<Selection | null>(null);
   const wordArrivalSelection = useRef<Selection | null>(null);
+  const wordArrivalIntent = useRef<FlowArrivalIntent | null>(null);
   const reducedRef = useRef(false);
   const pausedRef = useRef(false);
 
@@ -183,7 +184,7 @@ export function FlowExperience() {
     if (preserve && target && wordArrival) dismissFirstHint();
     setArrival(preserve && target && origin ? {
       id: String(++arrivalRevision.current), sourceKey: `${record.parentPathId}:${origin.fromFrameId}`, targetKey: entryKey(target),
-      ...(wordArrival ? { kind: 'word' } : {}),
+      ...(wordArrival ? { kind: 'word', ...(wordArrivalIntent.current ? { intent: wordArrivalIntent.current } : {}) } : {}),
       label: matchedSelection && selection?.label ? `沿「${selection.label}」已接续` : origin.thought ? '沿这一念已接续' : '经文已接续',
     } : null);
     clearSelection();
@@ -300,6 +301,7 @@ export function FlowExperience() {
       },
       state(state) {
         if (!alive) return;
+        if (state.error) wordArrivalIntent.current = null;
         setBusy(state.busy); setPending(state.pending); setFlowError(state.error);
         setLoading(!state.record && (state.pending || state.busy));
         if (state.storageWarning) setStorageWarning(true);
@@ -338,7 +340,7 @@ export function FlowExperience() {
     return () => { cancelled = true; };
   }, [chain, active]);
 
-  async function handleBranch(selection: Selection) {
+  async function handleBranch(selection: Selection, intent?: FlowArrivalIntent) {
     const controller = controllerRef.current;
     if (!controller) return;
     const selectedEntry = entriesRef.current.find(item => item.frame.id === selection.frameId && (!selection.pathId || selection.pathId === item.pathId));
@@ -347,14 +349,24 @@ export function FlowExperience() {
     setArrival(null);
     lastSelectionRef.current = selection;
     wordArrivalSelection.current = selection;
+    wordArrivalIntent.current = intent || null;
     setConnecting(selection);
-    await controller.branch(selection);
-    if (lastSelectionRef.current === selection && !controller.getState().pending) setConnecting(null);
+    const previous = controller.getState();
+    const work = controller.branch(selection);
+    // A repeat tap can leave the earlier operation in flight. It intervenes
+    // in that arrival without starting a new delivery to follow.
+    if (previous.pending && controller.getState().version === previous.version) wordArrivalIntent.current = null;
+    await work;
+    if (lastSelectionRef.current === selection && !controller.getState().pending) {
+      wordArrivalIntent.current = null;
+      setConnecting(null);
+    }
   }
 
   function clearSelection() {
     lastSelectionRef.current = null;
     wordArrivalSelection.current = null;
+    wordArrivalIntent.current = null;
     setConnecting(null);
   }
 
@@ -642,7 +654,7 @@ export function FlowExperience() {
           motionCandidate: motion.available ? { enabled: motion.variant === 'liquid-live', onToggle: motion.toggle } : undefined }}
         motionVariant={motion.variant}
         paused={paused || seedOpen || libraryOpen || !!keepsakeSource} reducedMotion={reducedMotion} pending={pending}
-        connecting={connecting} arrival={arrival} arrivalAction={arrivalAction}
+        connecting={connecting} arrival={arrival} arrivalAction={arrivalAction} arrivalFailed={!!flowError}
         arrivalObscured={loadingActive || loadingOverlayVisible || seedOpen || libraryOpen || !!keepsakeSource} restore={restorePosition}
         canContinue={!!chain?.cursor && !chain.exhausted && !flowError && frames.every(item => item.ready !== false)}
         onContinue={continueReading} onPrepareNext={() => controllerRef.current?.prepareNext()}
@@ -652,7 +664,7 @@ export function FlowExperience() {
           <span>{reducedMotion ? '上下滑动阅读，点词接续。' : '点空白停驻，点词接续。'}</span>
           <button type="button" className={styles.textButton} onClick={dismissFirstHint}>知道了</button>
         </div> : undefined}
-        onScroll={top => { readingScrollRef.current = top; }} onBranch={selection => void handleBranch(selection)}
+        onScroll={top => { readingScrollRef.current = top; }} onBranch={(selection, intent) => void handleBranch(selection, intent)}
         errorNotice={entries.length ? errorNotice : undefined}
         waiting={!seedOpen && (showWaiting ? <FlowWaiting compact busy={awaitingQuote} label={waitingLabel} onCancel={stopWaiting} />
           : canResume ? <FlowResume onResume={currentWordArrival ? resumeCompletion : readOnAfterRetry} /> : !showErrorNotice && errorFeedback)}

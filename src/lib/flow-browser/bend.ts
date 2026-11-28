@@ -36,6 +36,10 @@ export const { bendSettings, bendSourcePoint, bendDisplayPoint } = require('../.
   bendDisplayPoint: (x: number, y: number, settings: BendSettings) => { x: number; y: number };
 };
 
+// The reader can recognize the exact click we dispatch for a real pointer hit.
+const forwardedPointerClicks = new WeakSet<Event>();
+export const isForwardedBendClick = (event: Event) => forwardedPointerClicks.has(event);
+
 /** Keep native keyboard/controls; reproject only pointer activation of the text. */
 export function bindBendInteraction(panel: HTMLElement,
   resolve: (x: number, y: number) => HTMLElement | null | undefined, invalidate: () => void) {
@@ -68,13 +72,18 @@ export function bindBendInteraction(panel: HTMLElement,
     event.preventDefault();
     event.stopPropagation();
     if (!target?.isConnected) return;
+    const forwarded = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window,
+      detail: event.detail, clientX: event.clientX, clientY: event.clientY,
+      ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey });
     forwarding = true;
     try {
       target.focus({ preventScroll: true });
-      target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window,
-        detail: event.detail, clientX: event.clientX, clientY: event.clientY,
-        ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey }));
-    } finally { forwarding = false; }
+      if (event.isTrusted) forwardedPointerClicks.add(forwarded);
+      target.dispatchEvent(forwarded);
+    } finally {
+      forwardedPointerClicks.delete(forwarded);
+      forwarding = false;
+    }
   };
   panel.addEventListener('pointermove', move, { passive: true });
   panel.addEventListener('pointerleave', leave);

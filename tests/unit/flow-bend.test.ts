@@ -1,4 +1,4 @@
-import { bendSettings, bendSourcePoint, bendDisplayPoint, bindBendInteraction } from '@/lib/flow-browser/bend';
+import { bendSettings, bendSourcePoint, bendDisplayPoint, bindBendInteraction, isForwardedBendClick } from '@/lib/flow-browser/bend';
 
 test.each([[1440, 900], [390, 844], [320, 740], [844, 390]])('fold and inverse agree at %i × %i', (width, height) => {
   const settings = bendSettings(width, height);
@@ -121,6 +121,7 @@ test('projected pointer clicks the visible word once, while keyboard and control
   expect(oldClick).not.toHaveBeenCalled();
   expect(visibleClick).toHaveBeenCalledTimes(1);
   expect(visibleClick.mock.calls[0]![0].ctrlKey).toBe(true);
+  expect(isForwardedBendClick(visibleClick.mock.calls[0]![0])).toBe(false);
   expect(visible).toHaveFocus();
   old.click();
   control.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));

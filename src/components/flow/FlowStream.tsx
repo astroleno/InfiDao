@@ -16,7 +16,7 @@ import { StreamGlass, type OpticalRun } from '@/lib/flow-browser/stream-glass';
 import { StreamSceneIndex } from '@/lib/flow-browser/stream-scene';
 import { StreamFramePlanner } from '@/lib/flow-browser/stream-frame-plan';
 import { StreamManualScroll, StreamScrollMotion } from '@/lib/flow-browser/stream-scroll-motion';
-import { bendSourcePoint, bindBendInteraction, type BendSettings } from '@/lib/flow-browser/bend';
+import { bendSourcePoint, bindBendInteraction, isForwardedBendClick, type BendSettings } from '@/lib/flow-browser/bend';
 import type { PersonalNote } from '@/lib/flow-browser/storage';
 import { LinkedText } from './LinkedText';
 import { NotesPanel } from './NotesPanel';
@@ -32,11 +32,15 @@ import styles from './flow.module.css';
 const RetainedLinkedText = memo(LinkedText);
 const VISUAL_READY_TIMEOUT_MS = 1400;
 const PARKED_ECHO_QUIET = .98;
+const WORD_ARRIVAL_MS = 260;
+const WORD_ARRIVAL_READING_EDGE = 8;
 
-export type FlowArrival = { id: string; sourceKey: string; targetKey: string; label: string; kind?: 'word' };
+export type FlowArrivalIntent = { epoch: number; top: number; keyboardFocus: HTMLElement | null };
+export type FlowArrival = { id: string; sourceKey: string; targetKey: string; label: string; kind?: 'word'; intent?: FlowArrivalIntent };
 export type FlowArrivalAction = { id: string; kind: 'stop' | 'resume'; onAction: () => void } | {
   id: string; kind: 'error'; message: string; onRetry: (() => void) | undefined; onDismiss: () => void; dismissLabel: string;
 };
+type ArrivalTarget = { entry: StreamEntry; heading: HTMLElement; reflection: HTMLElement | null };
 
 function visibleReadingBounds(panel: HTMLElement, fold: number) {
   const panelTop = panel.getBoundingClientRect().top;
@@ -48,11 +52,9 @@ function visibleReadingBounds(panel: HTMLElement, fold: number) {
   return { top, bottom, undockedHeight: undockedBottom - top };
 }
 
-function headingIsReadable(heading: HTMLElement, top: number, bottom: number, undockedHeight: number) {
+function headingReadingRect(heading: HTMLElement, undockedHeight: number) {
   const rect = heading.getBoundingClientRect();
-  if (top >= bottom || rect.height <= 0) return false;
-  if (rect.top >= top && rect.top + rect.height <= bottom) return true;
-  if (rect.height <= undockedHeight) return false;
+  if (rect.height <= undockedHeight) return { top: rect.top, bottom: rect.top + rect.height };
 
   // A quote taller than the entire clear area can only be read in sections.
   // Use its leading lines, even when the reader has exposed only its tail.
@@ -70,9 +72,9 @@ function headingIsReadable(heading: HTMLElement, top: number, bottom: number, un
     }
   }
   const [first, second] = lines;
-  if (!first) return false;
+  if (!first) return { top: rect.top, bottom: rect.top + rect.height };
   const last = second && second.bottom - first.top <= undockedHeight ? second : first;
-  return first.top >= top && last.bottom <= bottom;
+  return { top: first.top, bottom: last.bottom };
 }
 
 type Props = {
@@ -95,6 +97,7 @@ type Props = {
   arrival?: FlowArrival | null;
   arrivalAction?: FlowArrivalAction | undefined;
   arrivalObscured?: boolean;
+  arrivalFailed?: boolean;
   waiting?: ReactNode;
   errorNotice?: ReactNode;
   restore: { revision: number; top: number; frameId?: string; entryKey?: string; source?: boolean };
@@ -107,7 +110,7 @@ type Props = {
   onScroll: (top: number) => void;
   onVisualReady: (surface: OpeningSurface) => void;
   firstHint?: ReactNode;
-  onBranch: (selection: FlowSelection & { label: string }) => void;
+  onBranch: (selection: FlowSelection & { label: string }, intent?: FlowArrivalIntent) => void;
   sourceOpen: boolean;
   onToggleSource: () => void;
   onSourceBranch?: (pathId: string, frame: FlowFrame, selection: import('@/lib/flow/contracts').FlowSelection, label: string) => void;
@@ -142,12 +145,24 @@ export function FlowStream(props: Props) {
   const [shownArrivalId, setShownArrivalId] = useState<string | null>(null);
   const shownArrival = useRef<string | null>(null);
   const arrivalDismissed = useRef('');
-  const arrivalHeadings = useRef(new Map<string, { entry: StreamEntry; heading: HTMLElement; reflection: HTMLElement | null }>());
+  const arrivalHeadings = useRef(new Map<string, ArrivalTarget>());
   const arrivalCovered = useRef(false);
   const arrivalCheckFrame = useRef<number | null>(null);
+  const arrivalConsidered = useRef('');
+  const arrivalMotion = useRef<{ id: string; from: number; to: number; started: number; target: ArrivalTarget; intent: FlowArrivalIntent } | null>(null);
+  const arrivalEpoch = useRef(0);
+  const lastNativeTop = useRef(0);
+  const branchClick = useRef<{ keyboardFocus: HTMLElement | null } | null>(null);
   const readingFold = useRef(0);
   const [scrollMotion] = useState(() => new StreamScrollMotion(props.restore.top));
   const [manualScroll] = useState(() => new StreamManualScroll());
+  const noteNativeScroll = useCallback((nativeTop: number) => {
+    if (nativeTop !== lastNativeTop.current) arrivalEpoch.current++;
+    lastNativeTop.current = nativeTop;
+  }, []);
+  const canFollowWord = useCallback((intent: FlowArrivalIntent) => intent.epoch === arrivalEpoch.current &&
+    !arrivalCovered.current && !live.current.arrivalFailed && live.current.paused && !document.hidden &&
+    (!intent.keyboardFocus || document.activeElement === intent.keyboardFocus), []);
   const [meaningFor, setMeaningFor] = useState<string | null>(null);
   const meaningResume = useRef(false);
   const meaningPress = useRef<{ timer: number; key: string; resume: boolean; top: number; trigger: HTMLElement | null } | null>(null);
@@ -186,14 +201,21 @@ export function FlowStream(props: Props) {
   const contentEntries = useMemo(() => props.entries.map(entry => ({
     entry,
     select: (selection: Parameters<ComponentProps<typeof LinkedText>['onSelect']>[0]) => {
+      const click = branchClick.current, panel = panelRef.current;
+      branchClick.current = null;
+      if (panel) noteNativeScroll(panel.scrollTop);
+      const intent = click && panel && !arrivalCovered.current
+        ? { ...click, epoch: arrivalEpoch.current, top: scrollMotion.position(panel.scrollTop) } : null;
       intended.current = false;
       dismissMeaning();
       live.current.onRead(entry);
-      live.current.onBranch({ ...selection, pathId: entry.pathId });
+      const selected = { ...selection, pathId: entry.pathId };
+      if (intent) live.current.onBranch(selected, intent);
+      else live.current.onBranch(selected);
     },
-  })), [props.entries, dismissMeaning]);
+  })), [props.entries, dismissMeaning, noteNativeScroll, scrollMotion]);
   const meaningEntry = contentEntries.find(({ entry }) => entryKey(entry) === meaningFor);
-  const arrivalObscured = !!(props.arrivalObscured || menuPresent || meaningEntry?.entry.frame.meaning);
+  const arrivalObscured = !!(props.arrivalObscured || menuOpen || menuPresent || meaningEntry?.entry.frame.meaning);
   arrivalCovered.current = arrivalObscured;
   const visibleArrival = !arrivalObscured && props.arrival?.id === shownArrivalId ? props.arrival : null;
   const arrivalDocked = !!visibleArrival;
@@ -229,6 +251,8 @@ export function FlowStream(props: Props) {
       }
     }
     const limit = Math.max(panel.scrollTop, panel.scrollHeight - panel.clientHeight);
+    arrivalEpoch.current++;
+    lastNativeTop.current = panel.scrollTop;
     scrollMotion.reset(Math.max(0, Math.min(limit, wantedTop)), panel.scrollTop);
     manualScroll.reset();
     if (contentRef.current) {
@@ -240,6 +264,20 @@ export function FlowStream(props: Props) {
   }, [props.restore, scrollMotion, manualScroll]);
 
   useEffect(() => { if (props.notesFrameId) setNotesFor(props.notesFrameId); }, [props.notesFrameId]);
+
+  useEffect(() => {
+    const input = (event: Event) => {
+      if (event.isTrusted && (event.type !== 'pointermove' || (event as PointerEvent).buttons)) arrivalEpoch.current++;
+    };
+    const controller = new AbortController();
+    const options = { capture: true, passive: true, signal: controller.signal };
+    for (const type of ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'keydown', 'focusin', 'focusout', 'contextmenu', 'visibilitychange']) {
+      document.addEventListener(type, input, options);
+    }
+    for (const type of ['blur', 'popstate', 'pagehide']) window.addEventListener(type, input, { ...options, capture: type !== 'blur' });
+    window.visualViewport?.addEventListener('scroll', input, options);
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     dismissMeaning();
@@ -276,6 +314,7 @@ export function FlowStream(props: Props) {
     const top = Math.max(0, Math.min(panel.scrollHeight - panel.clientHeight,
       panel.scrollTop + target.getBoundingClientRect().top - anchor));
     panel.scrollTop = top;
+    lastNativeTop.current = panel.scrollTop;
     scrollMotion.reset(top, panel.scrollTop);
     if (contentRef.current) contentRef.current.style.translate = `0 ${-(top - panel.scrollTop)}px`;
     manualScroll.reset();
@@ -311,16 +350,45 @@ export function FlowStream(props: Props) {
       showArrival(null);
       return;
     }
-    const target = arrivalHeadings.current.get(arrival.targetKey)?.heading;
-    if (!target || !panel.contains(target)) {
+    if (arrivalMotion.current?.id === arrival.id) return;
+    const target = arrivalHeadings.current.get(arrival.targetKey);
+    if (!target || !panel.contains(target.heading)) {
       showArrival(null);
       return;
     }
+    noteNativeScroll(panel.scrollTop);
     const { top, bottom, undockedHeight } = visibleReadingBounds(panel, readingFold.current);
-    const readable = headingIsReadable(target, top, bottom, undockedHeight);
-    if (readable) arrivalDismissed.current = arrival.id;
-    showArrival(readable ? null : arrival.id);
-  }, [showArrival]);
+    const rect = headingReadingRect(target.heading, undockedHeight);
+    const height = rect.bottom - rect.top;
+    const firstCheck = arrivalConsidered.current !== arrival.id;
+    arrivalConsidered.current = arrival.id;
+    if (firstCheck) delete target.heading.dataset.flowArrivalMode;
+    if (height > 0 && rect.top >= top && rect.bottom <= bottom) {
+      target.heading.dataset.flowArrivalMode = firstCheck ? 'already-readable' : 'manual';
+      arrivalDismissed.current = arrival.id;
+      showArrival(null);
+      return;
+    }
+    const intent = arrival.kind === 'word' ? arrival.intent : undefined;
+    if (firstCheck && height > 0 && intent && canFollowWord(intent) && !document.querySelector('[aria-modal="true"]')) {
+      // The visible quote narrows the resting glass edge. Plan for that band
+      // and wait for the final still frame before handing it keyboard focus.
+      const bounds = visibleReadingBounds(panel, Math.min(readingFold.current, WORD_ARRIVAL_READING_EDGE));
+      const reading = headingReadingRect(target.heading, bounds.undockedHeight);
+      const anchor = Math.min(bounds.top + (bounds.bottom - bounds.top) * .25, bounds.bottom - (reading.bottom - reading.top));
+      const from = scrollMotion.position(panel.scrollTop);
+      const to = Math.max(0, Math.min(panel.scrollHeight - panel.clientHeight, from + reading.top - anchor));
+      const distance = to - from;
+      if (Math.abs(from - intent.top) <= 24 && distance &&
+          reading.top - distance >= bounds.top - .5 && reading.bottom - distance <= bounds.bottom + .5) {
+        arrivalMotion.current = { id: arrival.id, from, to, started: performance.now(), target, intent };
+        manualScroll.reset();
+        optics.current();
+        return;
+      }
+    }
+    showArrival(arrival.id);
+  }, [canFollowWord, manualScroll, noteNativeScroll, scrollMotion, showArrival]);
 
   const scheduleArrivalCheck = useCallback(() => {
     const arrival = live.current.arrival;
@@ -338,6 +406,10 @@ export function FlowStream(props: Props) {
     optics.current();
     scheduleArrivalCheck();
   }, [arrivalObscured, props.arrival, scheduleArrivalCheck, showArrival]);
+
+  useLayoutEffect(() => {
+    if (arrivalObscured || props.arrivalFailed) arrivalEpoch.current++;
+  }, [arrivalObscured, props.arrivalFailed]);
 
   useLayoutEffect(() => () => {
     if (arrivalCheckFrame.current !== null) cancelAnimationFrame(arrivalCheckFrame.current);
@@ -525,7 +597,7 @@ export function FlowStream(props: Props) {
       if (wideReadingBand || clearArrival) {
         // The moving fold magnifies its rim horizontally. Keep resting prose
         // inside the mobile gutters and leave a narrow optical edge.
-        const edge = clearArrival ? 8 : 82;
+        const edge = clearArrival ? WORD_ARRIVAL_READING_EDGE : 82;
         const zoneScale = Math.min(1, .12 / bend.zone, edge / height / bend.zone);
         bend.zone *= zoneScale;
         bend.rounding *= zoneScale;
@@ -666,26 +738,56 @@ export function FlowStream(props: Props) {
       const hidden = document.hidden;
       const fullRate = fullRatePending && !hidden;
       fullRatePending = false;
-      const playing = !p.paused && p.autoScroll !== false && !p.reducedMotion && !hidden && !!p.entries.length;
-      const top = scrollMotion.frame(panel.scrollTop, time, playing,
-        Math.max(panel.scrollTop, panel.scrollHeight - panel.clientHeight));
-      if (playing) panel.scrollTop = top;
+      noteNativeScroll(panel.scrollTop);
+      let travel = arrivalMotion.current;
+      if (travel && (travel.id !== p.arrival?.id || !canFollowWord(travel.intent) || !panel.contains(travel.target.heading))) {
+        travel = arrivalMotion.current = null;
+        scheduleArrivalCheck();
+      }
+      const progress = travel ? p.reducedMotion ? 1 : Math.max(0, Math.min(1, (time - travel.started) / WORD_ARRIVAL_MS)) : 0;
+      const playing = !travel && !p.paused && p.autoScroll !== false && !p.reducedMotion && !hidden && !!p.entries.length;
+      const limit = Math.max(panel.scrollTop, panel.scrollHeight - panel.clientHeight);
+      if (travel) scrollMotion.reset(travel.from + (travel.to - travel.from) * (1 - (1 - progress) ** 3), panel.scrollTop);
+      const top = scrollMotion.frame(panel.scrollTop, time, playing, limit);
+      if (playing || travel) panel.scrollTop = top;
+      lastNativeTop.current = panel.scrollTop;
       // Keep native layout/scrolling, and compensate only the fraction which
       // the browser rounded away. Optical projection uses that same position.
       const remainder = scrollMotion.applied(panel.scrollTop);
       content.style.translate = remainder ? `0 ${-remainder}px` : '';
+      if (travel) p.onScroll(top);
       const initial = !Number.isFinite(lastTop);
       const moved = Math.abs(top - lastTop) > 1e-3;
       lastTop = top;
       const previousOptics = glassRef.current?.dataset.optics;
       const moving = paint(time, !initial && moved);
+      if (travel && progress === 1 && (!moved || p.reducedMotion)) {
+        arrivalMotion.current = null;
+        const { top: readingTop, bottom, undockedHeight } = visibleReadingBounds(panel, readingFold.current);
+        const { heading } = travel.target;
+        const rect = headingReadingRect(heading, undockedHeight);
+        if (p.arrival && rect.bottom > rect.top && rect.top >= readingTop - .5 && rect.bottom <= bottom + .5) {
+          heading.dataset.flowArrivalMode = 'auto';
+          arrivalDismissed.current = travel.id;
+          const target = headings.get(p.arrival.targetKey) || travel.target;
+          p.onRead(target.entry);
+          setNotesFor(null);
+          heading.tabIndex = -1;
+          if (!travel.intent.keyboardFocus) {
+            heading.setAttribute('data-arrival-pointer-focus', '');
+            heading.addEventListener('blur', () => heading.removeAttribute('data-arrival-pointer-focus'), { once: true });
+          }
+          heading.focus({ preventScroll: true });
+          schedule();
+        } else scheduleArrivalCheck();
+      }
       // A restored context publishes readiness only after a successful draw.
       // Sample again so the recovered glass takes ownership and the water resumes.
       const restored = (previousOptics === 'lost' || previousOptics === 'unavailable') && glassRef.current?.dataset.optics === 'ready';
       // Only the ambient water is left once nothing else moves; let it drift
       // at a lower rate. Any input calls schedule() and restores full rate.
       cadence.note(time, moved || rise.active || entranceAdvancing || lensAdvancing || energy.moving || fastManualScroll || !!pendingMeasure);
-      if (restored) schedule();
+      if (restored || arrivalMotion.current) schedule();
       else if (playing || moving) {
         const wait = cadence.delay(time);
         if (!wait) { fullRatePending = !hidden; schedule(); }
@@ -887,7 +989,7 @@ export function FlowStream(props: Props) {
       measure.current = () => {};
       entrance.current = { pause: () => {}, resume: () => {} };
     };
-  }, [scheduleArrivalCheck, scrollMotion, manualScroll]);
+  }, [canFollowWord, noteNativeScroll, scheduleArrivalCheck, scrollMotion, manualScroll]);
 
   useEffect(() => {
     if (previousFlow.current.paused !== props.paused) {
@@ -957,10 +1059,12 @@ export function FlowStream(props: Props) {
   function onScroll() {
     const panel = panelRef.current;
     if (!panel) return;
+    noteNativeScroll(panel.scrollTop);
     if (meaningPress.current && Math.abs(scrollMotion.position(panel.scrollTop) - meaningPress.current.top) > 6) cancelMeaningPress();
     optics.current();
     const top = scrollMotion.position(panel.scrollTop);
     props.onScroll(top);
+    if (arrivalMotion.current) return;
     scheduleArrivalCheck();
     const edge = top + panel.clientHeight * .38;
     const entry = articleScene.current.atOrBefore(edge)?.entry;
@@ -991,6 +1095,16 @@ export function FlowStream(props: Props) {
   const menuCurrent = !!menuEntry && entryKey(menuEntry) === props.activeKey;
 
   return <section className={styles.stream} aria-label="连续经文流" data-flow-stream data-motion-variant={props.motionVariant || 'liquid-live'} data-paused={props.paused} data-pending={props.pending}
+    onClickCapture={event => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('button') : null;
+      const panel = panelRef.current;
+      const quote = button?.closest('[data-flow-frame]')?.querySelector<HTMLElement>('[data-flow-heading]');
+      const stable = !!panel && panel.scrollTop === lastNativeTop.current && !panel.hasAttribute('data-flow-rising') &&
+        quote?.dataset.inkPhase === 'settled' && quote.dataset.entryPhase === 'settled';
+      branchClick.current = button && stable && (event.nativeEvent.isTrusted || isForwardedBendClick(event.nativeEvent))
+        ? { keyboardFocus: event.detail === 0 && button === document.activeElement ? button : null } : null;
+    }}
+    onKeyDownCapture={event => { if (event.target instanceof HTMLElement) event.target.removeAttribute('data-arrival-pointer-focus'); }}
     data-arrival-docked={arrivalDocked || undefined}>
     <canvas ref={glassRef} className={styles.streamGlass} data-flow-glass aria-hidden="true" />
     <div ref={panelRef} className={styles.streamViewport} tabIndex={0} aria-label="经文阅读" data-flow-viewport
@@ -1129,6 +1243,7 @@ export function FlowStream(props: Props) {
         if (!target || !panel?.contains(target.heading)) return;
         const { top, bottom } = visibleReadingBounds(panel, readingFold.current);
         const { entry, heading } = target;
+        heading.dataset.flowArrivalMode = 'manual';
         arrivalDismissed.current = visibleArrival.id;
         showArrival(null);
         props.onRead(entry); setNotesFor(null);

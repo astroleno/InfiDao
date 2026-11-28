@@ -137,6 +137,7 @@
   color: #f7f8fb;
 }
 .streamQuote:focus-visible { outline: 1px solid var(--flow-focus); outline-offset: 4px; border-radius: 4px; }
+.streamQuote[data-arrival-pointer-focus]:focus { outline: none; }
 .streamMeaning,
 .streamReflection {
   max-width: 620px;
