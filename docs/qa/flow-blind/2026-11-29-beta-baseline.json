@@ -1,0 +1,221 @@
+{
+  "core": [
+    {
+      "prepare": "public-default-open",
+      "sourceId": "rysxguji-daxue-1-2",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "2d3448b7e6ce9e07e50fd76c13c3b1e61aec75f9b1dc98fcc6e6a1bb557affa7",
+      "quoteStart": 0,
+      "quoteEnd": 31,
+      "quote": "知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。",
+      "points": [
+        {
+          "id": "C01",
+          "start": 0,
+          "end": 1,
+          "word": "知"
+        },
+        {
+          "id": "C02",
+          "start": 1,
+          "end": 2,
+          "word": "止"
+        },
+        {
+          "id": "C03",
+          "start": 5,
+          "end": 6,
+          "word": "定"
+        },
+        {
+          "id": "C04",
+          "start": 11,
+          "end": 12,
+          "word": "静"
+        },
+        {
+          "id": "C05",
+          "start": 23,
+          "end": 24,
+          "word": "虑"
+        }
+      ]
+    },
+    {
+      "prepare": "restore-expired-reading",
+      "sourceId": "rysxguji-lunyu-1-1",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "837b84cefcca5c5406e785f55652d0c2c853fb020688ab9ef8d4928e8cca24ae",
+      "quoteStart": 4,
+      "quoteEnd": 27,
+      "quote": "学而时习之，不亦说乎？有朋自远方来，不亦乐乎？",
+      "points": [
+        {
+          "id": "C06",
+          "start": 4,
+          "end": 5,
+          "word": "学"
+        },
+        {
+          "id": "C07",
+          "start": 7,
+          "end": 8,
+          "word": "习"
+        },
+        {
+          "id": "C08",
+          "start": 12,
+          "end": 13,
+          "word": "说"
+        },
+        {
+          "id": "C09",
+          "start": 15,
+          "end": 17,
+          "word": "有朋"
+        },
+        {
+          "id": "C10",
+          "start": 18,
+          "end": 20,
+          "word": "远方"
+        }
+      ]
+    },
+    {
+      "prepare": "restore-expired-reading",
+      "sourceId": "rysxguji-zhongyong-1-1",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "46f24fe8eee5357c11d598b4749c9f81cdf76c7b40220d56f2add90187e6c9ea",
+      "quoteStart": 0,
+      "quoteEnd": 18,
+      "quote": "天命之谓性，率性之谓道，修道之谓教。",
+      "points": [
+        {
+          "id": "C11",
+          "start": 0,
+          "end": 2,
+          "word": "天命"
+        },
+        {
+          "id": "C12",
+          "start": 6,
+          "end": 8,
+          "word": "率性"
+        },
+        {
+          "id": "C13",
+          "start": 10,
+          "end": 11,
+          "word": "道"
+        },
+        {
+          "id": "C14",
+          "start": 12,
+          "end": 14,
+          "word": "修道"
+        },
+        {
+          "id": "C15",
+          "start": 16,
+          "end": 17,
+          "word": "教"
+        }
+      ]
+    },
+    {
+      "prepare": "restore-expired-reading",
+      "sourceId": "rysxguji-mengzi-1-1",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "a4ffd040236e00274b824322f852ff821e5178090080bdf16022548eac1978ba",
+      "quoteStart": 13,
+      "quoteEnd": 51,
+      "quote": "不远千里而来，亦将有以利吾国乎？”孟子对曰：“王！何必曰利？亦有仁义而已矣。",
+      "points": [
+        {
+          "id": "C16",
+          "start": 13,
+          "end": 17,
+          "word": "不远千里"
+        },
+        {
+          "id": "C17",
+          "start": 17,
+          "end": 19,
+          "word": "而来"
+        },
+        {
+          "id": "C18",
+          "start": 24,
+          "end": 25,
+          "word": "利"
+        },
+        {
+          "id": "C19",
+          "start": 38,
+          "end": 40,
+          "word": "何必"
+        },
+        {
+          "id": "C20",
+          "start": 45,
+          "end": 47,
+          "word": "仁义"
+        }
+      ]
+    }
+  ],
+  "poetry": [
+    {
+      "prepare": "restore-expired-reading",
+      "sourceId": "poetry-8ce5f36e07de00875cbec6676886c8a7-0",
+      "corpusVersion": "poetry:e6798ef8b1433f3856cdea16",
+      "textHash": "afc4f2446ced4828d6f3f78a63145f5e8bc8b35ff919c19708e3f85dec326cd6",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "國破山河在，城春草木深。",
+      "points": [
+        {
+          "id": "P1",
+          "start": 6,
+          "end": 7,
+          "word": "城"
+        }
+      ]
+    },
+    {
+      "prepare": "restore-expired-reading",
+      "sourceId": "poetry-97345017d330dc5a0f464e3102192660-0",
+      "corpusVersion": "poetry:e96d7a7f1bad38daec892fc9",
+      "textHash": "bcf77c221603d0587d3f27079b9a248fca3cf6d6155af5d75981f3118622d5dc",
+      "quoteStart": 26,
+      "quoteEnd": 38,
+      "quote": "海內存知己，天涯若比隣。",
+      "points": [
+        {
+          "id": "P2",
+          "start": 26,
+          "end": 31,
+          "word": "海內存知己"
+        }
+      ]
+    },
+    {
+      "prepare": "restore-expired-reading",
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "quoteStart": 0,
+      "quoteEnd": 16,
+      "quote": "月落烏啼霜滿天，江楓漁父對愁眠。",
+      "points": [
+        {
+          "id": "P3",
+          "start": 0,
+          "end": 1,
+          "word": "月"
+        }
+      ]
+    }
+  ]
+}

@@ -5,8 +5,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, isDeepStrictEqual as equal } from 'node:util';
+import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import classicText from '../shared/flow/classic-text.js';
+import { betaCaps, betaModelCeiling, betaPaceDelay, betaPacing, betaParentMatches, betaScopeMatches, betaServiceError, betaSnapshot,
+  claimBetaOwner, loadBetaCohort, loadBetaPoetry, preloadBetaSnapshot, sourceRestartFor, stageTimingKeys, summarizeBeta } from './probe-flow-beta.mjs';
 
 const origin = 'https://aitoshuu.me';
 const cdn = 'https://assets.aitoshuu.me';
@@ -28,7 +31,6 @@ const gitFile = (commit, file) => execFileSync('git', ['show', commit + ':' + fi
 });
 const limited = code => typeof code === 'string' && /(?:BUDGET|QUOTA|RATE|LIMIT)/i.test(code);
 const safeCode = code => typeof code === 'string' && /^[A-Z][A-Z_0-9]{1,59}$/.test(code) ? code : undefined;
-const stageTimingKeys = ['planMs', 'retrieveMs', 'generateMs', 'reviewToFirstQuoteMs'];
 
 export function stageTimingEvidence(call) {
   const reports = call?.events.filter(({ event }) => Object.hasOwn(event, 'timings')) || [];
@@ -48,10 +50,14 @@ function options() {
   const { values } = parseArgs({ options: {
     live: { type: 'boolean' }, commit: { type: 'string' }, release: { type: 'string' },
     'entry-sha': { type: 'string' }, 'cold-only': { type: 'boolean' }, cohort: { type: 'string' },
+    'beta-baseline': { type: 'boolean' },
     output: { type: 'string' }, help: { type: 'boolean' },
   } });
   if (values.help) return values;
   if (values['cold-only'] && !values.live) throw new Error('--cold-only requires --live');
+  if (values['beta-baseline'] && (!values.live || values['cold-only'] || values.cohort)) {
+    throw new Error('--beta-baseline requires --live and replaces --cold-only and --cohort');
+  }
   if (values.cohort !== undefined && (!values.live || values['cold-only'] || !/^(?:1[0-9]|20)$/.test(values.cohort))) {
     throw new Error('--cohort requires --live and a size from 10 to 20, and replaces --cold-only');
   }
@@ -115,7 +121,7 @@ async function verifyRelease(config) {
     ...(manifest.classicalDisplaySha256 ? { classicalDisplaySha256: manifest.classicalDisplaySha256 } : {}) };
 }
 
-function loadCorpus(release) {
+function loadCorpus(release, coreRows) {
   const manifest = gitFile(release.commit, 'data/corpus-manifest.json');
   const spec = JSON.parse(manifest);
   const digest = createHash('sha256').update(manifest);
@@ -128,6 +134,7 @@ function loadCorpus(release) {
       if (!line.trim()) continue;
       const row = JSON.parse(line);
       rows.set(row.id, row.text);
+      coreRows?.set(row.id, row);
     }
   }
   if (spec.version !== release.corpusVersion || digest.digest('hex') !== release.corpusSha256) {
@@ -210,8 +217,10 @@ function instrument(settleMs, projectDisplay = null) {
         !['/api/flow', '/api/flow/session'].includes(url.pathname)) return original(input, init);
     const request = JSON.parse(init.body);
     const target = probe.target;
-    if (target?.clickedAt !== undefined && request.op === 'branch' && !request.prefetch &&
-        request.chainId === target.chainId && request.fromFrameId === target.parentId && request.anchorId === target.anchorId) {
+    const matchesClick = target?.restartFrom
+      ? request.op === 'open' && request.restartFrom?.sourceId === target.restartFrom.sourceId
+      : target && request.op === 'branch' && request.chainId === target.chainId && request.fromFrameId === target.parentId && request.anchorId === target.anchorId;
+    if (target?.clickedAt !== undefined && !request.prefetch && matchesClick) {
       target.requestId ??= request.requestId;
     }
     const call = { path: url.pathname, request, at: performance.now(), events: [] };
@@ -254,6 +263,15 @@ function instrument(settleMs, projectDisplay = null) {
       throw error;
     }
   };
+  document.addEventListener('pointerdown', event => {
+    const target = probe.target;
+    if (!event.isTrusted || event.pointerType !== 'mouse' || !target) return;
+    const button = event.target.closest?.('[data-flow-heading] button');
+    if (button?.closest('[data-flow-frame]')?.dataset.flowFrame === target.parentId && probe.matchesWord(button, target)) {
+      target.mouseAt = clock();
+      target.mousePoint = { x: event.clientX, y: event.clientY };
+    }
+  }, true);
   document.addEventListener('click', event => {
     if (!event.isTrusted) return;
     const el = event.target;
@@ -262,9 +280,10 @@ function instrument(settleMs, projectDisplay = null) {
     const target = probe.target;
     const at = clock();
     if (button?.textContent.trim() === '知道了') probe.clicks.push({ kind: 'hint', at, trusted: true });
-    else if (target && parent?.dataset.flowFrame === target.parentId && button.closest('[data-flow-heading]') &&
+    else if (target && parent?.dataset.flowFrame === target.parentId && button?.closest('[data-flow-heading]') &&
         probe.matchesWord(button, target) && (target.buttonIndex === undefined ||
-          [...button.closest('[data-flow-heading]').querySelectorAll('button')][target.buttonIndex] === button)) {
+          [...button.closest('[data-flow-heading]').querySelectorAll('button')][target.buttonIndex] === button) &&
+        (!target.beta || at >= target.mouseAt && at - target.mouseAt < 2000)) {
       target.clickedAt ??= at;
       target.hintAtClick ??= probe.hint();
       probe.clicks.push({ kind: 'word', at, trusted: true });
@@ -316,10 +335,10 @@ function instrument(settleMs, projectDisplay = null) {
     if (!target || !call) return;
     if (source === 'frame') target.currentlyReadable = false;
     const terminal = call.events.find(({ event }) => event.type === 'done' || event.type === 'error');
-    const frame = target.canonicalFrame ??= call.events.map(({ event: { chain } }) =>
-      chain?.chainId !== target.chainId && chain?.parentChainId === target.chainId &&
-      chain?.entry?.fromFrameId === target.parentId && chain.entry.anchorId === target.anchorId &&
-      chain.entry.label === target.word ? chain.frames[0] : null).find(f => f && f.id !== target.parentId &&
+    const frame = target.canonicalFrame ??= call.events.map(({ event: { chain } }) => chain?.chainId &&
+      chain.chainId !== target.chainId && (target.restartFrom ? chain.parentChainId === null && chain.entry === null :
+        chain.parentChainId === target.chainId && chain.entry?.fromFrameId === target.parentId &&
+        chain.entry.anchorId === target.anchorId && chain.entry.label === target.word) ? chain.frames?.[0] : null).find(f => f && f.id !== target.parentId &&
       typeof f.fullText === 'string' && f.quote && Number.isInteger(f.quoteStart) && f.quoteStart >= 0 &&
       f.quoteEnd === f.quoteStart + f.quote.length && f.fullText.slice(f.quoteStart, f.quoteEnd) === f.quote);
     if (!frame) return;
@@ -330,6 +349,8 @@ function instrument(settleMs, projectDisplay = null) {
     const articles = [...panel.querySelectorAll('[data-flow-frame]')].filter(el => el.dataset.flowFrame === frame.id);
     const article = articles.length === 1 ? articles[0] : null;
     const heading = article?.querySelector('[data-flow-heading]');
+    const arrivalMode = heading?.dataset.flowArrivalMode;
+    if (['auto', 'manual', 'already-readable'].includes(arrivalMode)) target.arrivalMode = arrivalMode;
     // Optical token groups contain exactly the quote, without the hidden keyboard help.
     const optics = heading ? [...heading.querySelectorAll('[data-flow-optic]')] : [];
     const displayQuote = projectDisplay
@@ -352,7 +373,7 @@ function instrument(settleMs, projectDisplay = null) {
     }
 
     const rect = heading.getBoundingClientRect();
-    const overlays = [...document.querySelectorAll('[data-flow-arrival], [data-flow-tools], [data-phase][data-has-quote]')];
+    const overlays = [...document.querySelectorAll('[data-flow-arrival], [data-flow-tools], [data-phase][data-has-quote], [aria-modal="true"]')];
     const obstructed = hint.obstructs || overlays.some(el => displayed(el) && overlaps(rect, el.getBoundingClientRect(), bounds));
     const geometry = { edges: [rect.top, rect.bottom, rect.left, rect.right], bounds, ink, obstructed,
       hintVisible: hint.visible, hintObstructed: hint.obstructs };
@@ -392,7 +413,8 @@ function instrument(settleMs, projectDisplay = null) {
       target.previous = null;
       return;
     }
-    if (target.previous?.id === frame.id && geometry.edges.every((value, index) => Math.abs(value - target.previous.geometry.edges[index]) < 0.5)) {
+    if (target.previous?.id === frame.id && geometry.edges.length === target.previous.geometry.edges.length &&
+      geometry.edges.every((value, index) => Math.abs(value - target.previous.geometry.edges[index]) < 0.5)) {
       const { edges, ...readable } = target.previous.geometry;
       target.visual = { ...target.previous, geometry: { ...readable, edges: edges.slice(0, 4) }, verifiedAt: clock() };
     } else target.previous = {
@@ -414,14 +436,27 @@ function instrument(settleMs, projectDisplay = null) {
   requestAnimationFrame(animate);
 }
 
-function requestMatches(body, permit) {
-  if (!body?.requestId || body.op !== permit.op || body.prefetch || body.restartFrom || body.rebaseFrom ||
-      body.cursor !== undefined || body.graph !== true) return false;
-  if (body.op === 'open') return body.seed === '' && body.chainId === undefined && body.fromFrameId === undefined &&
-    body.anchorId === undefined && body.selection === undefined && equal(body.contentPacks, ['core']);
-  return body.seed === undefined && body.chainId === permit.chainId && body.fromFrameId === permit.parentId &&
-    body.anchorId === 'text:' + permit.selection.start + ':' + permit.selection.end &&
-    equal(body.selection, permit.selection) && equal(body.contentPacks, permit.packs);
+export function requestMatches(body, permit) {
+  if (!body?.requestId || typeof body.requestId !== 'string' || body.requestId.length > 80) return false;
+  const shared = { requestId: body.requestId, graph: true };
+  if (permit.op === 'restart') {
+    return equal(body, { ...shared, op: 'open', seed: '', contentPacks: permit.packs,
+      restartFrom: permit.restartFrom, selection: permit.selection });
+  }
+  if (permit.op === 'open') return equal(body, { ...shared, op: 'open', seed: '', contentPacks: ['core'] });
+  return equal(body, { ...shared, op: 'branch', chainId: permit.chainId, fromFrameId: permit.parentId,
+    anchorId: 'text:' + permit.selection.start + ':' + permit.selection.end, selection: permit.selection, contentPacks: permit.packs });
+}
+
+export async function verifiedExpiration(page, requestId) {
+  await page.waitForFunction(id => window.flowPublicProbe.calls.find(call => call.request.requestId === id)?.end,
+    requestId, { timeout: 2500 }).catch(() => {});
+  return page.evaluate(id => {
+    const call = window.flowPublicProbe.calls.find(call => call.request.requestId === id);
+    const terminal = call?.events.at(-1)?.event;
+    return !!(call?.end && !call.captureFailed && (call.status === 200 && call.events.length === 1 && terminal?.type === 'error' &&
+      terminal.code === 'CHAIN_EXPIRED' || call.status === 410 && call.code === 'CHAIN_EXPIRED'));
+  }, requestId);
 }
 
 async function browserSlot(browser, owner, report, label) {
@@ -448,23 +483,47 @@ async function browserSlot(browser, owner, report, label) {
     try { body = request.postDataJSON(); } catch { return reject('invalidBody'); }
     if (!await validated || report.stop) return reject('closed');
     if (url.pathname === '/api/flow/session') {
-      if (slot.sessionSent || !equal(body, {})) return reject('session');
+      if (slot.sessionSent || !equal(body, {}) || report.beta && report.sent.session >= report.caps.session) return reject('session');
       slot.sessionSent = true;
       report.sent.session++;
       return route.continue();
     }
-    const permit = slot.permit;
+    const parentPermit = slot.permit;
+    const permit = parentPermit?.restart && body?.op === 'open' ? parentPermit.restart : parentPermit;
     if (!permit || permit.sent || !requestMatches(body, permit)) return reject(body?.prefetch ? 'prefetch' : 'unpermittedFlow');
+    if (report.beta && permit.op !== 'open') {
+      const trusted = await page.evaluate(requestId => {
+        const probe = window.flowPublicProbe;
+        const call = probe.calls.find(call => call.request.requestId === requestId);
+        const target = probe.target;
+        return call && target && Number.isFinite(target.mouseAt) && Number.isFinite(target.clickedAt) &&
+          target.mouseAt <= target.clickedAt && target.clickedAt <= call.at &&
+          probe.clicks.slice(target.clickIndex).filter(click => click.kind === 'word' && click.trusted).length === 1;
+      }, body.requestId).catch(() => false);
+      if (!trusted || report.wireIds.has(body.requestId)) return reject('untrustedWord');
+      if (permit.op === 'restart' && (!parentPermit.sent || !await verifiedExpiration(page, parentPermit.requestId))) {
+        return reject('expirationUnverified');
+      }
+    }
     const owners = (await context.cookies(origin)).filter(cookie => cookie.name === ownerName);
-    if (owners.length !== 1 || (slot.owner && owners[0].value !== slot.owner.value)) {
+    if (owners.length !== 1 || (!report.beta && slot.owner && owners[0].value !== slot.owner.value)) {
       report.stop = 'Anonymous identity missing or changed';
       return reject('owner');
     }
-    if (report.stop || slot.permit !== permit || permit.sent || report.sent[body.op] >= report.caps[body.op]) return reject('cap');
+    if (report.stop || slot.permit !== parentPermit || permit.sent || report.sent[body.op] >= report.caps[body.op]) return reject('cap');
+    if (report.beta) {
+      const identity = claimBetaOwner(report.ownerClaims, label, owners[0].value);
+      if (identity !== 'accepted') {
+        report.stop = identity === 'duplicate' ? 'Anonymous owner already used for another position' : 'Anonymous identity missing or changed';
+        return reject('owner');
+      }
+    }
     slot.owner = owners[0];
     permit.sent = true;
     permit.requestId = body.requestId;
     report.sent[body.op]++;
+    report.wireIds?.add(body.requestId);
+    if (report.beta) report.flowPostTimes.push(performance.now());
     permit.signal?.();
     return route.continue();
   });
@@ -474,7 +533,7 @@ async function browserSlot(browser, owner, report, label) {
   return slot;
 }
 
-async function trustedBlank(page) {
+export async function trustedBlank(page) {
   const before = await page.evaluate(() => window.flowPublicProbe.clicks.length);
   const handle = await page.waitForFunction(() => {
     const panel = document.querySelector('[data-flow-viewport]');
@@ -497,7 +556,7 @@ async function trustedBlank(page) {
   return point;
 }
 
-async function hitButton(page, locator) {
+export async function hitButton(page, locator) {
   await locator.waitFor({ state: 'attached', timeout: 4500 });
   const point = await locator.evaluate(el => {
     el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
@@ -516,18 +575,27 @@ const isCanonical = f => f && typeof f.fullText === 'string' && !!f.quote && Num
   f.quoteEnd === f.quoteStart + f.quote.length && f.fullText.slice(f.quoteStart, f.quoteEnd) === f.quote && sha(f.fullText) === f.textHash;
 const heading = slot => slot.page.locator('[data-flow-frame="' + slot.parent.id + '"][data-flow-ready="true"] [data-flow-heading]');
 
+async function openReader(slot, report) {
+  const { page } = slot;
+  const entry = report.beta ? page.waitForResponse(response => response.url() === origin + report.release.entry,
+    { timeout: 30000 }).then(async response => response.ok() && sha(await response.body()) === report.release.entrySha256, () => false) : null;
+  // Keep early bundle failure from becoming an unhandled rejection if the page fails first.
+  if (entry) void entry.catch(() => {});
+  const response = await page.goto(reader, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  if (!response?.ok() || response.url() !== reader) throw new Error('Unexpected reader navigation');
+  const assets = activeAssets(await response.text());
+  if (!equal(assets.scripts, report.release.scripts) || assets.fontManifest !== report.release.fontManifest || entry && !await entry) {
+    throw new Error('Browser page did not match the verified public release');
+  }
+  slot.validate(true);
+}
+
 async function openRoot(slot, report) {
   const { page, label } = slot;
   const result = report.roots[label] = {};
   const permit = slot.permit = { op: 'open' };
   try {
-    const response = await page.goto(reader, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    if (!response?.ok() || response.url() !== reader) throw new Error('Unexpected reader navigation');
-    const assets = activeAssets(await response.text());
-    if (!equal(assets.scripts, report.release.scripts) || assets.fontManifest !== report.release.fontManifest) {
-      throw new Error('Browser page did not match the verified public release');
-    }
-    slot.validate(true);
+    await openReader(slot, report);
     await page.waitForFunction(() => window.flowPublicProbe.calls.some(c => c.request.op === 'open' && c.end) ||
       window.flowPublicProbe.calls.some(c => c.path === '/api/flow/session' && c.status >= 400), null, { timeout: 95000 }).catch(() => {});
     const { call, session } = await page.evaluate(id => ({
@@ -538,6 +606,8 @@ async function openRoot(slot, report) {
     result.sessionStatus = session;
     result.status = call?.status;
     result.error = safeCode(errors(call).find(Boolean));
+    if (report.beta) result.serviceError = session >= 400 || permit.sent && result.error !== 'RELATION_UNVERIFIED' &&
+      (betaServiceError(result.error, call?.status) || !call?.end || call.captureFailed || call.events.at(-1)?.event.type !== 'done');
     result.stageTiming = stageTimingEvidence(call);
     if (result.stageTiming.status === 'invalid') report.stop ??= 'Invalid flow stage timing';
     const chain = event(call, 'done')?.event.chain;
@@ -575,6 +645,28 @@ async function openRoot(slot, report) {
     slot.validate(false);
     slot.permit = null;
     result.sent = !!permit.sent;
+  }
+}
+
+async function restoreBetaRoot(slot, report, word, authority) {
+  const { page, label } = slot;
+  const result = report.roots[label] = { preparation: word.prepare };
+  try {
+    const record = betaSnapshot(word, authority.get(word.sourceId));
+    await preloadBetaSnapshot(page, reader, record, word.packs);
+    await openReader(slot, report);
+    slot.chain = record.chain;
+    slot.parent = record.chain.frames[0];
+    await heading(slot).waitFor({ state: 'visible', timeout: 16000 });
+    slot.rootPath = await page.evaluate(() => history.state?.flowPathId);
+    if (slot.rootPath !== record.pathId) throw new Error('Snapshot path did not restore');
+    result.blank = await trustedBlank(page);
+    result.ready = true;
+  } catch {
+    slot.rootPath = null;
+    result.reason = 'Verified browser reading snapshot did not restore';
+  } finally {
+    slot.validate(false);
   }
 }
 
@@ -624,21 +716,28 @@ function canonicalKey(frame) {
   return [frame.sourceId, frame.corpusVersion, frame.textHash, frame.quoteStart ?? frame.start, frame.quoteEnd ?? frame.end, frame.quote];
 }
 
-function branchEvidence(call, slot, word, corpus, release, cold) {
+function branchEvidence(call, slot, word, corpus, release, cold, beta) {
   const head = event(call, 'head')?.event.chain;
   const frame = event(call, 'frame')?.event.chain;
   const done = event(call, 'done')?.event.chain;
   const start = head?.frames[0], ready = frame?.frames[0], final = done?.frames[0];
+  const restored = beta && word.wireOperation === 'open/restartFrom';
   const childOf = chain => chain?.chainId && chain.chainId !== slot.chain.chainId &&
-    chain.parentChainId === slot.chain.chainId && chain.entry?.fromFrameId === slot.parent.id &&
-    chain.entry.label === word.word && chain.entry.anchorId === 'text:' + word.selection.start + ':' + word.selection.end;
+    (!beta || chain.kind === 'remote' && chain.graph === true && chain.seed === '' && betaScopeMatches(chain.contentScope, word)) &&
+    (restored ? chain.parentChainId === null && chain.entry === null :
+      chain.parentChainId === slot.chain.chainId && chain.entry?.fromFrameId === slot.parent.id &&
+      chain.entry.label === word.word && chain.entry.anchorId === 'text:' + word.selection.start + ':' + word.selection.end);
+  const inCorpus = f => isCanonical(f) && (beta && f.sourceId?.startsWith('poetry-') ? word.packs.includes('poetry') &&
+    f.fullText === beta.poetry.get(f.sourceId)?.text && f.corpusVersion === beta.poetry.get(f.sourceId)?.corpusVersion &&
+    equal(f.work, beta.poetry.get(f.sourceId)?.work) : f.fullText === corpus.get(f.sourceId) && f.corpusVersion === release.corpusVersion);
   const relationError = safeCode(errors(call).find(Boolean));
   const passed = call?.status === 200 && call.end && !call.captureFailed && !relationError && call.events.at(-1)?.event.type === 'done' && childOf(done) &&
     childOf(frame) && frame.chainId === done.chainId && ready?.ready === true && final?.ready === true &&
-    isCanonical(final) && equal(ready, final);
-  const checkedCorpus = !!final && isCanonical(final) && final.fullText === corpus.get(final.sourceId) && final.corpusVersion === release.corpusVersion;
+    isCanonical(final) && equal(ready, final) && (!beta || frame.frames.length === 1 && done.frames.length === 1 &&
+      isCanonical(ready) && !equal(canonicalKey(slot.parent), canonicalKey(final)));
+  const checkedCorpus = inCorpus(final);
   const canonicalChildFrame = chain => childOf(chain) && chain.frames?.find(f => f.id !== slot.parent.id &&
-    isCanonical(f) && f.fullText === corpus.get(f.sourceId) && f.corpusVersion === release.corpusVersion);
+    inCorpus(f));
   const first = call?.events.find(({ event: e }) => canonicalChildFrame(e.chain));
   const firstFrame = canonicalChildFrame(first?.event.chain);
   const pure = isCanonical(start) && start.ready === false && !start.settled && start.meaning === '' &&
@@ -648,8 +747,12 @@ function branchEvidence(call, slot, word, corpus, release, cold) {
   const reuseHeadObserved = !!(call?.status === 200 && cold && first?.event.type === 'head' && firstFrame === start &&
     childOf(head) && head.chainId !== cold.childId && pure && start.id !== cold.final.id &&
     equal(canonicalKey(start), canonicalKey(cold.final)));
-  const failed = call?.end && !call.captureFailed && relationError === 'RELATION_UNVERIFIED';
   const terminal = call?.events.at(-1)?.event;
+  const rejected = relationError === 'RELATION_UNVERIFIED' && (!beta ||
+    call.status === 200 && terminal?.type === 'error' && terminal.requestId === call.request.requestId && !done);
+  const empty = beta && call?.status === 200 && !relationError && terminal?.type === 'done' && childOf(done) &&
+    childOf(frame) && frame.chainId === done.chainId && frame.frames.length === 0 && done.frames.length === 0;
+  const failed = call?.end && !call.captureFailed && (rejected || empty);
   const matchesHead = chain => childOf(chain) && chain.chainId === head.chainId &&
     chain.frames?.[0]?.id === start.id && equal(canonicalKey(chain.frames[0]), canonicalKey(start));
   if (reuseHeadObserved) {
@@ -693,13 +796,19 @@ async function verifyWordButton(slot, word, button) {
   return verified ? target : null;
 }
 
-async function tryBranch(slot, word, report, corpus, cold) {
+async function tryBranch(slot, word, report, corpus, cold, beta) {
   const { page, parent, chain } = slot;
   const attempt = { root: slot.label, word: word.word, expectedRoute: cold ? 'reuse' : 'cold', selection: word.selection };
   if (word.id) attempt.position = word.id;
   report.attempts.push(attempt);
   const permit = { op: 'branch', parentId: parent.id, chainId: chain.chainId, selection: word.selection, packs: chain.contentScope.packIds };
-  const dispatched = new Promise(done => { permit.signal = done; });
+  if (beta) {
+    attempt.wireOperation = word.wireOperation;
+    if (word.wireOperation === 'open/restartFrom') permit.restart = { op: 'restart', restartFrom: sourceRestartFor(word),
+      selection: word.selection, packs: word.packs };
+  }
+  const foreground = permit.restart || permit;
+  const dispatched = new Promise(done => { foreground.signal = done; });
   let armed = false;
   let screenshot;
   let rootHintScreenshot;
@@ -730,16 +839,16 @@ async function tryBranch(slot, word, report, corpus, cold) {
       const probe = window.flowPublicProbe;
       probe.target = { ...target, clickIndex: probe.clicks.length };
     }, { ...target, parentId: parent.id, chainId: chain.chainId,
-      buttonIndex: word.buttonIndex, cohort: !!report.cohort });
+      buttonIndex: word.buttonIndex, cohort: !!report.cohort, beta: !!beta, restartFrom: permit.restart?.restartFrom });
     armed = true;
     slot.permit = permit;
     attempt.pointer = await hitButton(page, button);
     await page.waitForFunction(() => window.flowPublicProbe.clicks.slice(window.flowPublicProbe.target.clickIndex).some(click => click.kind === 'word'),
       null, { timeout: 4000 });
     const deadline = Date.now() + 95000;
-    await Promise.race([dispatched, new Promise(done => setTimeout(done, 5000).unref())]);
-    if (!permit.sent) throw new Error('Controlled request was blocked');
-    await page.evaluate(requestId => { window.flowPublicProbe.target.requestId = requestId; }, permit.requestId);
+    await Promise.race([dispatched, new Promise(done => setTimeout(done, permit.restart ? 15000 : 5000).unref())]);
+    if (!foreground.sent) throw new Error('Controlled request was blocked');
+    await page.evaluate(requestId => { window.flowPublicProbe.target.requestId = requestId; }, foreground.requestId);
     checkpoint = 'waiting for first readable quote';
     await page.waitForFunction(() => {
       const p = window.flowPublicProbe, c = p.call();
@@ -783,15 +892,16 @@ async function tryBranch(slot, word, report, corpus, cold) {
   } finally {
     slot.permit = null;
   }
-  attempt.sent = !!permit.sent;
+  attempt.sent = !!foreground.sent;
   slot.hasSentWord ||= attempt.sent;
-  const sample = armed && await page.evaluate(requestId => {
+  const sample = armed && await page.evaluate(({ requestId, expiredId }) => {
     const p = window.flowPublicProbe;
-    return { call: p.calls.find(c => c.request.requestId === requestId), target: p.target, clicks: p.clicks.slice(p.target.clickIndex) };
-  }, permit.requestId).catch(() => null);
-  const { call, clicks, target } = sample || {};
-  if (errors(call).some(limited)) report.stop = 'Production budget or rate limit';
-  const result = branchEvidence(call, slot, word, corpus, report.release, cold);
+    return { call: p.calls.find(c => c.request.requestId === requestId), target: p.target, clicks: p.clicks.slice(p.target.clickIndex),
+      expired: expiredId && p.calls.find(c => c.request.requestId === expiredId), sessionStatus: p.calls.find(c => c.path === '/api/flow/session')?.status };
+  }, { requestId: foreground.requestId, expiredId: permit.restart && permit.requestId }).catch(() => null);
+  const { call, clicks, target, expired, sessionStatus } = sample || {};
+  if ([...errors(call), ...errors(expired)].some(limited)) report.stop = 'Production budget or rate limit';
+  const result = branchEvidence(call, slot, word, corpus, report.release, cold, beta);
   const click = clicks?.find(item => item.kind === 'word');
   const go = clicks?.find(item => item.kind === 'go');
   attempt.trustedWord = !!click;
@@ -834,6 +944,27 @@ async function tryBranch(slot, word, report, corpus, cold) {
       attempt.ms.readableMinusGoDwell = attempt.ms.rawReadable - attempt.ms.goDwell;
     }
   }
+  if (beta) {
+    attempt.arrivalMode = visual ? target.arrivalMode ?? null : null;
+    if (target?.mousePoint) attempt.trustedMouse = target.mousePoint;
+    if (permit.restart) {
+      const code = safeCode(errors(expired).find(Boolean));
+      attempt.expirationCheck = { sent: !!permit.sent, status: expired?.status, code,
+        verified: code === 'CHAIN_EXPIRED' && !!foreground.sent };
+    }
+    if (visual && attempt.ms?.rawReadable >= 0 && frameMatches(visual, result.final)) {
+      if (attempt.arrivalMode === 'manual' && Number.isFinite(attempt.ms.goDwell)) attempt.ms.normalizedReadable = attempt.ms.readableMinusGoDwell;
+      else if (['auto', 'already-readable'].includes(attempt.arrivalMode) && !go) attempt.ms.normalizedReadable = attempt.ms.rawReadable;
+    }
+    if (sessionStatus >= 400 || permit.restart && permit.sent && (!expired?.end || expired.captureFailed ||
+        attempt.expirationCheck.code !== 'CHAIN_EXPIRED') || foreground.sent && result.relation !== 'fail' &&
+        (betaServiceError(result.relationError, call?.status) || !call?.end || call.captureFailed)) attempt.outcome = 'service_error';
+    else if (!foreground.sent) attempt.outcome = 'not_attempted';
+    else if (result.relation === 'fail' && click && attempt.trustedMouse) attempt.outcome = 'relation_failure';
+    else if (result.relation === 'pass' && click && attempt.trustedMouse && result.route === 'cold' && result.firstFrame?.id === result.final.id &&
+        equal(canonicalKey(result.firstFrame), canonicalKey(result.final))) attempt.outcome = 'pass';
+    else attempt.outcome = 'unverified';
+  }
   if (click && visual && screenshot) {
     const name = slot.label + '-' + word.word + '-readable.png';
     await writeFile(resolve(report.output, name), screenshot, { mode: 0o600 })
@@ -869,10 +1000,37 @@ export function summarize(report) {
 
 const blindFrame = frame => ({ source: frame.source, chapter: frame.chapterLabel, quote: frame.quote, reflection: frame.reflection });
 
-async function liveRun(report, corpus) {
+async function runBetaCohort(browser, report, corpus, beta, blind) {
+  for (const word of report.cohort) {
+    if (report.stop) break;
+    const delay = betaPaceDelay(report.flowPostTimes, performance.now());
+    if (delay) await wait(delay);
+    const slot = await browserSlot(browser, undefined, report, word.id);
+    try {
+      const defaultRoot = word.prepare === 'public-default-open';
+      if (defaultRoot) {
+        await openRoot(slot, report);
+        report.roots[word.id].preparation = word.prepare;
+      } else await restoreBetaRoot(slot, report, word, word.pack === 'core' ? beta.core : beta.poetry);
+      if (report.stop || !slot.rootPath) continue;
+      if (!betaParentMatches(slot.parent, word) || !betaScopeMatches(slot.chain.contentScope, word)) {
+        report.roots[word.id].reason = 'Frozen passage, scope, or unprepared UTF-16 word did not match';
+        continue;
+      }
+      const { result, attempt } = await tryBranch(slot, word, report, corpus, undefined, beta);
+      if (attempt.outcome === 'pass') blind.push({ id: word.id, word: word.word, from: blindFrame(slot.parent),
+        to: { ...blindFrame(result.final), meaning: result.final.meaning } });
+    } finally {
+      await slot.context.close();
+    }
+  }
+}
+
+async function liveRun(report, corpus, beta) {
   const blind = [];
   const browser = await chromium.launch({ headless: false });
   try {
+    if (beta) return await runBetaCohort(browser, report, corpus, beta, blind);
     if (report.cohort) {
       for (const word of report.cohort) {
         if (report.stop) break;
@@ -964,35 +1122,62 @@ async function main() {
     console.log('Live: add --live and supply all four options. Chromium uses a foreground 390 × 844 viewport.');
     console.log('Add --cold-only to limit a live run to one fresh root and one cold 静 branch.');
     console.log('Add --cohort <10-20> to predeclare distinct cold positions and test each in a fresh anonymous context.');
+    console.log('Add --beta-baseline for the fixed 20 core plus 3 poetry positions. Independent anonymous readings, at most 107 model calls.');
     return;
   }
   const release = await verifyRelease(config);
   const coldOnly = config['cold-only'];
+  const betaBaseline = config['beta-baseline'];
   const cohortSize = Number(config.cohort) || 0;
-  const report = { mode: config.live ? 'live' : 'dry', coldOnly, release, viewport: { ...viewport, dpr: 3 },
-    caps: cohortSize ? { open: cohortSize, branch: cohortSize } : coldOnly ? { open: 1, branch: 1 } : caps,
+  const report = { mode: config.live ? 'live' : 'dry', coldOnly, beta: betaBaseline, release, viewport: { ...viewport, dpr: 3 },
+    caps: betaBaseline ? betaCaps : cohortSize ? { open: cohortSize, branch: cohortSize } : coldOnly ? { open: 1, branch: 1 } : caps,
     sent: { session: 0, open: 0, branch: 0 },
     roots: {}, attempts: [], blocked: {}, started: new Date().toISOString(), output: config.output };
   if (config.output) await mkdir(config.output, { mode: 0o700 });
   try {
     if (config.live) {
-      const corpus = loadCorpus(release);
-      if (cohortSize) {
-        report.cohort = freezeCohort(cohortSize, corpus, release);
+      const core = betaBaseline ? new Map() : null;
+      const corpus = loadCorpus(release, core);
+      let beta;
+      if (betaBaseline) {
+        if (!release.classicalDisplaySha256) throw new Error('Beta baseline requires the verified classical display projection');
+        const poetry = await loadBetaPoetry(path => gitFile(release.commit, path));
+        report.cohort = await loadBetaCohort(release, core, poetry);
+        report.modelCalls = betaModelCeiling;
+        report.pacing = betaPacing;
+        report.wireIds = new Set();
+        report.ownerClaims = new Map();
+        report.flowPostTimes = [];
+        beta = { core, poetry: poetry.rows };
+        const { data } = await (await publicGet(origin + '/api/flow/content-packs')).json();
+        report.contentPacks = Object.fromEntries((Array.isArray(data) ? data : []).filter(pack => ['core', 'poetry'].includes(pack.id))
+          .map(pack => [pack.id, { available: pack.available === true, version: pack.version }]));
+        if (report.contentPacks.core?.available !== true || report.contentPacks.core.version !== release.corpusVersion ||
+            report.contentPacks.poetry?.available !== true || report.contentPacks.poetry.version !== poetry.version) {
+          throw new Error('Public core or poetry pack is unavailable or differs from the expected commit');
+        }
+      } else if (cohortSize) report.cohort = freezeCohort(cohortSize, corpus, release);
+      if (report.cohort) {
         const frozen = JSON.stringify(report.cohort, null, 2) + '\n';
         report.cohortSha256 = sha(frozen);
         await writeFile(resolve(config.output, 'cohort.json'), frozen, { flag: 'wx', mode: 0o600 });
       }
       await writeFile(resolve(config.output, 'run.lock'), 'Production probe started\n', { flag: 'wx', mode: 0o600 });
-      await liveRun(report, corpus);
+      await liveRun(report, corpus, beta);
     }
-  } catch {
-    report.stop ??= 'Corpus, browser, or evidence operation failed';
+  } catch (error) {
+    report.stop ??= betaBaseline && error instanceof Error && !error.message.includes('\n')
+      ? error.message : 'Corpus, browser, or evidence operation failed';
     process.exitCode = 1;
   } finally {
     report.finished = new Date().toISOString();
-    report.summary = summarize(report);
-    if (config.live && !report.reuse) report.reuse = { eligible: 0, reason: report.stop || 'Complete comparable roots unavailable' };
+    report.summary = betaBaseline ? report.cohort ? summarizeBeta(report) : { gate: 'incomplete' } : summarize(report);
+    if (betaBaseline && report.summary.gate !== 'pass') process.exitCode ||= report.summary.gate === 'incomplete' ? 2 : 1;
+    if (config.live && !betaBaseline && !report.reuse) report.reuse = { eligible: 0, reason: report.stop || 'Complete comparable roots unavailable' };
+    delete report.wireIds;
+    if (report.ownerClaims) report.distinctOwners = report.ownerClaims.size;
+    delete report.ownerClaims;
+    delete report.flowPostTimes;
     delete report.output;
     const json = JSON.stringify(report, null, 2) + '\n';
     if (config.output) {
