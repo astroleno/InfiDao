@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
-import { resolve } from 'node:path';
+import { createHash, randomUUID, randomBytes, randomInt } from 'node:crypto';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { resolveContentScope } from '@/lib/content/scope';
@@ -18,8 +19,17 @@ import frozen from '../docs/qa/flow-blind/2026-11-26-batch2-fixed-points.json';
 type Point = (typeof frozen.cases)[number];
 type Retrieval = Parameters<NonNullable<Parameters<typeof runFlow>[5]>>[0];
 type ProviderReceipt = { phase: string; status?: number; candidateOk?: boolean };
+type ReaderSample = {
+  parentQuote: string;
+  selectedWord: string;
+  quote: string;
+  meaning: string;
+  reflection: string;
+};
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
+const maxCallsPerAttempt = 4;
+const stopsSampling = (status?: number) => status !== undefined && [401, 402, 403, 429].includes(status);
 const describeError = (error: unknown) => error instanceof FlowError ? error.code
   : error instanceof Error && error.name === 'TimeoutError' ? 'LOCAL_TIMEOUT' : 'LOCAL_PROBE_ERROR';
 
@@ -61,7 +71,7 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
   const excerptText = (start: number, end: number) => passage.text.slice(start, end);
   const receipts: ProviderReceipt[] = [];
   const events: FlowEvent[] = [];
-  let retrieval: Retrieval | undefined, error: string | undefined, reserved = 0, charged = 0;
+  let retrieval: Retrieval | undefined, error: string | undefined, reserved = 0, charged = 0, providerBlocked = false;
   const original = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     if (input !== endpoint) return original(input, init);
@@ -79,17 +89,20 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
     receipts.push(receipt);
     const response = await original(input, init);
     receipt.status = response.status;
+    providerBlocked ||= stopsSampling(receipt.status);
     return response;
   };
   const started = performance.now();
   try {
     await withFlowModelBudget({
-      async reserveModels(count) {
-        if (reserved + count > 4) throw new FlowError('BUDGET_REACHED', 'Local QA model limit');
+      async reserveModels(count, headroom = count) {
+        if (providerBlocked || reserved + Math.max(count, headroom) > maxCallsPerAttempt) {
+          throw new FlowError('BUDGET_REACHED', 'Local QA model limit');
+        }
         reserved += count;
       },
       async chargeModel() {
-        if (charged >= reserved) throw new FlowError('BUDGET_REACHED', 'Local QA model limit');
+        if (providerBlocked || charged >= reserved) throw new FlowError('BUDGET_REACHED', 'Local QA model limit');
         charged++;
       },
     }, () => runFlow(request, owner, AbortSignal.timeout(90000), event => events.push(event), store, observation => { retrieval = observation; }));
@@ -124,6 +137,9 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
   const relation = done?.type === 'done' && completed?.type === 'frame' && childOf(done.chain) && childOf(completed.chain) &&
     completed.chain.chainId === done.chain.chainId && final?.ready === true && quoteVerified &&
     isDeepStrictEqual(completed.chain.frames[0], final) && !error ? 'pass' : error === 'RELATION_UNVERIFIED' ? 'fail' : 'unknown';
+  const reader: ReaderSample | null = relation === 'pass' && final ? {
+    parentQuote: frame.quote, selectedWord: word, quote: final.quote, meaning: final.meaning, reflection: final.reflection,
+  } : null;
   return {
     id: entry.id, title: passage.work.title, word, selection: request.selection,
     frozenEvidence: entry.evidence.map(e => ({ sourceId: e.sourceId, start: e.start, end: e.end, quote: e.text })),
@@ -132,17 +148,15 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
     frozenEvidenceWindowRanks: foundEvidence, selectedSameWork: sameWork, exactFrozenEvidence, containsFrozenEvidence,
     quoteVerified, relation, final: final ? { source: final.source, chapter: final.chapterLabel, sourceId: final.sourceId,
       corpusVersion: final.corpusVersion, textHash: final.textHash, start: final.quoteStart, end: final.quoteEnd, quote: final.quote } : null,
-    error: error ?? verificationError ?? null, events: events.map(event => event.type), receipts, charged, elapsedMs,
+    error: error ?? verificationError ?? null, events: events.map(event => event.type), receipts, reserved, charged, elapsedMs, reader,
   };
 }
 
-async function main() {
-  assert.deepEqual(process.argv.slice(2), ['--live-model'], 'Use --live-model for the three real model cases');
+async function preflight() {
   if (!process.getBuiltinModule?.('node:sqlite')) throw new Error('Node 22.13+ with node:sqlite is required');
   // The observer records structured milestones. Timings can include operator
   // configuration, so keep that independent logging out of the QA artifact.
   delete process.env.FLOW_TIMINGS;
-  const { endpoint, model } = flowModelConfig();
   const scope = await resolveContentScope(['core', 'poetry']);
   assert.ok(scope.versions.poetry && !scope.unavailable.length);
   const points = frozen.cases.filter(entry => entry.group === 'poetry' && entry.point);
@@ -155,12 +169,95 @@ async function main() {
     assert.ok(row && row.corpusVersion === ref.corpusVersion);
     if ('textHash' in ref) assert.ok(row.textHash === ref.textHash && row.text.slice(ref.start, ref.end) === ref.text);
   }
-  console.log(JSON.stringify({ kind: 'authentic-local-model', model, packRevision: scope.versions.poetry,
-    planned: points.length, maxCallsPerInvocation: 12 }));
+  return { scope, points };
+}
+
+function blindPacket(cards: Array<ReaderSample & { id: string }>) {
+  const samples = cards.map(({ id, parentQuote, selectedWord, quote, meaning, reflection }) =>
+    ({ id, parentQuote, selectedWord, quote, meaning, reflection }));
+  for (let index = samples.length - 1; index > 0; index--) {
+    const other = randomInt(index + 1);
+    [samples[index], samples[other]] = [samples[other]!, samples[index]!];
+  }
+  return {
+    rubric: {
+      task: '逐条独立判断引文本身能否接续读者点中的词及来路意象。释义和回响可帮助理解，请指出新引文中支持判断的具体文字。',
+      D: '新引文本身有直接、具体的证据，能接续点词在来路中的意象，并增加可由新引文支持的理解。',
+      P: '新引文有关联，但联系间接、仅有共同主题，或证据不足以兑现回响中的关键解释。',
+      N: '新引文无关、没有有效推进、仅重复已读内容，或联系只靠共字。',
+      reply: '每条提交匿名编号、D/P/N、简要理由。跨篇引文适用同一标准。',
+    },
+    samples,
+  };
+}
+
+type ProbeAttempt = Pick<Awaited<ReturnType<typeof probe>>, 'reader' | 'receipts' | 'charged' | 'relation' | 'error'>;
+
+export async function sampleBlind(
+  points: Point[], scope: ContentScope, model: { endpoint: string; model: string }, directory: string,
+  probePoint: (point: Point, scope: ContentScope, endpoint: string) => Promise<ProbeAttempt> = probe,
+) {
+  // Refuse to reuse an output directory. A restarted command cannot overwrite
+  // or silently replace any of the frozen attempts.
+  mkdirSync(directory, { mode: 0o700 });
+  const receiptPath = join(directory, 'receipts.jsonl');
+  const attempts = [1, 2, 3].flatMap(round => points.map(point => ({ round, point })));
+  writeFileSync(receiptPath, JSON.stringify({
+    kind: 'authentic-local-model', model: model.model, packRevisions: scope.versions,
+    plan: attempts.map(({ round, point }) => ({ round, point: point.id })),
+    maxCallsPerAttempt, maxCallsPerInvocation: attempts.length * maxCallsPerAttempt,
+  }) + '\n', { mode: 0o600, flag: 'wx' });
+  const record = (row: object) => appendFileSync(receiptPath, JSON.stringify(row) + '\n');
+  const cards: Array<ReaderSample & { id: string }> = [];
+  let halt: string | undefined;
+  for (const { round, point } of attempts) {
+    const attempt = { round, point: point.id };
+    if (halt) {
+      record({ ...attempt, status: 'not-attempted', error: halt });
+      continue;
+    }
+    record({ ...attempt, status: 'started' });
+    let result: ProbeAttempt;
+    try {
+      result = await probePoint(point, scope, model.endpoint);
+    } catch {
+      // The provider outcome is unknown if the observer fails after a request.
+      // Preserve earlier deliveries and leave the remaining slots untouched.
+      halt = 'LOCAL_RECEIPT_UNKNOWN';
+      record({ ...attempt, blindId: null, relation: 'unknown', charged: null, error: halt });
+      continue;
+    }
+    const { reader, ...receipt } = result;
+    const id = reader ? randomBytes(6).toString('hex') : null;
+    if (reader && id) cards.push({ ...reader, id });
+    if (receipt.receipts.some(item => stopsSampling(item.status))) halt = 'PROVIDER_STOP';
+    record({ ...attempt, blindId: id, ...receipt });
+  }
+  const packet = JSON.stringify(blindPacket(cards), null, 2) + '\n';
+  writeFileSync(join(directory, 'blind-packet.json'), packet, { mode: 0o444, flag: 'wx' });
+  return { planned: attempts.length, delivered: cards.length, packetSha256: hash(packet) };
+}
+
+async function main() {
+  const [mode, directory, extra] = process.argv.slice(2);
+  assert.ok(!extra && ((['--preflight', '--live-model'].includes(mode!) && !directory) ||
+    (mode === '--blind-live' && directory)), 'Use --preflight, --live-model, or --blind-live <new directory>');
+  const { scope, points } = await preflight();
+  if (mode === '--preflight') {
+    console.log(JSON.stringify({ kind: 'offline-preflight', packRevisions: scope.versions, points: points.map(point => point.id) }));
+    return;
+  }
+  const model = flowModelConfig();
+  if (mode === '--blind-live') {
+    console.log(JSON.stringify(await sampleBlind(points, scope, model, directory!)));
+    return;
+  }
+  console.log(JSON.stringify({ kind: 'authentic-local-model', model: model.model, packRevision: scope.versions.poetry,
+    planned: points.length, maxCallsPerInvocation: points.length * maxCallsPerAttempt }));
   for (const point of points) {
-    const result = await probe(point, scope, endpoint);
+    const { reader: _reader, ...result } = await probe(point, scope, model.endpoint);
     console.log(JSON.stringify(result));
-    if (result.receipts.some(receipt => [401, 402, 403, 429].includes(receipt.status ?? 0))) break;
+    if (result.receipts.some(receipt => stopsSampling(receipt.status))) break;
   }
 }
 
