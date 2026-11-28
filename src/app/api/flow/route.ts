@@ -1,10 +1,10 @@
-import { flowRequestSchema, FlowError, type FlowEvent } from "@/lib/flow/contracts";
+import { flowRequestSchema, FlowError, type FlowEvent, type FlowStageTimings } from "@/lib/flow/contracts";
 import { runFlow } from "@/lib/flow/service";
-import { requestIPKey, requestSession } from "@/lib/flow/session-identity";
+import { requestIPKey, resolveRequestSession } from "@/lib/flow/session-identity";
 import { serverSessionStore } from "@/lib/flow/session-store-server";
 import { serverFlowBudget } from "@/lib/flow/request-budget";
 import { withFlowModelBudget } from "@/lib/flow/model-budget";
-import { recordFlowStreamEmission } from "@/lib/flow/timings";
+import { flowStageTimings, recordFlowStreamEmission, withFlowTimings } from "@/lib/flow/timings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,8 +28,10 @@ async function readBody(request: Request) {
 export async function POST(request: Request): Promise<Response> {
   let release: () => Promise<void> = async () => {};
   try {
-    const owner = requestSession(request);
+    const { owner, signed } = resolveRequestSession(request);
     const payload = await readBody(request);
+    const streaming = request.headers.get("accept")?.includes("application/x-ndjson");
+    const publishTimings = signed && streaming && request.headers.has("origin") && request.headers.get("x-flow-timings") === "1";
     const store = await serverSessionStore();
     const budget = await serverFlowBudget();
     const lease = await budget.acquire(owner, requestIPKey(request));
@@ -48,12 +50,13 @@ export async function POST(request: Request): Promise<Response> {
     request.signal.addEventListener("abort", abort, { once: true });
     if (request.signal.aborted) abort();
     const finish = async () => { clearTimeout(deadline); request.signal.removeEventListener("abort", abort); await release(); };
-    const failure = (error: unknown): FlowEvent => ({ type: "error", requestId: payload.requestId,
+    const failure = (error: unknown, timings?: FlowStageTimings): FlowEvent => ({ type: "error", requestId: payload.requestId,
       code: timedOut ? "TIMEOUT" : error instanceof FlowError ? error.code : "UNAVAILABLE",
-      message: timedOut ? "这条联系等待较久，可以稍后重试，原句仍可阅读。" : error instanceof FlowError ? error.message : "这条联系暂未展开，原句仍可阅读。" });
+      message: timedOut ? "这条联系等待较久，可以稍后重试，原句仍可阅读。" : error instanceof FlowError ? error.message : "这条联系暂未展开，原句仍可阅读。",
+      ...(timings ? { timings } : {}) });
     const execute = (emit: (event: FlowEvent) => void) => withFlowModelBudget(lease,
       () => runFlow(payload, owner, controller.signal, emit, store));
-    if (!request.headers.get("accept")?.includes("application/x-ndjson")) {
+    if (!streaming) {
       const events: FlowEvent[] = [];
       try { await execute(event => events.push(event)); }
       catch (error) { events.push(failure(error)); }
@@ -66,11 +69,21 @@ export async function POST(request: Request): Promise<Response> {
       async start(streamController) {
         const emit = (event: FlowEvent) => {
           if (closed) return;
-          streamController.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+          // The first quote is measured only after enqueue succeeds. Report it
+          // with the terminal event so the measurement never delays the head.
+          const outgoing = publishTimings && event.type === "done" ? { ...event, timings: flowStageTimings() } : event;
+          streamController.enqueue(encoder.encode(JSON.stringify(outgoing) + "\n"));
           recordFlowStreamEmission(event);
         };
-        try { await execute(emit); }
-        catch (error) { if (!controller.signal.aborted || timedOut) emit(failure(error)); }
+        let failureTimings: FlowStageTimings | undefined;
+        try {
+          if (!publishTimings) await execute(emit);
+          else await withFlowTimings(payload.op, async () => {
+            try { await execute(emit); }
+            catch (error) { failureTimings = flowStageTimings(); throw error; }
+          }, true);
+        }
+        catch (error) { if (!controller.signal.aborted || timedOut) emit(failure(error, failureTimings)); }
         finally { await finish(); if (!closed) { closed = true; streamController.close(); } }
       },
       cancel() { closed = true; abort(); return finish(); },

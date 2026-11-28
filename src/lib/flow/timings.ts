@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { FlowEvent, FlowRequest } from './contracts';
+import type { FlowEvent, FlowRequest, FlowStageTimings } from './contracts';
 
 type Phase = 'plan' | 'retrieve' | 'generate' | 'review' | 'model';
 type Sample = { phase: Phase; durationMs: number; outcome: 'ok' | 'error' };
@@ -15,10 +15,12 @@ const elapsed = (start: number, end = performance.now()) => Math.round((end - st
 
 // Opt-in, one bounded summary per request. Never log seeds, model text,
 // request/session identifiers, IPs, credentials or arbitrary error messages.
-export async function withFlowTimings<T>(operation: FlowRequest['op'], work: () => Promise<T>): Promise<T> {
-  if (process.env.FLOW_TIMINGS !== '1') return work();
+export async function withFlowTimings<T>(operation: FlowRequest['op'], work: () => Promise<T>, publish = false): Promise<T> {
+  const log = process.env.FLOW_TIMINGS === '1';
+  if (timings.getStore() || (!log && !publish)) return work();
   const start = performance.now();
   const context: FlowTimingContext = { samples: [], counts: {} };
+  if (!log) return timings.run(context, work);
   let outcome: Sample['outcome'] = 'error';
   try {
     const result = await timings.run(context, work);
@@ -35,6 +37,18 @@ export async function withFlowTimings<T>(operation: FlowRequest['op'], work: () 
       console.info('[flow-timings]', JSON.stringify({ operation, durationMs: elapsed(start), outcome, samples, counts, firstQuoteMs, reviewToFirstQuoteMs }));
     } catch {}
   }
+}
+
+export function flowStageTimings(): FlowStageTimings {
+  const context = timings.getStore();
+  const bounded = (value: number | undefined) => value === undefined || !Number.isFinite(value)
+    ? null : Math.max(0, Math.min(value, 90_000));
+  const stage = (phase: 'plan' | 'retrieve' | 'generate') => {
+    const samples = context?.samples.filter(sample => sample.phase === phase);
+    return samples?.length ? bounded(samples.reduce((total, sample) => total + sample.durationMs, 0)) : null;
+  };
+  return { planMs: stage('plan'), retrieveMs: stage('retrieve'), generateMs: stage('generate'),
+    reviewToFirstQuoteMs: bounded(context?.reviewToFirstQuoteMs) };
 }
 
 export async function measureFlowPhase<T>(phase: Phase, work: () => Promise<T>): Promise<T> {
@@ -57,7 +71,7 @@ export async function measureFlowPhase<T>(phase: Phase, work: () => Promise<T>):
 export function recordFlowStreamEmission(event: FlowEvent) {
   const context = timings.getStore();
   if (!context || context.firstQuote !== undefined || event.type === 'error') return;
-  if (event.chain.frames.some(frame => frame.quote.trim().length > 0)) {
+  if (event.chain.frames?.some(frame => frame.quote.trim().length > 0)) {
     context.firstQuote = performance.now();
     if (context.reviewStart !== undefined) {
       context.reviewToFirstQuoteMs = elapsed(context.reviewStart, context.firstQuote);

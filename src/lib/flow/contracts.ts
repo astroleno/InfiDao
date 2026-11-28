@@ -118,10 +118,16 @@ export interface FlowChain {
   graph?: true;
   contentScope?: ContentScope;
 }
+export type FlowStageTimings = {
+  planMs: number | null;
+  retrieveMs: number | null;
+  generateMs: number | null;
+  reviewToFirstQuoteMs: number | null;
+};
 export type FlowEvent =
   | { type: "head" | "progress" | "frame"; requestId: string; chain: FlowChain }
-  | { type: "done"; requestId: string; chain: FlowChain }
-  | { type: "error"; requestId: string; code: string; message: string };
+  | { type: "done"; requestId: string; chain: FlowChain; timings?: FlowStageTimings }
+  | { type: "error"; requestId: string; code: string; message: string; timings?: FlowStageTimings };
 
 export class FlowError extends Error {
   constructor(public code: string, message: string, public status = 400) { super(message); }

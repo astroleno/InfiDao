@@ -96,6 +96,7 @@ type Props = {
   arrivalAction?: FlowArrivalAction | undefined;
   arrivalObscured?: boolean;
   waiting?: ReactNode;
+  errorNotice?: ReactNode;
   restore: { revision: number; top: number; frameId?: string; entryKey?: string; source?: boolean };
   canContinue: boolean;
   onContinue: () => void;
@@ -1118,6 +1119,7 @@ export function FlowStream(props: Props) {
       </div>
     </div>
     {(!props.riseOnReveal || openingSettled) && !menuPresent && !meaningEntry?.entry.frame.meaning && !notesFor && !visibleArrival && props.firstHint}
+    {!visibleArrival && props.errorNotice}
     {visibleArrival && <div className={styles.branchArrival} data-flow-arrival>
       <span role="status">{dockAction?.kind === 'error' ? <>补全未完成<span className={styles.srOnly}>。{dockAction.message}</span></>
         : <>{visibleArrival.label}{dockAction?.kind === 'stop' ? ' · 补全中' : ''}</>}</span>

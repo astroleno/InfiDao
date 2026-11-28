@@ -588,34 +588,47 @@ export function FlowExperience() {
   const resumeCompletion = () => { void controllerRef.current?.retry(); };
   const showWaiting = pending && (!currentWordArrival || !awaitingQuote);
   const restartForError = flowError && ['CHAIN_EXPIRED', 'CORPUS_CHANGED', 'CONNECTION_REQUIRED', 'CONTENT_SCOPE_CHANGED'].includes(flowError.code);
-  const canRetryError = flowError?.code !== 'BUDGET_REACHED';
+  const budgetError = flowError?.code === 'BUDGET_REACHED';
+  const relationError = flowError?.code === 'RELATION_UNVERIFIED';
+  const incompleteQuote = frames.some(frame => frame.ready === false);
+  const canRetryError = !budgetError && !(relationError && lastSelectionRef.current && !incompleteQuote);
+  const errorMessage = relationError ? incompleteQuote
+    ? '经文仍可阅读，这段解读还需核对。'
+    : '这次还没找到合适的接续。可以留在原句，或换个词试试。'
+    : flowError?.code === 'INCOMPLETE' && incompleteQuote ? '连接已中断，已到达的经文仍可阅读。' : flowError?.message;
   const retryError = () => {
     if (restartForError) {
       const selected = lastSelectionRef.current;
       if (selected?.pathId && selected.pathId !== recordRef.current?.pathId) void controllerRef.current?.branch(selected);
       else void controllerRef.current?.restart(selected || (currentFrame ? { frameId: currentFrame.id } : undefined));
-    } else if (currentWordArrival) resumeCompletion();
+    } else if (incompleteQuote) resumeCompletion();
     else readOnAfterRetry();
   };
   const dismissError = () => controllerRef.current?.dismissError();
-  const dismissErrorLabel = flowError?.code === 'BUDGET_REACHED' ? '回到已读经文' : '留在原句';
+  const dismissErrorLabel = budgetError || incompleteQuote ? '留在已读经文' : '留在原句';
   let arrivalAction: FlowArrivalAction | undefined;
   if (currentWordArrival && !seedOpen && !awaitingQuote) {
     const { id } = currentWordArrival;
     if (showWaiting || canResume) {
       arrivalAction = { id, kind: showWaiting ? 'stop' : 'resume', onAction: showWaiting ? stopWaiting : resumeCompletion };
-    } else if (flowError) {
-      arrivalAction = { id, kind: 'error', message: flowError.message,
+    } else if (errorMessage) {
+      arrivalAction = { id, kind: 'error', message: errorMessage,
         onRetry: canRetryError ? retryError : undefined, onDismiss: dismissError, dismissLabel: dismissErrorLabel };
     }
   }
-  const errorFeedback = flowError && !canResume ? <div className={styles.streamError} role="status">
-    <p>{flowError.message}</p>
+  const errorFeedback = errorMessage && !canResume ? <div className={styles.streamError} role="status">
+    <p>{errorMessage}</p>
     {canRetryError && <button className={styles.textButton} type="button" onClick={retryError}>
       {restartForError ? lastSelectionRef.current?.selection ? '沿此词重新展开' : '从原句重新展开' : '重试'}
     </button>}
     <button className={styles.textButton} type="button" onClick={dismissError}>{dismissErrorLabel}</button>
   </div> : undefined;
+  // Keep the feedback within reach without moving the reader to the tail of
+  // the current path. A docked arrival already provides its own recovery actions.
+  const showErrorNotice = !entries.length || budgetError ||
+    (relationError && (incompleteQuote || !!lastSelectionRef.current)) || (flowError?.code === 'INCOMPLETE' && incompleteQuote);
+  const errorNotice = showErrorNotice && errorFeedback && !seedOpen && !libraryOpen && !keepsakeSource
+    ? <div className={styles.notice}>{errorFeedback}</div> : undefined;
   return (
     <main ref={experienceRef} className={styles.experience}>
       <div className={styles.experienceContent}>
@@ -640,8 +653,9 @@ export function FlowExperience() {
           <button type="button" className={styles.textButton} onClick={dismissFirstHint}>知道了</button>
         </div> : undefined}
         onScroll={top => { readingScrollRef.current = top; }} onBranch={selection => void handleBranch(selection)}
+        errorNotice={entries.length ? errorNotice : undefined}
         waiting={!seedOpen && (showWaiting ? <FlowWaiting compact busy={awaitingQuote} label={waitingLabel} onCancel={stopWaiting} />
-          : canResume ? <FlowResume onResume={currentWordArrival ? resumeCompletion : readOnAfterRetry} /> : errorFeedback)}
+          : canResume ? <FlowResume onResume={currentWordArrival ? resumeCompletion : readOnAfterRetry} /> : !showErrorNotice && errorFeedback)}
         sourceOpen={sourceOpen} onToggleSource={onToggleSource} bookmarkKeys={bookmarkKeys} onBookmark={() => void toggleBookmark()}
         onSourceBranch={(pathId, frame, selection, label) => {
           pauseReading(); clearSelection(); setArrival(null);
@@ -653,7 +667,7 @@ export function FlowExperience() {
       <FlowLoading active={loadingActive} progress={fontProgress} quote={loadingQuote} reducedMotion={reducedMotion}
         immediate={handoff.immediate || !!flowError} onVisibilityChange={setLoadingOverlayVisible} />
       <div className={styles.readingFeedback} role="status" aria-label="收藏状态" data-visible={!!feedback}>{feedback?.text || ''}</div>
-      {!entries.length && errorFeedback && <div className={styles.notice}>{errorFeedback}</div>}
+      {!entries.length && errorNotice}
       {storageWarning && <p className={styles.storageNotice} role="status">本机存储暂不可用；当前阅读仍可继续，刷新后可能无法恢复。</p>}
 
       <span className={styles.srOnly} aria-live="polite">{currentFrame && <>{`${currentFrame.source}，${currentFrame.chapterLabel}。`}<span lang="zh-Hant">{loadingQuote}</span></>}</span>

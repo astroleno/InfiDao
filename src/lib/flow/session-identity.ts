@@ -54,14 +54,18 @@ function cookieToken(request: Request) {
   const name = cookieName() + '=';
   return request.headers.get('cookie')?.split(';').map(item => item.trim()).find(item => item.startsWith(name))?.slice(name.length);
 }
-export function requestSession(request: Request) {
+export function resolveRequestSession(request: Request) {
   const legacy = process.env.NODE_ENV !== 'production' && process.env.FLOW_ALLOW_LEGACY_HTTP_SESSION === '1' ? request.headers.get('x-flow-session') : null;
-  if (legacy && /^[A-Za-z0-9_-]{24,96}$/.test(legacy)) return 'legacy-' + legacy;
+  if (legacy && /^[A-Za-z0-9_-]{24,96}$/.test(legacy)) return { owner: 'legacy-' + legacy, signed: false };
   checkFlowOrigin(request);
   const token = isNativeRequest(request) ? request.headers.get('authorization')?.replace(/^Bearer /, '') : cookieToken(request);
   const owner = verifySessionToken(token);
   if (!owner) throw new FlowError('INVALID_SESSION', '这次阅读的连接已过期，请重试。', 401);
-  return owner;
+  return { owner, signed: true };
+}
+
+export function requestSession(request: Request) {
+  return resolveRequestSession(request).owner;
 }
 
 /** Same-origin safe reads do not necessarily carry an Origin header. */

@@ -28,6 +28,21 @@ const gitFile = (commit, file) => execFileSync('git', ['show', commit + ':' + fi
 });
 const limited = code => typeof code === 'string' && /(?:BUDGET|QUOTA|RATE|LIMIT)/i.test(code);
 const safeCode = code => typeof code === 'string' && /^[A-Z][A-Z_0-9]{1,59}$/.test(code) ? code : undefined;
+const stageTimingKeys = ['planMs', 'retrieveMs', 'generateMs', 'reviewToFirstQuoteMs'];
+
+export function stageTimingEvidence(call) {
+  const reports = call?.events.filter(({ event }) => Object.hasOwn(event, 'timings')) || [];
+  if (!reports.length) return { status: 'absent' };
+  const { event } = reports[0];
+  const { timings } = event;
+  if (reports.length !== 1 || !['done', 'error'].includes(event.type) || event !== call.events.at(-1).event ||
+      !timings || Object.keys(timings).length !== stageTimingKeys.length ||
+      !stageTimingKeys.every(key => Object.hasOwn(timings, key) && (timings[key] === null ||
+        (Number.isFinite(timings[key]) && timings[key] >= 0 && timings[key] <= 90_000)))) {
+    return { status: 'invalid' };
+  }
+  return { status: 'valid', ms: Object.fromEntries(stageTimingKeys.map(key => [key, timings[key]])) };
+}
 
 function options() {
   const { values } = parseArgs({ options: {
@@ -202,7 +217,9 @@ function instrument(settleMs, projectDisplay = null) {
     const call = { path: url.pathname, request, at: performance.now(), events: [] };
     probe.calls.push(call);
     try {
-      const response = await original(input, { ...init, redirect: 'error' });
+      const headers = new Headers(init.headers);
+      if (call.path === '/api/flow') headers.set('x-flow-timings', '1');
+      const response = await original(input, { ...init, headers, redirect: 'error' });
       call.status = response.status;
       if (call.path !== '/api/flow') return response;
       void (async () => {
@@ -521,6 +538,8 @@ async function openRoot(slot, report) {
     result.sessionStatus = session;
     result.status = call?.status;
     result.error = safeCode(errors(call).find(Boolean));
+    result.stageTiming = stageTimingEvidence(call);
+    if (result.stageTiming.status === 'invalid') report.stop ??= 'Invalid flow stage timing';
     const chain = event(call, 'done')?.event.chain;
     const parent = chain?.frames?.[0];
     if (report.stop || call?.captureFailed || !call?.end || errors(call).some(Boolean) || chain?.frames.length !== 1 ||
@@ -784,6 +803,8 @@ async function tryBranch(slot, word, report, corpus, cold) {
   attempt.error = result.relationError;
   attempt.checkedCorpus = result.checkedCorpus;
   attempt.events = call?.events.map(({ event: e }) => e.type);
+  attempt.stageTiming = stageTimingEvidence(call);
+  if (attempt.stageTiming.status === 'invalid') report.stop ??= 'Invalid flow stage timing';
   const describe = frame => frame && { sourceId: frame.sourceId, source: frame.source, chapter: frame.chapterLabel,
     corpusVersion: frame.corpusVersion, textHash: frame.textHash, start: frame.quoteStart, end: frame.quoteEnd, quote: frame.quote };
   attempt.first = describe(result.firstFrame);

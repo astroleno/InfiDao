@@ -5,7 +5,7 @@ import { runFlow } from '@/lib/flow/service';
 import { serverFlowBudget } from '@/lib/flow/request-budget';
 import { chargeFlowModel, reserveFlowModels } from '@/lib/flow/model-budget';
 import { measureFlowPhase, withFlowTimings } from '@/lib/flow/timings';
-import type { FlowChain, FlowEvent } from '@/lib/flow/contracts';
+import { FlowError, type FlowChain, type FlowEvent } from '@/lib/flow/contracts';
 jest.mock('@/lib/flow/service', () => ({ runFlow: jest.fn() }));
 jest.mock('@/lib/flow/session-store-server', () => ({ serverSessionStore: jest.fn(async () => ({})) }));
 jest.mock('@/lib/flow/request-budget', () => ({ serverFlowBudget: jest.fn() }));
@@ -121,5 +121,86 @@ describe('first quote timings', () => {
     await reader.cancel();
     expect(log).toHaveBeenCalledTimes(1);
     expect(JSON.parse(log.mock.calls[0]![1] as string)).toMatchObject({ firstQuoteMs: null, reviewToFirstQuoteMs: null });
+  });
+});
+
+describe('public stage timings', () => {
+  const optIn = { 'x-flow-timings': '1' };
+  const chain = { frames: [{ quote: 'private quote' }] } as FlowChain;
+  beforeEach(() => {
+    jest.replaceProperty(process, 'env', { ...process.env });
+    delete process.env.FLOW_TIMINGS;
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  async function streamEvents(headers?: Record<string, string>) {
+    const response = await POST(request(undefined, headers));
+    return (await response.text()).trim().split('\n').map(line => JSON.parse(line) as FlowEvent);
+  }
+
+  test('returns only four stage durations on the terminal event independently of console logging', async () => {
+    let now = 100;
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
+    const log = jest.spyOn(console, 'info').mockImplementation(() => {});
+    jest.mocked(runFlow).mockImplementation((_, __, ___, emit) => withFlowTimings('open', async () => {
+      await measureFlowPhase('plan', () => measureFlowPhase('model', async () => { now += 10; return 'private seed'; }));
+      await measureFlowPhase('retrieve', async () => { now += 5; });
+      await measureFlowPhase('generate', async () => { now += 20; });
+      await measureFlowPhase('review', async () => {
+        now += 15;
+        emit({ type: 'head', requestId: 'route-test', chain });
+        now += 30;
+      });
+      emit({ type: 'done', requestId: 'route-test', chain });
+    }));
+    const events = await streamEvents(optIn);
+    expect(events.map(event => event.type)).toEqual(['head', 'done']);
+    expect(events[0]).not.toHaveProperty('timings');
+    expect(events[1]).toHaveProperty('timings', { planMs: 10, retrieveMs: 5, generateMs: 20, reviewToFirstQuoteMs: 15 });
+    expect(log).not.toHaveBeenCalled();
+    expect((await streamEvents()).every(event => !Object.hasOwn(event, 'timings'))).toBe(true);
+    const json = await POST(request(undefined, { ...optIn, accept: 'application/json' }));
+    expect((await json.json()).events.every((event: FlowEvent) => !Object.hasOwn(event, 'timings'))).toBe(true);
+  });
+
+  test('preserves known stage timings on rejection and represents inactive phases as null', async () => {
+    let now = 1;
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
+    jest.mocked(runFlow).mockImplementation(async () => {
+      await measureFlowPhase('retrieve', async () => { now += 12; });
+      await measureFlowPhase('generate', async () => {
+        now += 91_000;
+        throw new FlowError('RELATION_UNVERIFIED', '请换个词。');
+      });
+    });
+    expect(await streamEvents(optIn)).toEqual([{ type: 'error', requestId: 'route-test', code: 'RELATION_UNVERIFIED',
+      message: '请换个词。', timings: { planMs: null, retrieveMs: 12, generateMs: 90_000, reviewToFirstQuoteMs: null } }]);
+  });
+
+  test('does not infer stage timings from a replay and does not authorize cross-site opt-in', async () => {
+    jest.mocked(runFlow).mockImplementation(async (_, __, ___, emit) => {
+      emit({ type: 'done', requestId: 'route-test', chain });
+    });
+    expect((await streamEvents(optIn))[0]).toHaveProperty('timings', {
+      planMs: null, retrieveMs: null, generateMs: null, reviewToFirstQuoteMs: null,
+    });
+    const denied = await POST(request(undefined, { ...optIn, origin: 'https://other.invalid' }));
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).not.toHaveProperty('timings');
+    expect(runFlow).toHaveBeenCalledTimes(1);
+  });
+
+  test('keeps legacy reading compatible without exposing stage timings', async () => {
+    process.env.FLOW_ALLOW_LEGACY_HTTP_SESSION = '1';
+    const legacy = 'a'.repeat(32);
+    const legacyOptIn = { ...optIn, 'x-flow-session': legacy };
+    const done: FlowEvent = { type: 'done', requestId: 'route-test', chain };
+    jest.mocked(runFlow).mockImplementation(async (_, __, ___, emit) => { emit(done); });
+
+    expect(await streamEvents({ ...legacyOptIn, cookie: '' })).toEqual([done]);
+    expect(await streamEvents(legacyOptIn)).toEqual([done]);
+    expect(await streamEvents({ ...legacyOptIn, cookie: '', origin: 'https://other.invalid' })).toEqual([done]);
+    expect(jest.mocked(runFlow).mock.calls.map(([, owner]) => owner)).toEqual(Array(3).fill('legacy-' + legacy));
+    expect((await streamEvents(optIn))[0]).toHaveProperty('timings');
   });
 });
