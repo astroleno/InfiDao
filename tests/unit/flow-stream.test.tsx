@@ -218,6 +218,30 @@ test('paragraphs have no visual subtitles and provenance remains in the source d
   expect(screen.getByRole('button', { name: '安顿' })).toBe(word);
 });
 
+test('classical display leaves the provider’s meaning and reflection verbatim', () => {
+  const quote = '后能静。';
+  const meaning = '先把思慮放下，再辨认与眼前事相关的念头。';
+  const reflection = '整理思慮，先让心静下来，再看见自己的選擇。';
+  const mixed = { ...entry, frame: { ...first, quote, fullText: quote, quoteEnd: quote.length,
+    lexicalBreaks: [0, 1, 2, 3, 4], meaning, reflection,
+    textBreaks: { meaning: [2, 4, 6, 7, 8, 10, 11, 13, 14, 16, 17, 19, 20],
+      reflection: [2, 4, 5, 7, 8, 9, 11, 12, 13, 15, 17, 18, 20, 21] } } };
+  const { container } = render(<FlowStream {...props} entries={[mixed]} />);
+  const classic = container.querySelectorAll('[data-flow-heading] [data-flow-classic-part]');
+  expect(Array.from(classic, part => part.textContent).join('')).toBe('後能靜。');
+
+  const reflectionParts = container.querySelectorAll('[data-flow-surface="reflection"] [data-flow-optic]');
+  expect(Array.from(reflectionParts, part => part.textContent).join('')).toBe(reflection);
+
+  const word = screen.getByRole('button', { name: '後' });
+  act(() => word.focus());
+  fireEvent.keyDown(word, { key: 'F10', shiftKey: true });
+  expect(screen.getByRole('dialog', { name: /释义/ })).toBeInTheDocument();
+  const meaningText = container.querySelector('[data-flow-meaning-content] p > span')!.cloneNode(true) as HTMLElement;
+  meaningText.querySelector('[id]')?.remove();
+  expect(meaningText.textContent).toBe(meaning);
+});
+
 test('entry order stays stable when a hidden meaning and visible reflection arrive', () => {
   const view = render(<FlowStream {...props} entries={[entry, second]} />);
   const quote = view.container.querySelector('[data-flow-frame="first"] [data-flow-entrance="quote"]')!;
