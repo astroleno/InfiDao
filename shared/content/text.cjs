@@ -1,6 +1,7 @@
 // Search-only normalization. Canonical source text and its UTF-16 ranges never change.
 const map = require('./traditional-simplified.json');
 const normalize = value => Array.from(String(value || ''), c => map[c] || c).join('').toLowerCase();
+const compact = value => normalize(value).replace(/[^\p{L}\p{N}]/gu, '');
 const pairs = value => {
   const segments = normalize(value).match(/[\p{L}\p{N}]+/gu) || [];
   return [...new Set(segments.flatMap(segment => {
@@ -85,13 +86,16 @@ function concreteTask(query) {
 // Retrieval diversity only: keep every canonical text and attribution intact.
 // Long passages with a few changed glyphs should not occupy separate results.
 function similarOriginal(a, b) {
-  const left = Array.from(normalize(a).replace(/[^\p{L}\p{N}]/gu, ''));
-  const right = Array.from(normalize(b).replace(/[^\p{L}\p{N}]/gu, ''));
-  if (left.join('') === right.join('')) return true;
+  return similarCompactOriginal(compact(a), compact(b));
+}
+function similarCompactOriginal(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 24) return false;
+  const left = Array.from(a), right = Array.from(b);
   if (Math.min(left.length, right.length) < 24 || Math.min(left.length, right.length) / Math.max(left.length, right.length) < .85) return false;
   if (left.length === right.length && left.filter((c, i) => c === right[i]).length / left.length >= .8) return true;
   const grams = chars => new Set(chars.slice(0, -2).map((c, i) => c + chars[i + 1] + chars[i + 2]));
   const l = grams(left), r = grams(right);
   return [...l].filter(gram => r.has(gram)).length / Math.max(l.size, r.size) >= .8;
 }
-module.exports = { normalize, pairs, topics, tokens, queryTokens, vector, similarOriginal, concreteTask };
+module.exports = { normalize, compact, pairs, topics, tokens, queryTokens, vector, similarOriginal, similarCompactOriginal, concreteTask };

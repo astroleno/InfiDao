@@ -4,8 +4,9 @@ import { contentCatalog, contentRoot, readPoetryManifest, verifyPoetryFiles } fr
 import { openContentDatabase, type ContentDatabase } from './sqlite';
 import type { PoetryManifest, PoetryWork } from './contracts';
 
-const { normalize, pairs, queryTokens, vector, topics, similarOriginal, concreteTask } = require('../../../shared/content/text.cjs') as {
-  normalize: (s: string) => string; pairs: (s: string) => string[]; queryTokens: (s: string) => string[]; vector: (s: string) => Float32Array; topics: (s: string) => string[]; similarOriginal: (a: string, b: string) => boolean; concreteTask: (s: string) => boolean;
+const { normalize, compact, pairs, queryTokens, vector, topics, similarCompactOriginal, concreteTask } = require('../../../shared/content/text.cjs') as {
+  normalize: (s: string) => string; compact: (s: string) => string; pairs: (s: string) => string[]; queryTokens: (s: string) => string[];
+  vector: (s: string) => Float32Array; topics: (s: string) => string[]; similarCompactOriginal: (a: string, b: string) => boolean; concreteTask: (s: string) => boolean;
 };
 const connections = new Map<string, ContentDatabase>();
 const { unpackJSON, decode } = require('../../../shared/content/codec.cjs') as { unpackJSON: (data: Uint8Array) => unknown; decode: (data: Uint8Array) => Uint8Array };
@@ -99,6 +100,7 @@ export async function activeAdjacentPoetryPassages(passage: PassageRecord, versi
   return neighbors;
 }
 export interface PoetryCandidate { passage: PassageRecord; score: number; matchedTerms: string[] }
+type RankedPoetryCandidate = PoetryCandidate & { compactText: string; exactAuthor: boolean; exactTitle: boolean; exactText: boolean };
 export async function searchPoetry(query: string, limit = 20): Promise<PoetryCandidate[]> {
   // Seasonal or travel words do not turn a concrete operational question into
   // a poetry request. Explicit requests for poetic expression remain valid.
@@ -109,22 +111,21 @@ export async function searchPoetry(query: string, limit = 20): Promise<PoetryCan
   const match = terms.map(t => '"' + t.replace(/"/g, '""') + '"').join(' OR ');
   const preciseMatch = pairs(query).slice(0,24).map(t => '"' + t.replace(/"/g,'""') + '"').join(' AND ');
   const qVector = vector(query), intent = topics(query);
-  const compact = (text: string) => normalize(text).replace(/[^\p{L}\p{N}]/gu,'');
   const compactQuery = compact(query);
-  const exactText = (passage: PassageRecord) => compactQuery.length >= 4 && compact(passage.text).includes(compactQuery);
-  const exactTitle = (passage: PassageRecord) => compact(passage.workTitle) === compactQuery;
-  const exactAuthor = (passage: PassageRecord) => compact(passage.work?.author || '') === compactQuery;
-  const candidates: PoetryCandidate[] = [];
+  const candidates: RankedPoetryCandidate[] = [];
   for (let i = 0; i < manifest.shards.length; i++) {
     const db = database(manifest, i);
-    const rows = db.prepare('SELECT p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search,8.0,5.0,1.0,2.0) LIMIT ?').all(match, Math.max(4, Math.min(12, limit)));
+    const rows = db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search,8.0,5.0,1.0,2.0) LIMIT ?').all(match, Math.max(4, Math.min(12, limit)));
     // A long literal quotation must survive broad topic matches before ranking.
-    if (preciseMatch) rows.push(...db.prepare('SELECT p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search) LIMIT 3').all(preciseMatch));
-    const seen = new Set<string>();
+    if (preciseMatch) rows.push(...db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search) LIMIT 3').all(preciseMatch));
+    const seenRows = new Set<number>(), seenPassages = new Set<string>();
     for (const row of rows) {
+      const rowId = row.rowid as number;
+      if (seenRows.has(rowId)) continue;
+      seenRows.add(rowId);
       const passage = unpackJSON(row.json as Uint8Array) as PassageRecord;
-      if (seen.has(passage.id)) continue;
-      seen.add(passage.id);
+      if (seenPassages.has(passage.id)) continue;
+      seenPassages.add(passage.id);
       const haystack = normalize(passage.source + passage.chapter + passage.text);
       const imagery = passage.imagery || topics(haystack);
       const matchedTerms = terms.filter(t => haystack.includes(t) || imagery.includes(t));
@@ -133,22 +134,29 @@ export async function searchPoetry(query: string, limit = 20): Promise<PoetryCan
       if (!bytes || bytes.byteLength !== 256) throw new Error('Content embedding has invalid dimensions');
       const embedding = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       let similarity = 0; for (let j = 0; j < 64; j++) similarity += qVector[j]! * embedding[j]!;
-      const exact = compactQuery.includes(compact(passage.workTitle)) || exactText(passage);
+      const title = compact(passage.workTitle), compactText = compact(passage.text);
+      const exactText = compactQuery.length >= 4 && compactText.includes(compactQuery);
+      const exactTitle = title === compactQuery, exactAuthor = compact(passage.work?.author || '') === compactQuery;
+      const exact = compactQuery.includes(title) || exactText;
       const intentMatches = intent.filter(t => imagery.includes(t)).length;
       const sceneScore = intentMatches ? .45 + .25 * intentMatches / intent.length + .10 / Math.sqrt(imagery.length) + .05 * Math.max(0,similarity) + .05 * Math.min(1,120/passage.text.length) : 0;
       const seasonConflict = intent.includes('春景') && !imagery.includes('春景') && imagery.includes('秋意');
       const score = Math.min(.99, Math.max(sceneScore, .20 + coverage * .45 + Math.max(0, similarity) * .15 + (exact ? .25 : 0))) - (seasonConflict && !exact ? .18 : 0);
-      candidates.push({ passage, score, matchedTerms });
+      candidates.push({ passage, score, matchedTerms, compactText, exactAuthor, exactTitle, exactText });
     }
   }
-  const works = new Map<string, PoetryCandidate>();
+  const workIds = new Set<string>();
+  const acceptedTexts: string[] = [];
+  const results: PoetryCandidate[] = [];
   const ranked = candidates.sort((a,b) =>
-    Number(exactAuthor(b.passage))-Number(exactAuthor(a.passage)) ||
-    Number(exactTitle(b.passage))-Number(exactTitle(a.passage)) || Number(exactText(b.passage))-Number(exactText(a.passage)) || b.score-a.score || a.passage.id.localeCompare(b.passage.id));
-  for (const candidate of ranked) {
-    if (works.has(candidate.passage.workId) || [...works.values()].some(previous => similarOriginal(previous.passage.text, candidate.passage.text))) continue;
-    works.set(candidate.passage.workId, candidate);
-    if (works.size >= Math.min(40, limit)) break;
+    Number(b.exactAuthor) - Number(a.exactAuthor) || Number(b.exactTitle) - Number(a.exactTitle) ||
+    Number(b.exactText) - Number(a.exactText) || b.score - a.score || a.passage.id.localeCompare(b.passage.id));
+  for (const { passage, score, matchedTerms, compactText, exactAuthor, exactTitle, exactText } of ranked) {
+    if (workIds.has(passage.workId) || acceptedTexts.some(previous => similarCompactOriginal(previous, compactText))) continue;
+    workIds.add(passage.workId);
+    acceptedTexts.push(compactText);
+    results.push({ passage, score: exactAuthor || exactTitle || exactText ? .999 : score, matchedTerms });
+    if (results.length >= Math.min(40, limit)) break;
   }
-  return [...works.values()].map(candidate => ({...candidate,score:exactAuthor(candidate.passage) || exactTitle(candidate.passage) || exactText(candidate.passage) ? .999 : candidate.score}));
+  return results;
 }
