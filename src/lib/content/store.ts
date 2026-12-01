@@ -101,15 +101,23 @@ export async function activeAdjacentPoetryPassages(passage: PassageRecord, versi
 }
 export interface PoetryCandidate { passage: PassageRecord; score: number; matchedTerms: string[] }
 type RankedPoetryCandidate = PoetryCandidate & { compactText: string; exactAuthor: boolean; exactTitle: boolean; exactText: boolean };
-export async function searchPoetry(query: string, limit = 20): Promise<PoetryCandidate[]> {
+const ftsTerm = (text: string) => '"' + text.replace(/"/g, '""') + '"';
+
+export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = []): Promise<PoetryCandidate[]> {
   // Seasonal or travel words do not turn a concrete operational question into
   // a poetry request. Explicit requests for poetic expression remain valid.
   if (concreteTask(query)) return [];
   const manifest = await activePoetryManifest();
   const terms = queryTokens(query);
   if (!terms.length) return [];
-  const match = terms.map(t => '"' + t.replace(/"/g, '""') + '"').join(' OR ');
-  const preciseMatch = pairs(query).slice(0,24).map(t => '"' + t.replace(/"/g,'""') + '"').join(' AND ');
+  const match = terms.map(ftsTerm).join(' OR ');
+  const literalKeys = [...new Set(literalTerms.slice(0, 8).map(compact)
+    .filter(term => /^\p{Script=Han}{5,20}$/u.test(term)))];
+  const legacyPrecise = pairs(query).slice(0, 24).map(ftsTerm).join(' AND ');
+  // Index the planned phrases independently of the explanatory focus.
+  // The OR of bounded body predicates keeps one precise query per shard.
+  const literalPredicates = literalKeys.map(term => '(' + pairs(term).map(ftsTerm).join(' AND ') + ')').join(' OR ');
+  const preciseMatch = literalPredicates ? `(${legacyPrecise}) OR body : (${literalPredicates})` : legacyPrecise;
   const qVector = vector(query), intent = topics(query);
   const compactQuery = compact(query);
   const candidates: RankedPoetryCandidate[] = [];
@@ -135,7 +143,8 @@ export async function searchPoetry(query: string, limit = 20): Promise<PoetryCan
       const embedding = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       let similarity = 0; for (let j = 0; j < 64; j++) similarity += qVector[j]! * embedding[j]!;
       const title = compact(passage.workTitle), compactText = compact(passage.text);
-      const exactText = compactQuery.length >= 4 && compactText.includes(compactQuery);
+      const exactText = (compactQuery.length >= 4 && compactText.includes(compactQuery)) ||
+        literalKeys.some(term => compactText.includes(term));
       const exactTitle = title === compactQuery, exactAuthor = compact(passage.work?.author || '') === compactQuery;
       const exact = compactQuery.includes(title) || exactText;
       const intentMatches = intent.filter(t => imagery.includes(t)).length;

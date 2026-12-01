@@ -97,7 +97,7 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
     .filter(([id]) => !exclude.has(id) || id === forceId).slice(0, 40)
     .flatMap(([id]) => byId.has(id) ? [byId.get(id)!] : []);
   if (!contentPacks.includes('poetry')) return core;
-  const poetry = (await searchPoetry([...terms, focus].join(' '), 32)).map(({ passage }) => passage)
+  const poetry = (await searchPoetry([...terms, focus].join(' '), 32, terms)).map(({ passage }) => passage)
     .filter(passage => !exclude.has(passage.id) || passage.id === forceId);
   // Poetry scores and classical lexical scores are on different scales, so
   // fusing them by score let poems fill the whole pool. Alternate by rank:
