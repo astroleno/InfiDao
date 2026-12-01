@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "base": "0e41b4f6601f2165d6e520a70f93f362ac44de6a",
+  "method": "Known text retrieval. Core sample per corpus work chosen by largest fraction of projected adjacent pairs absent from its original source paragraph, then count; poetry exact canonical fragment placed after three independent descriptive terms. Diagnostic examples were excluded.",
+  "cases": [
+    {
+      "id": "L-C01",
+      "work": "论语",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "衛公孫朝問於子貢曰"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-19-18",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "9b70fe61ef4133cd87aaa222eacdc3a4c2971304b8faa4f39863c12f3cfa487c",
+            "start": 0,
+            "end": 9,
+            "quote": "卫公孙朝问于子贡曰"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C02",
+      "work": "大学",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "君子賢其賢而親其親"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-daxue-1-13",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "755814c079133e7d14477181f15f01b30d2d54ec9b07f81fe59fcccdfaa6cf65",
+            "start": 15,
+            "end": 24,
+            "quote": "君子贤其贤而亲其亲"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C03",
+      "work": "中庸",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "體羣臣則士之報禮重"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhongyong-1-28",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "5246b4097c3734c9012c139183f621688f0393e78ad8c7f1aa771b3272fd3ec0",
+            "start": 84,
+            "end": 93,
+            "quote": "体群臣则士之报礼重"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C04",
+      "work": "孟子",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "逾東家牆而摟其處子"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-10-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "c706a9529bd6ec201b24b9b29a4b1f43687c2ccb3498b1e92ad0e3af69b2260e",
+            "start": 124,
+            "end": 133,
+            "quote": "逾东家墙而搂其处子"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C05",
+      "work": "诗经",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "如彼築室於道謀"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-196-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "85ffd2ac463e04a8f9c811194044b868aa2b651e4cf59cf56d80fa76bdccba7f",
+            "start": 29,
+            "end": 36,
+            "quote": "如彼筑室于道谋"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C06",
+      "work": "尚书",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "爾無以釗冒貢於非幾"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-47-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "8f7ace0685e0aa8f5f8626ffb8e3ad60fa1f7908dc7d924e2c09c6cb7b40ef6f",
+            "start": 205,
+            "end": 214,
+            "quote": "尔无以钊冒贡于非几"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C07",
+      "work": "周易",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "致飾然後亨則盡矣"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-68-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "e974cd2a58646d6f09ffa41e3a728f243cf1e273c96ad4ee259964c89d4202df",
+            "start": 88,
+            "end": 96,
+            "quote": "致饰然后亨则尽矣"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C08",
+      "work": "礼记",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "非謂黃鐘大呂絃歌幹揚也"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-17-26",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "24d17d46e2fb258fcbad5e7f88cc68699fd37399df63b9f539ccc86d27dfefce",
+            "start": 3,
+            "end": 14,
+            "quote": "非谓黄钟大吕弦歌干扬也"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C09",
+      "work": "仪礼",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "使擯者還其摯於門外"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-yili-3-6",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "de8c8bc8377965dfa51ec6eeb395d869eeb9ac70cf894cf90e3eac39f7b5d678",
+            "start": 47,
+            "end": 56,
+            "quote": "使摈者还其挚于门外"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C10",
+      "work": "周礼",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "司關掌國貨之節以聯門市"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouli-2-105",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4df4dfa1b8a12f62e0d1c1059d70848155c29a52fbf28791cd0c56e4e308d883",
+            "start": 0,
+            "end": 11,
+            "quote": "司关掌国货之节以联门市"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C11",
+      "work": "春秋左传",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "晉趙鞅帥師及鄭罕達帥師戰於鐵"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-231-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "353721f575ca5cc3197bb8ea397a19bcf2d3e19de8aff5e8ed720b340955e6e4",
+            "start": 25,
+            "end": 39,
+            "quote": "晋赵鞅帅师及郑罕达帅师战于铁"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C12",
+      "work": "墨子",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "其爲宮室則與此異矣"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mozi-7-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "6d809e45623eb3d20d6575c7e3f20c3afb50c223553b4b9667a97f72849bdb51",
+            "start": 224,
+            "end": 233,
+            "quote": "其为宫室则与此异矣"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C13",
+      "work": "荀子",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "黿鼉魚鱉鰍鱣孕別之時"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-xunzi-9-22",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "e7cc1db5037e6c4bdefc4a5a4dbb1925caa13000a054c9cc46e5f7859a954f7c",
+            "start": 34,
+            "end": 44,
+            "quote": "鼋鼍鱼鳖鳅鳣孕别之时"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-C14",
+      "work": "韩非子",
+      "pack": "core",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "防賤必賞誠有過則雖近愛必誅近愛必誅則踈"
+      ],
+      "focus": "辨明确认的经典句子出处并回到该段原文。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-hanfeizi-10-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "a28255792b2cfb43b88050e0cdf82c6fb183be0fd2092426ea707e552bd6599c",
+            "start": 171,
+            "end": 190,
+            "quote": "防贱必赏诚有过则虽近爱必诛近爱必诛则踈"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P01",
+      "work": "青玉案",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "孤灯",
+        "灯火",
+        "喧闹",
+        "众里寻他千百度"
+      ],
+      "focus": "节夜走过人潮之后，最后的视线落向哪里？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-52435d730eb1fe34fedb5741dde3a79c-0",
+            "corpusVersion": "poetry:df534d3add76348221fef6f9",
+            "textHash": "cd37fe8d8036b69bb07682d1a3c024f9fa07fb2f2bb5ab3ae10df940413b9015",
+            "start": 62,
+            "end": 69,
+            "quote": "众里寻他千百度"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P02",
+      "work": "山居秋暝",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "雨后",
+        "松风",
+        "空山",
+        "明月松間照，清泉石上流"
+      ],
+      "focus": "雨停之后山里的亮色、流水和声音同时出现。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-e809cc11ba34ec01868e203847f44040-0",
+            "corpusVersion": "poetry:1a6a4c96a95a29f7a7fd5eff",
+            "textHash": "3d4b104ee65c7cb4a431f7617c52832f56d701fa0d3989cffe4bf246f50a4c55",
+            "start": 13,
+            "end": 24,
+            "quote": "明月松間照，清泉石上流"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P03",
+      "work": "遊山西村",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "山路",
+        "访村",
+        "迷途",
+        "山重水複疑無路，柳暗花明又一村"
+      ],
+      "focus": "陌生山路上怎样从疑惑转到明朗？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-42d421de3a243d60670ce20ea3bc198c-0",
+            "corpusVersion": "poetry:a5db282bd5049437fa09b5e7",
+            "textHash": "c38bd643d4f83f1435b2bd4eb7941e6ca091fd79d94c7e218ae159a3c92b0b5b",
+            "start": 17,
+            "end": 32,
+            "quote": "山重水複疑無路，柳暗花明又一村"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P04",
+      "work": "虞美人·春花秋月何时了",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "惆怅",
+        "故国",
+        "流水",
+        "恰似一江春水向东流"
+      ],
+      "focus": "以流动的景象描摹回想时心里的绵延。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-afd6253365f7a059bd5fa5980a869b45-0",
+            "corpusVersion": "poetry:ecdc70127f4be0bf8dc8ffd4",
+            "textHash": "9eec16323d52bdd78f1a8127ae147072325f311e3ef4eca6ba534dbd4d74dddf",
+            "start": 57,
+            "end": 66,
+            "quote": "恰似一江春水向东流"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P05",
+      "work": "山鬼",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "山中",
+        "幽居",
+        "等待",
+        "若有人兮山之阿"
+      ],
+      "focus": "幽深处出现的人物和带来的想象。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-cfd59f9c431679d41f6117e51a3e1b34-0",
+            "corpusVersion": "poetry:9b7ed43ff1bdbeda3efdc08f",
+            "textHash": "9583200a0141fb84d5ba8bc763769fabc42e803d2e1717eb3729ceb8fed6727b",
+            "start": 0,
+            "end": 7,
+            "quote": "若有人兮山之阿"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P06",
+      "work": "越调・天净沙秋思",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "古道",
+        "旅人",
+        "秋风",
+        "夕阳西下，断肠人在天涯"
+      ],
+      "focus": "在天光渐暗时，景色怎样把归家和远行隔开？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-789ac5cdc51ef8fd1cdb7dfeb359ef16-0",
+            "corpusVersion": "poetry:94a1e3284004c6a46f929c12",
+            "textHash": "8069d17f6e2d2319a39792e3ed6eca966a9e2863d554448d037c2f7f6eac7fea",
+            "start": 22,
+            "end": 33,
+            "quote": "夕阳西下，断肠人在天涯"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P07",
+      "work": "观沧海",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "登临",
+        "海潮",
+        "观景",
+        "秋风萧瑟，洪波涌起"
+      ],
+      "focus": "登高见到辽阔水面，风声和波涛一起展开。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-41215837a77f2c560d93c2076bfd98fd-0",
+            "corpusVersion": "poetry:fe3a0c6af9fce67d3883e267",
+            "textHash": "b1cf488bb4da5c06a42ab8f5dc55268d8b9562224b2ab22a293f89a971ff043e",
+            "start": 33,
+            "end": 42,
+            "quote": "秋风萧瑟，洪波涌起"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P08",
+      "work": "长相思·山一程",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "边塞",
+        "夜行",
+        "归家",
+        "夜深千帐灯"
+      ],
+      "focus": "走得越来越远，喧响和夜色把身在何处衬出来。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-ea69da02fbd64e9c4bf00fd28f3af544-0",
+            "corpusVersion": "poetry:c51b9fba024e727c94e5d38a",
+            "textHash": "6b875e9d685153280296a6bba450b0c1cf2cf6f59d07acd0a041b1acc86f9eba",
+            "start": 16,
+            "end": 21,
+            "quote": "夜深千帐灯"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P09",
+      "work": "声声慢",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "雨声",
+        "独处",
+        "相思",
+        "寻寻觅觅，冷冷清清"
+      ],
+      "focus": "在清冷的处境中，反复动作怎样传出怅惘？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-42c6a0e3649ea984420e8d8e325acac6-0",
+            "corpusVersion": "poetry:c074288f8b6a74c57e3907e7",
+            "textHash": "b0105df3cfa9104c5f9f1bdfe5dd60dde9089782d5fdc5fd59ff09ec5a6f66eb",
+            "start": 0,
+            "end": 9,
+            "quote": "寻寻觅觅，冷冷清清"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "L-P10",
+      "work": "双调・大德歌春",
+      "pack": "poetry",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "春景",
+        "归期",
+        "等待",
+        "子规啼"
+      ],
+      "focus": "鸟声和季节怎样把等候变得可闻？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-52b05c0c1cdc7e23de9e0587882f46f6-0",
+            "corpusVersion": "poetry:d002c118019b811b81195e8a",
+            "textHash": "8616c1296a4eb57582634e99f4cb107ebc4e2fa207d2caa14658db1f43dd0a4a",
+            "start": 0,
+            "end": 3,
+            "quote": "子规啼"
+          }
+        ]
+      ]
+    }
+  ]
+}

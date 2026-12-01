@@ -1,0 +1,602 @@
+{
+  "protocol": "flow-fixed-recall-holdout-v1",
+  "cases": [
+    {
+      "id": "H-C01",
+      "work": "诗经·风雨",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "风雨使人不安，想读相见如何改变听到的风雨和鸡声。",
+      "terms": [
+        "风雨晦冥",
+        "鸡鸣",
+        "遇故人",
+        "忧喜"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-90-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4d7151094b6337055a1a0ea3b30aca012b5987154af59c5880d478f05ea37d99",
+            "start": 0,
+            "end": 10,
+            "quote": "风雨如晦，鸡鸣不已。"
+          }
+        ],
+        [
+          {
+            "sourceId": "rysxguji-shijing-90-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4d7151094b6337055a1a0ea3b30aca012b5987154af59c5880d478f05ea37d99",
+            "start": 10,
+            "end": 20,
+            "quote": "既见君子，云胡不喜？"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C02",
+      "work": "尚书·说命上",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "给有权决定的人提反对意见，古书如何把听进不同意见视为能力？",
+      "terms": [
+        "规谏",
+        "纳谏",
+        "木受绳",
+        "明君"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-18-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "5baf9b67db9f18fdfb8ac17a5c2e9b2b38eeae18fbda8777481375c051338c87",
+            "start": 7,
+            "end": 20,
+            "quote": "惟木从绳则正，后从谏则圣。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C03",
+      "work": "周易·坤",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "读厚重与包容怎样相联，想看用地的形势说明承载。",
+      "terms": [
+        "坤",
+        "厚重",
+        "兼容",
+        "负载"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-2-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "26a7ee839e2e515c38a2bd6371886ca80449b78752f0a220c7c0e062522ea7be",
+            "start": 5,
+            "end": 17,
+            "quote": "地势坤。君子以厚德载物。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C04",
+      "work": "春秋左传·庄公十年",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "想读出判断何时行动和何时追击为何要看两种不同的迹象。",
+      "terms": [
+        "勇气",
+        "鼓声",
+        "车辙",
+        "候机",
+        "追逐"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-40-5",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4a0877ddfbc10df36eb1dc420443877465ea8681566f06da3cca0d533f442e1f",
+            "start": 19,
+            "end": 41,
+            "quote": "一鼓作气，再而衰，三而竭。彼竭我盈，故克之。"
+          }
+        ],
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-40-5",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4a0877ddfbc10df36eb1dc420443877465ea8681566f06da3cca0d533f442e1f",
+            "start": 53,
+            "end": 68,
+            "quote": "吾视其辙乱，望其旗靡，故逐之。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C05",
+      "work": "礼记·乐记",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "想读外物触动心绪，感受如何由心转成可以听见的声音。",
+      "terms": [
+        "感物",
+        "声情",
+        "礼乐",
+        "哀乐"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-17-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "af630f1c26a1569f265ee369184947626f348615c0e99bdbcda32f99b8090bde",
+            "start": 0,
+            "end": 22,
+            "quote": "凡音之起，由人心生也。人心之动，物使之然也。"
+          }
+        ],
+        [
+          {
+            "sourceId": "rysxguji-liji-17-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "af630f1c26a1569f265ee369184947626f348615c0e99bdbcda32f99b8090bde",
+            "start": 22,
+            "end": 33,
+            "quote": "感于物而动，故形于声。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C06",
+      "work": "中庸·首章",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "独处时没人看见，修养如何从没人能察觉的举动开始？",
+      "terms": [
+        "幽隐",
+        "独处",
+        "自省",
+        "戒慎"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhongyong-1-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "46f24fe8eee5357c11d598b4749c9f81cdf76c7b40220d56f2add90187e6c9ea",
+            "start": 55,
+            "end": 73,
+            "quote": "莫见乎隐，莫显乎微，故君子慎其独也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C07",
+      "work": "荀子·劝学",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "想从木料加工的比喻看出学习怎样改变本来状态，并靠天天反省继续。",
+      "terms": [
+        "博学",
+        "砥砺",
+        "化性",
+        "木为轮"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-xunzi-1-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+            "start": 33,
+            "end": 64,
+            "quote": "木直中绳，輮以为轮，其曲中规，虽有槁暴，不复挺者，輮使之然也。"
+          }
+        ],
+        [
+          {
+            "sourceId": "rysxguji-xunzi-1-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+            "start": 77,
+            "end": 97,
+            "quote": "君子博学而日参省乎己，则知明而行无过矣。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-C08",
+      "work": "墨子·兼爱中",
+      "pack": "core",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "focus": "当强者与弱者没有同样的力量，如何从看待他者的方式说明不互相侵夺？",
+      "terms": [
+        "爱人",
+        "强弱",
+        "交利",
+        "侵夺"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mozi-15-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "fcfbc126e3be1d69bf7b558ff25a2a1a16babeea1173b3b7d7177a6b869cd14f",
+            "start": 51,
+            "end": 78,
+            "quote": "视人之国若视其国，视人之家若视其家，视人之身若视其身。"
+          }
+        ],
+        [
+          {
+            "sourceId": "rysxguji-mozi-15-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "fcfbc126e3be1d69bf7b558ff25a2a1a16babeea1173b3b7d7177a6b869cd14f",
+            "start": 140,
+            "end": 165,
+            "quote": "强不执弱，众不劫寡，富不侮贫，贵不敖贱，诈不欺愚。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P01",
+      "work": "苏轼·定风波",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "branch",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "从穿林雨声走到回望的变化，感受同一场雨如何被重新看待。",
+      "terms": [
+        "行路",
+        "风雨",
+        "斜晖",
+        "归途"
+      ],
+      "previousQuotes": [
+        "莫听穿林打叶声。"
+      ],
+      "relationship": "same-work",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-03897849d6bc608edc64fe6ba2d4f983-0",
+            "corpusVersion": "poetry:2f34312146e13e26a6bc882f",
+            "textHash": "a8ca9b8cbd37bb9c089f15057b4e7935ffd1d14620ade83c96dcc3d9958b67d7",
+            "start": 53,
+            "end": 61,
+            "quote": "山头斜照却相迎。"
+          }
+        ],
+        [
+          {
+            "sourceId": "poetry-03897849d6bc608edc64fe6ba2d4f983-0",
+            "corpusVersion": "poetry:2f34312146e13e26a6bc882f",
+            "textHash": "a8ca9b8cbd37bb9c089f15057b4e7935ffd1d14620ade83c96dcc3d9958b67d7",
+            "start": 75,
+            "end": 83,
+            "quote": "也无风雨也无晴。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P02",
+      "work": "苏轼·题西林壁",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "branch",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "想从另一种观山写法接读。高度与所站位置不同，山形会怎样变？",
+      "terms": [
+        "山形",
+        "远近",
+        "侧望",
+        "山中"
+      ],
+      "previousQuotes": [
+        "故不登高山，不知天之高也；不临深溪，不知地之厚也；"
+      ],
+      "relationship": "cross-work",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-2313e660fb1f8812d6a33a6d8308387d-0",
+            "corpusVersion": "poetry:4975676cfdf6ecdec9e776a8",
+            "textHash": "647653fd60a7facc0cc72e18a643bf5fad766c413632f79a04c931d7ddd9f584",
+            "start": 0,
+            "end": 16,
+            "quote": "橫看成嶺側成峰，遠近高低總不同。"
+          }
+        ],
+        [
+          {
+            "sourceId": "poetry-2313e660fb1f8812d6a33a6d8308387d-0",
+            "corpusVersion": "poetry:4975676cfdf6ecdec9e776a8",
+            "textHash": "647653fd60a7facc0cc72e18a643bf5fad766c413632f79a04c931d7ddd9f584",
+            "start": 17,
+            "end": 33,
+            "quote": "不識廬山真面目，只緣身在此山中。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P03",
+      "work": "李煜·浪淘沙令",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "想读一场短梦如何让离乡的人暂时忘记眼下处境。",
+      "terms": [
+        "客愁",
+        "梦觉",
+        "羁旅",
+        "五更寒"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-783bef7c096791c1dd4d81a815d43d4c-0",
+            "corpusVersion": "poetry:7da49d3326db102fe44c8fb5",
+            "textHash": "10357c9af047adc9eb33c14fd3ab6a82ba6f4e92fc72c3d0bbf22b6cd9247de2",
+            "start": 21,
+            "end": 34,
+            "quote": "梦里不知身是客，一晌贪欢。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P04",
+      "work": "马致远·天净沙秋思",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "借傍晚赶路读出眼前有人家、自己却仍是天涯行客的距离。",
+      "terms": [
+        "暮景",
+        "羁旅",
+        "古道",
+        "旅愁"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-789ac5cdc51ef8fd1cdb7dfeb359ef16-0",
+            "corpusVersion": "poetry:94a1e3284004c6a46f929c12",
+            "textHash": "8069d17f6e2d2319a39792e3ed6eca966a9e2863d554448d037c2f7f6eac7fea",
+            "start": 7,
+            "end": 13,
+            "quote": "小桥流水人家"
+          }
+        ],
+        [
+          {
+            "sourceId": "poetry-789ac5cdc51ef8fd1cdb7dfeb359ef16-0",
+            "corpusVersion": "poetry:94a1e3284004c6a46f929c12",
+            "textHash": "8069d17f6e2d2319a39792e3ed6eca966a9e2863d554448d037c2f7f6eac7fea",
+            "start": 22,
+            "end": 34,
+            "quote": "夕阳西下，断肠人在天涯。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P05",
+      "work": "屈原·离骚（跨分段）",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "branch",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "前一段读到承诺改变，想沿同篇读种养芳草以及等待成熟的意象。",
+      "terms": [
+        "芳草",
+        "培植",
+        "蕙兰",
+        "待时"
+      ],
+      "previousQuotes": [
+        "余既不难夫离别兮，伤灵修之数化。"
+      ],
+      "relationship": "same-work-next-segment",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-bf6016cdc6ea6d7f66897ddbeade9c89-198",
+            "corpusVersion": "poetry:34a29855470dc31db171ef41",
+            "textHash": "82d0c428d0ee632a5bb384aca98178582b541692a89bbc0e2571eb2ad05488a0",
+            "start": 0,
+            "end": 16,
+            "quote": "余既滋兰之九畹兮，又树蕙之百亩。"
+          }
+        ],
+        [
+          {
+            "sourceId": "poetry-bf6016cdc6ea6d7f66897ddbeade9c89-198",
+            "corpusVersion": "poetry:34a29855470dc31db171ef41",
+            "textHash": "82d0c428d0ee632a5bb384aca98178582b541692a89bbc0e2571eb2ad05488a0",
+            "start": 33,
+            "end": 49,
+            "quote": "冀枝叶之峻茂兮，愿俟时乎吾将刈。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P06",
+      "work": "屈原·哀郢",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "想读离乡后思念旧都，如何借动物天然认得归处来写人的归心。",
+      "terms": [
+        "流亡",
+        "归心",
+        "故土",
+        "鸟兽"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-594cb61a729e0d1a5255d6ce32bbbb66-1a3",
+            "corpusVersion": "poetry:4e2ef27b2a4af2aeaff134da",
+            "textHash": "f12fa64a90d9fc526da980e38efe69d83ff1e81d11d2ec7c1fd6a92e3e976958",
+            "start": 84,
+            "end": 97,
+            "quote": "鸟飞反故乡兮，狐死必首丘。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P07",
+      "work": "陆游·示儿",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "读到身后设想，并区分希望家人传告与已得知结果。",
+      "terms": [
+        "恢复山河",
+        "祭告",
+        "国事",
+        "遗嘱"
+      ],
+      "relationship": "temporal-contrast",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-7a6fca63140d06144ffcaa91dda06b5e-0",
+            "corpusVersion": "poetry:f8a91a42e2222c7651b35c24",
+            "textHash": "c1f930e5f6a8052f7c404cd9da7babd2e3e24c5a5b3b00956e57ccea4d007af7",
+            "start": 8,
+            "end": 16,
+            "quote": "但悲不見九州同。"
+          }
+        ],
+        [
+          {
+            "sourceId": "poetry-7a6fca63140d06144ffcaa91dda06b5e-0",
+            "corpusVersion": "poetry:f8a91a42e2222c7651b35c24",
+            "textHash": "c1f930e5f6a8052f7c404cd9da7babd2e3e24c5a5b3b00956e57ccea4d007af7",
+            "start": 17,
+            "end": 33,
+            "quote": "王師北定中原日，家祭無忘告乃翁。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "H-P08",
+      "work": "李商隐·夜雨寄北",
+      "pack": "poetry",
+      "cohort": "holdout-2026-12-01",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "focus": "找把眼前独听雨和日后相会回讲今夜交错写出的诗，未来相聚尚未发生。",
+      "terms": [
+        "归日",
+        "秋夜",
+        "共话",
+        "夜雨"
+      ],
+      "relationship": "temporal-contrast",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-ee6fc8ee1031dc0dd9bba304750f9e07-0",
+            "corpusVersion": "poetry:6b0e5cd647ab14ce2358ddd8",
+            "textHash": "14f397f28fadaa658f68e07203854ac2c722fd4313c5436cb30d5bfbfb8da315",
+            "start": 0,
+            "end": 16,
+            "quote": "君問歸期未有期，巴山夜雨漲秋池。"
+          }
+        ],
+        [
+          {
+            "sourceId": "poetry-ee6fc8ee1031dc0dd9bba304750f9e07-0",
+            "corpusVersion": "poetry:6b0e5cd647ab14ce2358ddd8",
+            "textHash": "14f397f28fadaa658f68e07203854ac2c722fd4313c5436cb30d5bfbfb8da315",
+            "start": 17,
+            "end": 33,
+            "quote": "何當共剪西窗燭，却話巴山夜雨時。"
+          }
+        ]
+      ]
+    }
+  ]
+}

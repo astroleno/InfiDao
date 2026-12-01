@@ -17,6 +17,7 @@ import { createSessionStore, MemoryDocumentBackend } from '@/lib/flow/session-st
 import frozen from '../docs/qa/flow-blind/2026-11-26-batch2-fixed-points.json';
 
 type Point = (typeof frozen.cases)[number];
+type ProbeInput = Pick<Point, 'id' | 'need' | 'terms' | 'evidence' | 'point'>;
 type Retrieval = Parameters<NonNullable<Parameters<typeof runFlow>[5]>>[0];
 type ProviderReceipt = { phase: string; status?: number; candidateOk?: boolean };
 type ReaderSample = {
@@ -33,15 +34,17 @@ const stopsSampling = (status?: number) => status !== undefined && [401, 402, 40
 const describeError = (error: unknown) => error instanceof FlowError ? error.code
   : error instanceof Error && error.name === 'TimeoutError' ? 'LOCAL_TIMEOUT' : 'LOCAL_PROBE_ERROR';
 
-export async function probe(entry: Point, scope: ContentScope, endpoint: string, lookup = findFlowPassage) {
+export async function probe(entry: ProbeInput, scope: ContentScope, endpoint: string, lookup = findFlowPassage,
+  observe?: (retrieval: Retrieval) => void) {
   const point = entry.point!;
-  const passage = await activePoetryPassage(point.sourceId, scope.versions.poetry!);
-  assert.ok(passage?.work && passage.corpusVersion === point.corpusVersion && passage.textHash === point.textHash &&
+  const isPoetry = point.sourceId.startsWith('poetry-');
+  const passage = isPoetry ? await activePoetryPassage(point.sourceId, scope.versions.poetry!) : await lookup(point.sourceId, point.corpusVersion);
+  assert.ok(passage && (!isPoetry || passage.work) && passage.corpusVersion === point.corpusVersion && passage.textHash === point.textHash &&
     passage.text === point.passage && hash(passage.text) === point.textHash &&
     passage.text.slice(point.start, point.end) === point.text);
   const frame: FlowFrame = {
     id: 'parent-frame', ordinal: 1, sourceId: passage.id, source: passage.source, chapterLabel: passage.chapter,
-    work: passage.work, corpusVersion: passage.corpusVersion, textHash: passage.textHash, fullText: passage.text,
+    ...(passage.work ? { work: passage.work } : {}), corpusVersion: passage.corpusVersion, textHash: passage.textHash, fullText: passage.text,
     quote: point.text, quoteStart: point.start, quoteEnd: point.end, lexicalBreaks: lexicalBreaks(passage.text),
     meaning: '今日读来', textBreaks: { meaning: [2, 4], reflection: [] },
     reflection: '先看这一联所呈现的场景与关系。', reflectionSpans: [], anchors: [], provenance: 'model', ready: true,
@@ -105,7 +108,10 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
         if (providerBlocked || charged >= reserved) throw new FlowError('BUDGET_REACHED', 'Local QA model limit');
         charged++;
       },
-    }, () => runFlow(request, owner, AbortSignal.timeout(90000), event => events.push(event), store, observation => { retrieval = observation; }));
+    }, () => runFlow(request, owner, AbortSignal.timeout(90000), event => events.push(event), store, observation => {
+      retrieval = observation;
+      observe?.(observation);
+    }));
   } catch (cause) { error = describeError(cause); }
   finally { globalThis.fetch = original; }
   const elapsedMs = Math.round(performance.now() - started);
@@ -125,7 +131,7 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
     canonical.textHash === final.textHash && hash(canonical.text) === final.textHash &&
     canonical.text === final.fullText && final.quoteStart >= 0 && final.quoteEnd === final.quoteStart + final.quote.length &&
     canonical.text.slice(final.quoteStart, final.quoteEnd) === final.quote);
-  const sameWork = final && quoteVerified !== null ? !!(quoteVerified && canonical?.work?.workId === passage.work.workId &&
+  const sameWork = final && quoteVerified !== null && passage.work ? !!(quoteVerified && canonical?.work?.workId === passage.work.workId &&
     canonical.work.revision === passage.work.revision) : null;
   const exactFrozenEvidence = final && quoteVerified !== null ? quoteVerified && matchingEvidence(final).some(evidence => final.quoteStart === evidence.start &&
     final.quoteEnd === evidence.end && final.quote === evidence.text) : null;
@@ -141,7 +147,7 @@ export async function probe(entry: Point, scope: ContentScope, endpoint: string,
     parentQuote: frame.quote, selectedWord: word, quote: final.quote, meaning: final.meaning, reflection: final.reflection,
   } : null;
   return {
-    id: entry.id, title: passage.work.title, word, selection: request.selection,
+    id: entry.id, title: passage.work?.title ?? passage.source, word, selection: request.selection,
     frozenEvidence: entry.evidence.map(e => ({ sourceId: e.sourceId, start: e.start, end: e.end, quote: e.text })),
     plannerTerms: retrieval?.terms ?? null, recalledCount: retrieval?.recalled.length ?? null, compactCount: retrieval?.compact.length ?? null,
     ownWindow: ownWindow ? { ...ownWindow, quote: excerptText(ownWindow.start, ownWindow.end) } : null,

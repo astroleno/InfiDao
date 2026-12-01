@@ -1,5 +1,6 @@
 /** @jest-environment node */
-import { evaluateFlowRecall, scoreGoldGroup } from '../../scripts/run-flow-recall';
+import { createHash } from 'node:crypto';
+import { auditEvidence, evaluateFlowRecall, scoreGoldGroup } from '../../scripts/run-flow-recall';
 import { candidatesFor, findFlowPassage } from '@/lib/flow/candidates';
 import { compactCandidates } from '@/lib/flow/context';
 import type { PassageRecord } from '@/types';
@@ -69,4 +70,27 @@ test('a force-only evidence group stays out of recall totals even when its sourc
     summary: { scoredCases: 0, noApplicableEvidence: 0, forcedOnlyEvidence: 1, hitAt12: null },
     cases: [{ groups: [{ ordinary: null, forced: 'hit12' }], forcedHead: { inTop40: true, inTop12: true } }],
   });
+});
+
+test('detailed rows separate content packs and distinguish a wrong identity from a partial window', () => {
+  const poetry = { ...target, sourceId: 'poetry-alt' };
+  const compact = [{ ...identity, start: 501, end: 600 }, { ...poetry, textHash: 'stale' }];
+  expect(auditEvidence([[target, poetry]], [...recalled, { ...poetry, start: 0, end: 1000 }], compact)).toMatchObject([
+    { index: 0, pack: 'core', outcome: 'windowMiss', alternatives: [{ top40: 1, top12: null, sameIdentityAt12: 1 }] },
+    { index: 0, pack: 'poetry', outcome: 'shortlistMiss', alternatives: [{ top40: 2, top12: null, sameSourceAt12: 2, sameIdentityAt12: null }] },
+  ]);
+});
+
+test('detailed model windows keep authority text and reject an unchanged hash over altered source code units', async () => {
+  const text = '𠮷國。';
+  const textHash = createHash('sha256').update(text).digest('hex');
+  const passage = { id: 'source', source: '礼记', chapter: '篇', text, corpusVersion: 'v1', textHash } as PassageRecord;
+  jest.mocked(findFlowPassage).mockResolvedValue(passage);
+  jest.mocked(candidatesFor).mockResolvedValue([passage]);
+  const cases = [{ id: 'audit', op: 'open', terms: ['國'], focus: '古国', scope: ['core'],
+    gold: [[{ sourceId: 'source', corpusVersion: 'v1', textHash, start: 2, end: 3, quote: '國' }]] }];
+  await expect(evaluateFlowRecall({ cases }, true)).resolves.toMatchObject({ cases: [{ windows: [{ text, start: 0, end: 4 }],
+    evidence: [{ pack: 'core', outcome: 'hit12' }] }] });
+  jest.mocked(candidatesFor).mockResolvedValue([{ ...passage, text: '𠮷国。' }]);
+  await expect(evaluateFlowRecall({ cases }, true)).rejects.toThrow('Model input does not preserve source text and UTF-16 range');
 });

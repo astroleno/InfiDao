@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { resolveContentScope } from '@/lib/content/scope';
@@ -13,6 +14,7 @@ const evidence = source.extend({
 const fixture = z.object({
   cases: z.array(z.object({
     id: key,
+    cohort: key.optional(), work: key.optional(), relationship: key.optional(),
     op: z.enum(['open', 'branch', 'next']),
     terms: z.array(key),
     focus: z.string(),
@@ -29,6 +31,7 @@ const fixture = z.object({
 });
 
 type Gold = z.infer<typeof evidence>;
+export type RecallCase = z.infer<typeof fixture>['cases'][number];
 const matchesSource = (candidate: CandidateRange, gold: Gold) =>
   candidate.sourceId === gold.sourceId && candidate.corpusVersion === gold.corpusVersion && candidate.textHash === gold.textHash;
 
@@ -38,10 +41,13 @@ const contains = (candidate: CandidateRange, gold: Gold) =>
 const splitsCharacter = (text: string, at: number) =>
   /[\uD800-\uDBFF]/u.test(text[at - 1] || '') && /[\uDC00-\uDFFF]/u.test(text[at] || '');
 
-function validateGold(gold: Gold, passage: PassageRecord | undefined) {
+const digest = (text: string) => createHash('sha256').update(text).digest('hex');
+
+function validateGold(gold: Gold, passage: PassageRecord | undefined, verifyTextHash: boolean) {
   if (!passage || passage.id !== gold.sourceId || passage.corpusVersion !== gold.corpusVersion || passage.textHash !== gold.textHash) {
     throw new Error(`Invalid gold source identity: ${gold.sourceId}`);
   }
+  if (verifyTextHash && digest(passage.text) !== gold.textHash) throw new Error(`Invalid gold authority digest: ${gold.sourceId}`);
   if (gold.start >= gold.end || gold.end > passage.text.length ||
       splitsCharacter(passage.text, gold.start) || splitsCharacter(passage.text, gold.end) ||
       passage.text.slice(gold.start, gold.end) !== gold.quote) {
@@ -58,25 +64,87 @@ export function scoreGoldGroup(gold: readonly Gold[], recalled: CandidateRange[]
   return 'poolMiss';
 }
 
-export async function evaluateFlowRecall(raw: unknown) {
+export function parseFlowRecall(raw: unknown) {
   const { cases } = fixture.parse(raw);
   if (new Set(cases.map(item => item.id)).size !== cases.length) throw new Error('Duplicate case ID');
+  return cases;
+}
+
+type Scope = Awaited<ReturnType<typeof resolveContentScope>>;
+
+async function resolveScope(item: RecallCase) {
+  const scope = await resolveContentScope(item.scope);
+  if (scope.unavailable.length) throw new Error(`Unavailable content pack: ${scope.unavailable.join(', ')}`);
+  return scope;
+}
+
+export async function retrieveFlowCase(item: RecallCase, resolvedScope?: Scope) {
+  const start = performance.now();
+  const scope = resolvedScope ?? await resolveScope(item);
+  const scopeReady = performance.now();
+  const rows = await candidatesFor(item.terms, item.focus, new Set(item.exclude), item.force?.sourceId, item.semantics, scope.packIds);
+  const poolReady = performance.now();
+  const selection = compactCandidates(rows, item.terms, item.force, item.previousQuotes);
+  const compact = selection.windows;
+  const windowsReady = performance.now();
+  const recalled = rows.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length }));
+  return { scope, recalled, compact, selection, timings: { scope: scopeReady - start, pool: poolReady - scopeReady,
+    window: windowsReady - poolReady, total: windowsReady - start } };
+}
+
+const packOf = (sourceId: string) => sourceId.startsWith('poetry-') ? 'poetry' as const : 'core' as const;
+
+export function auditEvidence(gold: Gold[][], recalled: CandidateRange[], compact: CandidateRange[], forceId?: string) {
+  const ordinal = (candidates: CandidateRange[], predicate: (candidate: CandidateRange) => boolean) => {
+    const index = candidates.findIndex(predicate);
+    return index < 0 ? null : index + 1;
+  };
+  return gold.flatMap((group, index) => (['core', 'poetry'] as const).flatMap(pack => {
+    const inPack = group.filter(item => packOf(item.sourceId) === pack);
+    if (!inPack.length) return [];
+    const ordinary = inPack.filter(item => item.sourceId !== forceId);
+    return [{ index, pack, outcome: ordinary.length ? scoreGoldGroup(ordinary, recalled, compact) : null,
+      alternatives: inPack.map(item => ({ ...item, forced: item.sourceId === forceId,
+        top40: ordinal(recalled, candidate => contains(candidate, item)),
+        top12: ordinal(compact, candidate => contains(candidate, item)),
+        sameSourceAt40: ordinal(recalled, candidate => candidate.sourceId === item.sourceId),
+        sameIdentityAt12: ordinal(compact, candidate => matchesSource(candidate, item)),
+        sameSourceAt12: ordinal(compact, candidate => candidate.sourceId === item.sourceId),
+      })) }];
+  }));
+}
+
+export async function evaluateFlowRecall(raw: unknown, detailed = false) {
+  const cases = parseFlowRecall(raw);
   const results = [];
   for (const item of cases) {
     try {
-      const scope = await resolveContentScope(item.scope);
-      if (scope.unavailable.length) throw new Error(`Unavailable content pack: ${scope.unavailable.join(', ')}`);
+      const scope = await resolveScope(item);
       for (const gold of item.gold.flat()) {
-        const pack = gold.sourceId.startsWith('poetry-') ? 'poetry' : 'core';
+        const pack = packOf(gold.sourceId);
         if (!scope.packIds.includes(pack) && gold.sourceId !== item.force?.sourceId) {
           throw new Error(`Gold source is outside the retrieval scope: ${gold.sourceId}`);
         }
-        validateGold(gold, await findFlowPassage(gold.sourceId, gold.corpusVersion));
+        validateGold(gold, await findFlowPassage(gold.sourceId, gold.corpusVersion), detailed);
       }
-      const rows = await candidatesFor(item.terms, item.focus, new Set(item.exclude), item.force?.sourceId, item.semantics, scope.packIds);
-      const recalled = rows.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length }));
-      const selection = compactCandidates(rows, item.terms, item.force, item.previousQuotes);
-      const compact = selection.windows;
+      const { recalled, compact, selection } = await retrieveFlowCase(item, scope);
+      if (detailed && (recalled.length > 40 || compact.length > 12 || selection.input.length !== compact.length ||
+          new Set(recalled.map(row => row.sourceId)).size !== recalled.length || new Set(compact.map(row => row.sourceId)).size !== compact.length)) {
+        throw new Error('Production candidate limits or order contract differ');
+      }
+      const windows = detailed ? compact.map((window, index) => {
+        const row = selection.passages[index]!, input = selection.input[index]!;
+        if (input.sourceId !== window.sourceId || row.id !== window.sourceId || row.corpusVersion !== window.corpusVersion ||
+            row.textHash !== window.textHash || digest(row.text) !== window.textHash ||
+            window.start < 0 || window.end <= window.start || window.end > row.text.length ||
+            !recalled.some(candidate => contains(candidate, { ...window, quote: input.text })) ||
+            splitsCharacter(row.text, window.start) || splitsCharacter(row.text, window.end) ||
+            input.text !== row.text.slice(window.start, window.end) ||
+            ((row.work || input.excerptStart !== undefined) && input.excerptStart !== window.start)) {
+          throw new Error(`Model input does not preserve source text and UTF-16 range: ${window.sourceId}`);
+        }
+        return { ...window, text: input.text };
+      }) : undefined;
       const groups = item.gold.map((group, index) => {
         const ordinary = group.filter(gold => gold.sourceId !== item.force?.sourceId);
         const forced = group.filter(gold => gold.sourceId === item.force?.sourceId);
@@ -102,6 +170,8 @@ export async function evaluateFlowRecall(raw: unknown) {
           inTop12: compact.some(candidate => candidate.sourceId === item.force?.sourceId),
         } : null,
         noApplicableEvidence: item.gold.length === 0,
+        ...(detailed ? { cohort: item.cohort, work: item.work, relationship: item.relationship, windows,
+          evidence: auditEvidence(item.gold, recalled, compact, item.force?.sourceId) } : {}),
       });
     } catch (error) {
       throw new Error(`Case ${item.id}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
