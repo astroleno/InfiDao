@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { candidatesFor, flowCorpus } from '@/lib/flow/candidates';
+import { candidatesFor, checkedQuote, flowCorpus } from '@/lib/flow/candidates';
 import { lexicalBreaks } from '@/lib/flow/lexemes';
 import { FLOW_PROMPT_VERSION } from '@/lib/flow/contracts';
 import type { SemanticEntry } from '@/lib/flow/semantic-index';
@@ -18,6 +18,9 @@ jest.mock('@/lib/content/store', () => ({
 jest.mock('@/lib/data/corpus', () => ({ loadCorpus: jest.fn(async () => [
   { id: 'row-a', text: '物有本末，事有终始。', textHash: 'hash-a', corpusVersion: 'v1', source: '大学', workTitle: '大学', chapter: '经一章' },
   { id: 'row-b', text: '己所不欲，勿施于人。', textHash: 'hash-b', corpusVersion: 'v1', source: '论语', workTitle: '论语', chapter: '颜渊' },
+  { id: 'row-c', text: '曰不以梦剧乱知谓之静。', textHash: 'hash-c', corpusVersion: 'v1', source: '荀子', workTitle: '荀子', chapter: '解蔽' },
+  { id: 'row-d', text: '曰不以夢劇亂知謂之靜。', textHash: 'hash-d', corpusVersion: 'v1', source: '荀子', workTitle: '荀子', chapter: '解蔽' },
+  { id: 'row-e', text: '訑訑之声音颜色距人於千里之外。', textHash: 'hash-e', corpusVersion: 'v1', source: '孟子', workTitle: '孟子', chapter: '告子下' },
 ]) }));
 
 const entry: SemanticEntry = { id: 'row-a', textHash: 'hash-a', corpusVersion: 'v1', promptVersion: FLOW_PROMPT_VERSION,
@@ -50,4 +53,28 @@ test('turning poetry on keeps the classics in the pool instead of letting poems 
   expect(ids.slice(0, 4).filter(id => id.startsWith('row-'))).toHaveLength(2);
   expect(ids.slice(0, 4).filter(id => id.startsWith('poetry-'))).toHaveLength(2);
   expect(ids.filter(id => id.startsWith('poetry-'))).toEqual(['poetry-p1', 'poetry-p2', 'poetry-p3']);
+});
+
+test('script equivalents recover canonical text once per term and prefer the original spelling', async () => {
+  const traditional = '不以夢劇亂知謂之靜', simplified = '不以梦剧乱知谓之静';
+  const rows = await candidatesFor([traditional], '', new Set());
+  expect(rows.map(row => row.id).slice(0, 2)).toEqual(['row-d', 'row-c']);
+  const combined = await candidatesFor([traditional, simplified], '', new Set());
+  expect(combined.map(row => row.id).sort()).toEqual(['row-c', 'row-d']);
+  expect(await candidatesFor([simplified, traditional, simplified], '', new Set())).toEqual(combined);
+  const canonical = rows[1]!;
+  expect(canonical).toMatchObject({ text: '曰不以梦剧乱知谓之静。', textHash: 'hash-c', corpusVersion: 'v1' });
+  expect(checkedQuote(canonical, simplified)).toEqual({ quoteStart: 1, quoteEnd: 10 });
+  expect(() => checkedQuote(canonical, traditional)).toThrow('经文出处尚未核实');
+});
+
+test('preserves a rare canonical spelling when its equivalent alone has no lexical hits', async () => {
+  const simplified = '𫍙𫍙', canonical = '訑訑';
+  expect(await candidatesFor([simplified], '', new Set())).toEqual([]);
+  const expected = await candidatesFor([canonical], '', new Set());
+  expect(expected.map(row => row.id)).toEqual(['row-e']);
+  for (const terms of [[simplified, canonical], [canonical, simplified], [simplified, simplified, canonical, canonical]]) {
+    expect(await candidatesFor(terms, '', new Set())).toEqual(expected);
+  }
+  expect(checkedQuote(expected[0], canonical)).toEqual({ quoteStart: 0, quoteEnd: 2 });
 });

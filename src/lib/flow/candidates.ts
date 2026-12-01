@@ -22,6 +22,17 @@ export async function findFlowPassage(id: string, version?: string) {
   return (await candidateIndex()).byId.get(id);
 }
 
+const { normalize } = require('../../../shared/content/text.cjs') as { normalize: (text: string) => string };
+const equivalenceKey = (text: string) => normalize(text.normalize('NFKC')).trim();
+
+const literalMatch = (row: PassageRecord, term: string) =>
+  row.source === term || row.workTitle === term || row.chapter === term || row.text.includes(term);
+
+function equivalentLiteralMatch(row: PassageRecord, key: string) {
+  return [row.source, row.workTitle, row.chapter].some(field => equivalenceKey(field) === key) ||
+    equivalenceKey(row.text).includes(key);
+}
+
 let indexPromise: Promise<{ byId: Map<string, PassageRecord>; rank: ReturnType<typeof buildLexicalIndex> }> | undefined;
 function candidateIndex() {
   return indexPromise ??= flowCorpus().then(corpus => ({
@@ -42,9 +53,37 @@ export async function planFocus(seed: string, signal: AbortSignal, contentPacks:
 
 export async function candidatesFor(terms: string[], focus: string, exclude: Set<string>, forceId?: string, semantics: SemanticEntry[] = [], contentPacks: ContentPackId[] = ['core']) {
   const { byId, rank } = await candidateIndex();
-  const scores = new Map<string, number>();
-  for (const term of terms) for (const candidate of rank(term, 36)) {
-    scores.set(candidate.id, (scores.get(candidate.id) || 0) + candidate.lexicalScore);
+  const scores = new Map<string, number>(), planned = new Map<string, Set<string>>();
+  for (const value of terms) {
+    const term = value.trim(), key = equivalenceKey(term);
+    if (!key) continue;
+    const spellings = planned.get(key) ?? new Set<string>();
+    spellings.add(term);
+    planned.set(key, spellings);
+  }
+  for (const [key, spellings] of planned) {
+    const [first] = spellings;
+    if (spellings.size === 1 && first && key === first.toLowerCase()) {
+      for (const candidate of rank(first, 36)) scores.set(candidate.id, (scores.get(candidate.id) || 0) + candidate.lexicalScore);
+      continue;
+    }
+    const matches = new Map<string, number>();
+    let folded: ReturnType<typeof rank> | undefined;
+    // Each explicitly supplied spelling can match a canonically written line
+    // that the equivalence key misses. Keep its best score only once per group.
+    for (const term of [...spellings].sort()) {
+      const original = rank(term, 36);
+      if (term === key) folded = original;
+      for (const candidate of original) {
+        const score = candidate.lexicalScore + (literalMatch(candidate, term) ? 4 : 0);
+        matches.set(candidate.id, Math.max(matches.get(candidate.id) || 0, score));
+      }
+    }
+    for (const candidate of folded ?? rank(key, 36)) {
+      const score = candidate.lexicalScore + (equivalentLiteralMatch(candidate, key) ? 2 : 0);
+      matches.set(candidate.id, Math.max(matches.get(candidate.id) || 0, score));
+    }
+    for (const [id, score] of matches) scores.set(id, (scores.get(id) || 0) + score);
   }
   const words = new Set([...terms, ...Array.from({ length: Math.max(0, focus.length - 1) }, (_, i) => focus.slice(i, i + 2))]);
   for (const entry of semantics) {
