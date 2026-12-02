@@ -1,0 +1,359 @@
+{
+  "protocol": "flow-reader-quote-v5b",
+  "baseline": "1e6223d08df311766942d53a9ee3fc75447fb79d",
+  "requestSha256": "7ed3d515774a659b6fe53923bfa83295e3fcac8461b01e4016c02b1e2b65d65d",
+  "cases": [
+    {
+      "id": "V5B-C01",
+      "cohort": "reader-quote-v5b",
+      "pack": "core",
+      "work": "论语 · 第4章 里仁第四",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「富与贵，是人之所欲也」。要是获得它们的途径有问题，孔子接着说该怎么做？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「富与贵，是人之所欲也」。要是获得它们的途径有问题，孔子接着说该怎么做？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-lunyu-4-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "3fbafb4c73bf46a898283cc68c1392d41e8cfdce10daad450a9fb981bb4638b6",
+        "start": 4,
+        "end": 14,
+        "quote": "富与贵，是人之所欲也"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-4-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "3fbafb4c73bf46a898283cc68c1392d41e8cfdce10daad450a9fb981bb4638b6",
+            "start": 15,
+            "end": 26,
+            "quote": "不以其道得之，不处也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-C02",
+      "cohort": "reader-quote-v5b",
+      "pack": "core",
+      "work": "尚书 · 第2章 虞书 舜典第二",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“曰若稽古帝舜，曰重华协于帝”，紧接着用哪几组词形容舜的德行？",
+      "request": {
+        "op": "open",
+        "seed": "读到“曰若稽古帝舜，曰重华协于帝”，紧接着用哪几组词形容舜的德行？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-shangshu-2-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "f41cc03beb0f625162f2eb2dadc79999406240e1649b38615562363127e47511",
+        "start": 0,
+        "end": 13,
+        "quote": "曰若稽古帝舜，曰重华协于帝"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-2-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "f41cc03beb0f625162f2eb2dadc79999406240e1649b38615562363127e47511",
+            "start": 14,
+            "end": 24,
+            "quote": "濬哲文明，温恭允塞，"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-C03",
+      "cohort": "reader-quote-v5b",
+      "pack": "core",
+      "work": "诗经 · 第35章 国风 邶风 谷风",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "笔记里有「我有旨蓄，亦以御冬」。说完储备过冬的东西，她怎样埋怨对方？",
+      "request": {
+        "op": "open",
+        "seed": "笔记里有「我有旨蓄，亦以御冬」。说完储备过冬的东西，她怎样埋怨对方？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-shijing-35-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "4cb2ecfa6e103916daf1b426a707ef899149bfca8aa3d78fd3a8c0bfc7004da6",
+        "start": 0,
+        "end": 9,
+        "quote": "我有旨蓄，亦以御冬"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-35-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4cb2ecfa6e103916daf1b426a707ef899149bfca8aa3d78fd3a8c0bfc7004da6",
+            "start": 10,
+            "end": 20,
+            "quote": "宴尔新婚，以我御穷。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-C04",
+      "cohort": "reader-quote-v5b",
+      "pack": "core",
+      "work": "周易 · 第1章 01. 乾（卦一）",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「不易乎世，不成乎名」。紧接着，面对隐居和不被认可，原文说心情如何？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「不易乎世，不成乎名」。紧接着，面对隐居和不被认可，原文说心情如何？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-zhouyi-1-14",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "aab83c31f02668f5eae9c18882a63defb3058f72c2069253427080bdfda39ac6",
+        "start": 26,
+        "end": 35,
+        "quote": "不易乎世，不成乎名"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-1-14",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "aab83c31f02668f5eae9c18882a63defb3058f72c2069253427080bdfda39ac6",
+            "start": 36,
+            "end": 48,
+            "quote": "遯世无闷，不见是而无闷。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-P01",
+      "cohort": "reader-quote-v5b",
+      "pack": "poetry",
+      "work": "江州留別薛六柳八二員外 · 唐 · 劉長卿",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“獨行風嫋嫋，相去水茫茫”，下一联说他辞别什么人，背离什么地方？",
+      "request": {
+        "op": "open",
+        "seed": "读到“獨行風嫋嫋，相去水茫茫”，下一联说他辞别什么人，背离什么地方？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-18578c050229bb60a8fabfb7bb35a42f-0",
+        "corpusVersion": "poetry:fbb38a1cd45e3560906e1705",
+        "textHash": "53da846f8a26ef59b9ed0270b1ab4a97fd03dd5cbe81d2b304c8e93e5776b070",
+        "start": 13,
+        "end": 24,
+        "quote": "獨行風嫋嫋，相去水茫茫"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-18578c050229bb60a8fabfb7bb35a42f-0",
+            "corpusVersion": "poetry:fbb38a1cd45e3560906e1705",
+            "textHash": "53da846f8a26ef59b9ed0270b1ab4a97fd03dd5cbe81d2b304c8e93e5776b070",
+            "start": 26,
+            "end": 38,
+            "quote": "白首辭同舍，青山背故鄉。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-P02",
+      "cohort": "reader-quote-v5b",
+      "pack": "poetry",
+      "work": "尋少室張山人聞與偃師周明府同入都 · 唐 · 岑參",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "笔记里有「春雲湊深水，秋雨懸空山」。雨后空山的画面之后，溪上留下了什么？",
+      "request": {
+        "op": "open",
+        "seed": "笔记里有「春雲湊深水，秋雨懸空山」。雨后空山的画面之后，溪上留下了什么？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-1f6ae62b02a74b2d89a21076bc92b4e6-0",
+        "corpusVersion": "poetry:930b2cd32e3c9c7d238a73bc",
+        "textHash": "b52f5142e6585a186d539a6b9230eb3ced9ebc8aa15e61a1c934aa7540ed26e6",
+        "start": 26,
+        "end": 37,
+        "quote": "春雲湊深水，秋雨懸空山"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-1f6ae62b02a74b2d89a21076bc92b4e6-0",
+            "corpusVersion": "poetry:930b2cd32e3c9c7d238a73bc",
+            "textHash": "b52f5142e6585a186d539a6b9230eb3ced9ebc8aa15e61a1c934aa7540ed26e6",
+            "start": 39,
+            "end": 51,
+            "quote": "寂寂清谿上，空餘丹竈閑。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-P03",
+      "cohort": "reader-quote-v5b",
+      "pack": "poetry",
+      "work": "双调・寿阳曲远浦帆归 · 元 · 马致远",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「落花水香茅舍晚」。紧接着在桥头有什么人，他们在做什么？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「落花水香茅舍晚」。紧接着在桥头有什么人，他们在做什么？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-251d8d6120e5339a81d651b192739545-0",
+        "corpusVersion": "poetry:a4d6009b9891211aadb0d219",
+        "textHash": "afa850f13d92eb360783281a2a9c497cd21a4d82f713e8068a8d8bf2afa37213",
+        "start": 17,
+        "end": 24,
+        "quote": "落花水香茅舍晚"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-251d8d6120e5339a81d651b192739545-0",
+            "corpusVersion": "poetry:a4d6009b9891211aadb0d219",
+            "textHash": "afa850f13d92eb360783281a2a9c497cd21a4d82f713e8068a8d8bf2afa37213",
+            "start": 25,
+            "end": 33,
+            "quote": "断桥头卖鱼人散。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5B-P04",
+      "cohort": "reader-quote-v5b",
+      "pack": "poetry",
+      "work": "踏莎行 · 宋 · 姜夔",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“别後书辞，别时针线”，这两件旧物写过之后，谁又暗暗跟着谁远去？",
+      "request": {
+        "op": "open",
+        "seed": "读到“别後书辞，别时针线”，这两件旧物写过之后，谁又暗暗跟着谁远去？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-102d37518ad056c174d36f6850876125-0",
+        "corpusVersion": "poetry:c8fa4b64f60bc5120a1d651a",
+        "textHash": "91f41c1025935fd0bd55d0f3dbf7c1b34ba49e0bc7e41980e4aa79ab1b00abdd",
+        "start": 37,
+        "end": 46,
+        "quote": "别後书辞，别时针线"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-102d37518ad056c174d36f6850876125-0",
+            "corpusVersion": "poetry:c8fa4b64f60bc5120a1d651a",
+            "textHash": "91f41c1025935fd0bd55d0f3dbf7c1b34ba49e0bc7e41980e4aa79ab1b00abdd",
+            "start": 48,
+            "end": 56,
+            "quote": "离魂暗逐郎行远。"
+          }
+        ]
+      ]
+    }
+  ]
+}
