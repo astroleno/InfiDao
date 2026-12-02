@@ -1,0 +1,570 @@
+{
+  "protocol": "flow-semantic-holdout-v2",
+  "baseline": "eadc3cc6fa1a43d36fbc621aac34da1321e70b1a",
+  "initialPlanSha256": "f0630ddfb24db1a97a46c978520f81b4fb58c9bd0ae06f332a8069a8f32a31bc",
+  "planSha256": "5386d636a7fbd1a75bd6398bebd7a420bb9225bfe44d232cd83b7e6e84caa993",
+  "planDigestEncoding": "SHA-256 of UTF-8 JSON.stringify(cases.map(c => [c.id[2], c.style, c.focus, ...c.terms]))",
+  "eligibilityAmendment": {
+    "basis": "Authority text and edition title inventory only; no retrieval was run or inspected. Four initial plans lack their target poem in selected-1000-v10. Replacement inputs were frozen prior to reading those four replacement texts.",
+    "initialIneligible": [
+      {
+        "slot": "S-P02",
+        "original": [
+          "P",
+          "转述",
+          "天晚了乘船回去，却误闯进花叶之间。想看鸟群飞起究竟是先兆，还是人们划动小船造成的结果。",
+          "划船迷路",
+          "荷塘惊鸟",
+          "暮色归游"
+        ]
+      },
+      {
+        "slot": "S-P03",
+        "original": [
+          "P",
+          "短线索",
+          "转弯才看见",
+          "旧店",
+          "村路",
+          "骤雨"
+        ]
+      },
+      {
+        "slot": "S-P05",
+        "original": [
+          "P",
+          "短线索",
+          "知愁反而少言",
+          "年少",
+          "倚楼",
+          "改口说天"
+        ]
+      },
+      {
+        "slot": "S-P07",
+        "original": [
+          "P",
+          "短线索",
+          "兴亡谁受苦",
+          "古都",
+          "百姓",
+          "朝代更替"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "S-C01",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "诗经·鹿鸣",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "鸣鹿",
+        "奏乐",
+        "款客"
+      ],
+      "focus": "宾主相得",
+      "rejectIf": "乐指实际奏乐待客，仅写欢乐不充分。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-161-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "61025e45dd1b23ffa78bd18925ca19697fbb2da859f862ec9317e4277e1c2938",
+            "start": 0,
+            "end": 20,
+            "quote": "呦呦鹿鸣，食野之苹。我有嘉宾，鼓瑟吹笙。"
+          },
+          {
+            "sourceId": "rysxguji-shijing-161-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "9cf01922d4dece87370aa76b0cb79d59c47a7adbce250d682a97751e0f3c31af",
+            "start": 0,
+            "end": 20,
+            "quote": "呦呦鹿鸣，食野之芩。我有嘉宾，鼓瑟鼓琴。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C02",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "论语·子路",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "率先垂范",
+        "政令能否生效",
+        "以行为榜样"
+      ],
+      "focus": "想看一段话比较两种带头做事的人。有的人不用催促就有人跟随，有的人反复发号施令仍无人照办。",
+      "rejectIf": "令指政令，非令色之令。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-13-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "09b08b04bb7b94d8340cc78f818883bd1fba9791b7af8bce4b0f8f639a80f337",
+            "start": 114,
+            "end": 133,
+            "quote": "其身正，不令而行；其身不正，虽令不从。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C03",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "周易·系辞下；春秋左传·襄公十一年",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "太平",
+        "备患",
+        "存亡"
+      ],
+      "focus": "居安思变",
+      "rejectIf": "太平时先作准备。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-66-11",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "001abb6a9da06d4ff0e707391d84aa7051cc70c5602d74c5ba0bfe9e0e0ebd59",
+            "start": 108,
+            "end": 125,
+            "quote": "安而不忘危，存而不忘亡，治而不忘乱"
+          },
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-162-13",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "04ae86c45679e190f9e65706cc1c15df2fe7dc036b91744daec85258cde7e083",
+            "start": 206,
+            "end": 221,
+            "quote": "居安思危。’思则有备，有备无患"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C04",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "春秋左传·僖公五年",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "借路伐邻",
+        "屏障被撤",
+        "邻国互保"
+      ],
+      "focus": "邻邦以为让出道路只会损伤第三方。劝阻者怎样用身体的一对部位说明，眼前帮助别人进攻也会殃及自己？",
+      "rejectIf": "同样提到唇齿的其他战争须符合借路的事件。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-69-14",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "96be79872a1fa13410254ef5ace788e20faf43a3ef8ad572f4c01694bf781d7c",
+            "start": 24,
+            "end": 44,
+            "quote": "辅车相依，唇亡齿寒’者，其虞、虢之谓也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C05",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "尚书·旅獒",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "土筐",
+        "筑山",
+        "末功"
+      ],
+      "focus": "将成而止",
+      "rejectIf": "差最后一筐与堆山既成有别。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-30-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "10cb6877b6dc5a0eeeb4ae865426c121aee9f9a06d22d82a09ae44959006e37a",
+            "start": 213,
+            "end": 223,
+            "quote": "为山九仞，功亏一篑。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C06",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "孟子·揠苗寓言（按选本段落定位）",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "催快生长",
+        "田间用力",
+        "帮倒忙"
+      ],
+      "focus": "有人急着看到田里的东西长高，就亲手改变它的高度。想读原文怎样通过第二天或随后看到的结果揭示这番相助的代价。",
+      "rejectIf": "先揠苗，后由其子发现苗枯。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-2-25",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "9a6609ee84d38bb14a2cc49881cb2309b7311f575e3e0861fef5bc0c511a2502",
+            "start": 72,
+            "end": 122,
+            "quote": "宋人有闵其苗之不长而揠之者，芒芒然归，谓其人曰：‘今日病矣！予助苗长矣！’其子趋而往视之，苗则槁矣。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C07",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "韩非子·五蠧",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "田间",
+        "意外收获",
+        "弃耕"
+      ],
+      "focus": "偶得不能为法",
+      "rejectIf": "偶然收获与能反复适用的种田方法有别。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-hanfeizi-90-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "625be924a02f4161598accfe59d1a65d881728d0a6830baa669f2b3ce4de9c44",
+            "start": 200,
+            "end": 240,
+            "quote": "宋人有耕田者田中有株兎走触株折颈而死因释其耒而守株冀复得兎兎不可复得而身为宋国笑"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-C08",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "core",
+      "work": "礼记·学记",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "terms": [
+        "教人方知困处",
+        "学习照见缺口",
+        "相互助益"
+      ],
+      "focus": "自己站上讲席之后才发现原先以为懂的地方说不清。哪段原文同时写出了求学和教人各自暴露的欠缺？",
+      "rejectIf": "困指教人时自觉不通，与生计困顿有别。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-16-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "113527544d037f60f85b2df4f93d5d0244911903f201e394483f68d821049408",
+            "start": 28,
+            "end": 62,
+            "quote": "学然后知不足，教然后知困。知不足，然后能自反也；知困，然后能自强也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P01",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "李白·早發白帝城",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "峡江",
+        "猿声",
+        "山重"
+      ],
+      "focus": "舟快声未尽",
+      "rejectIf": "啼声未尽时船已过山。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-f3d29aa7c3ff77d3e137ba91d4bdce31-0",
+            "corpusVersion": "poetry:4ce3f7e398c247207edcd080",
+            "textHash": "005f8ea412ea22eb3b6abe2ef9165402e14fab8a5887c699b2e8923b7a60acde",
+            "start": 17,
+            "end": 33,
+            "quote": "兩岸猨聲啼不盡，輕舟已過萬重山。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P02",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "柳永·雨霖铃",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "相顾无言",
+        "预想别后",
+        "河岸残月"
+      ],
+      "focus": "送别当日两个人有话要说，却连一句完整的话都说不出；后来想起酒醒后的河边时，这是眼前正发生的，还是先想到的孤单？",
+      "rejectIf": "执手是当下，酒醒和残月是预想。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-7204d275006327bc3734fd7d163b6d6e-0",
+            "corpusVersion": "poetry:020cada7d4de5904983c0f1c",
+            "textHash": "ac3c977e731a55d5e38379ba222f9f4c11a2a5761b2fd1c5ff287849f68a7103",
+            "start": 34,
+            "end": 102,
+            "quote": "执手相看泪眼，竟无语凝噎。\n念去去、千里烟波，暮霭沈沈楚天阔。\n多情自古伤离别。\n更那堪、冷落清秋节。\n今宵酒醒何处，杨柳岸、晓风残月。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P03",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "晏殊·浣溪沙（一曲新词酒一杯）",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "花落",
+        "旧燕",
+        "惜春"
+      ],
+      "focus": "去与归",
+      "rejectIf": "燕归与花去成对。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-56f30802bce47461fa8ea834939bdcb8-0",
+            "corpusVersion": "poetry:0f3caac908a71e08c22dc6ab",
+            "textHash": "1e4c939f6bd30f6449f24686138216ea430d53f1cbfcb531ff9eeb28b605c489",
+            "start": 27,
+            "end": 43,
+            "quote": "无可奈何花落去，似曾相识燕归来。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P04",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "杜甫·春夜喜雨",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "无声的春夜",
+        "润泽草木",
+        "设想晨景"
+      ],
+      "focus": "夜里这场雨来得安静，诗中先写它怎样帮助草木，再把视线移到天亮以后才会显出的花色和分量。",
+      "rejectIf": "重指雨后花朵的分量，非看重或再次。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-853d5981055e206dacde3ff6cf6dce30-0",
+            "corpusVersion": "poetry:deedd9b32c1e28007661a850",
+            "textHash": "099b735a08841a31d422af676c629e4c8de433a32e8114854122c5d823482c00",
+            "start": 13,
+            "end": 51,
+            "quote": "隨風潛入夜，潤物細無聲。\n野徑雲俱黑，江船火獨明。\n曉看紅濕處，花重錦官城。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P05",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "蘇軾·飲湖上初晴後雨二首其二",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "湖面",
+        "晴雨",
+        "妆容"
+      ],
+      "focus": "两面皆美",
+      "rejectIf": "晴雨各自成立，非只宜其中一种天气。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-92fa41e882a7331314eae4a7ed83f125-0",
+            "corpusVersion": "poetry:083bf42c5eca050a7e266618",
+            "textHash": "afdfd05d6dccce0fef8291503e2253ec65ea37591f665e387613fa6b26942378",
+            "start": 0,
+            "end": 33,
+            "quote": "水光瀲灧晴方好，山色空濛雨亦奇。\n若把西湖比西子，淡粧濃抹總相宜。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P06",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "白居易·問劉十九",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "将雪时分",
+        "火炉新酿",
+        "邀友小酌"
+      ],
+      "focus": "下雪之前，朋友已经把酒和炉子备好。想分清诗中实际摆在眼前的物件，与仍在等对方回答的邀请。",
+      "rejectIf": "雪将落；饮酒还是邀约。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-6eea9b27ae93b7292ce379f2ca1e7b55-0",
+            "corpusVersion": "poetry:df1b1df5f74a4f1635f0b007",
+            "textHash": "f368286e2c47efc6315ad35b78ca9ee78ffd027e879c9b7a1fd672bcc3ffc704",
+            "start": 0,
+            "end": 25,
+            "quote": "綠螘新醅酒，紅泥小火壚。\n晚來天欲雪，能飲一杯無。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P07",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "柳宗元·江雪",
+      "style": "短线索",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "人迹",
+        "雪钓",
+        "寂静"
+      ],
+      "focus": "独守寒江",
+      "rejectIf": "人踪寂绝与还有独钓者同时成立。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-e040e33b407eec909764c2dfe79a0d1e-0",
+            "corpusVersion": "poetry:c2d38f1db33af0fd735f607c",
+            "textHash": "1bb3f60792ae51761d550ad8621b8c971b730addfa5ba0c45a1cbe9b386853dc",
+            "start": 0,
+            "end": 25,
+            "quote": "千山鳥飛絕，萬逕人蹤滅。\n孤舟蓑笠翁，獨釣寒江雪。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "S-P08",
+      "cohort": "semantic-holdout-2026-12-02",
+      "pack": "poetry",
+      "work": "賈島·尋隱者不遇；孫革·訪羊尊師（同文异署）",
+      "style": "转述",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "terms": [
+        "童子转述",
+        "山中采药",
+        "问路无从"
+      ],
+      "focus": "上山访人，只听到孩子转述师父的去向。想分清已经知道人在什么地方，与仍无法指出他的确切所在。",
+      "rejectIf": "童子代答；大致山域已知，确切位置未知。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-373fcdc9a82ad7ff1ab5c54942240a6d-0",
+            "corpusVersion": "poetry:fc252d190884e73b850cb301",
+            "textHash": "8efe030c33e0c9d10d82fe302d9a0997d982c54fd0d9ef3e1ce83e02cbb067a6",
+            "start": 0,
+            "end": 25,
+            "quote": "松下問童子，言師採藥去。\n只在此山中，雲深不知處。"
+          },
+          {
+            "sourceId": "poetry-2c345567f51d7c4dd2d040009a650515-0",
+            "corpusVersion": "poetry:5a6b6882a816da853e0bd771",
+            "textHash": "8efe030c33e0c9d10d82fe302d9a0997d982c54fd0d9ef3e1ce83e02cbb067a6",
+            "start": 0,
+            "end": 25,
+            "quote": "松下問童子，言師採藥去。\n只在此山中，雲深不知處。"
+          }
+        ]
+      ]
+    }
+  ]
+}
