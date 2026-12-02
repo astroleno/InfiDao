@@ -1,0 +1,653 @@
+diff --git a/src/lib/content/literal-cue.ts b/src/lib/content/literal-cue.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a74aa4fa5d481914804058301ce07154115ee504
+--- /dev/null
++++ b/src/lib/content/literal-cue.ts
+@@ -0,0 +1,146 @@
++import type { PassageRecord } from '@/types';
++import type { buildLexicalIndex } from '@/lib/search/lexical';
++
++const variants = require('../../../shared/content/traditional-simplified.json') as Record<string, string>;
++const { normalize } = require('../../../shared/content/text.cjs') as { normalize: (text: string) => string };
++
++const sourceRegion = /[\p{Script=Han}，。！？；：、,.!?;:…「」『』“”‘’"'\p{Zs}\t\r\n\u2028]+/gu;
++const paragraphBreak = /(?:\r\n|[\n\u2028]|\r(?!\n))[\p{Zs}\t]*(?:\r\n|[\r\n\u2028])/u;
++const paragraphSeparators = new RegExp('(' + paragraphBreak.source + ')', 'u');
++const noLayout = /[^\p{Script=Han}]/gu;
++const trimLayout = /^[^\p{Script=Han}]+|[^\p{Script=Han}]+$/gu;
++const lineStart = /[，。！？；：、,.!?;:…「『“‘"'\r\n\u2028][\p{Zs}\t「『“‘"']*$/u;
++const lineEnd = /^[\p{Zs}\t]*[，。！？；：、,.!?;:…」』”’"'\r\n\u2028]/u;
++const trailingPunctuation = /^[\p{Zs}\t]*[，。！？；：、,.!?;:…]+/u;
++const unresolvedText = /[\p{Co}\uFFFD]/u;
++
++export type LiteralCue = { text: string; key: string; split?: number };
++export type LiteralCueRange = { start: number; end: number; inputKind: 'single' | 'adjacent'; match: 'exact' | 'punctuation' | 'script' | 'punctuation-and-script' };
++export type LiteralCueHit = { passage: PassageRecord; range: LiteralCueRange };
++export type LiteralCueResolution = LiteralCueHit | 'ambiguous' | 'unbounded' | undefined;
++export type FlowCandidate = PassageRecord & { literalCue?: LiteralCueRange };
++
++export function literalCues(terms: readonly string[]): LiteralCue[] {
++  const parts = terms.slice(0, 8).map(value => {
++    const text = value.trim();
++    if (!text || text.length > 24 || paragraphBreak.test(text) || text.replace(sourceRegion, '')) return;
++    const key = normalize(text.replace(noLayout, '')), size = [...key].length;
++    if (size < 4 || size > 20) return;
++    return { text: text.replace(trimLayout, ''), key, size };
++  });
++  const singles = new Map<string, LiteralCue>(), adjacent = new Map<string, LiteralCue>();
++  for (const [index, current] of parts.entries()) {
++    if (!current) continue;
++    if (current.size >= 5 && !singles.has(current.key)) singles.set(current.key, { text: current.text, key: current.key });
++    const left = parts[index - 1];
++    if (!left || left.key === current.key || left.size + current.size > 20) continue;
++    const key = left.key + current.key, split = left.key.length;
++    const identity = key + ':' + split;
++    if (!adjacent.has(identity)) adjacent.set(identity, { text: left.text + current.text, key, split });
++  }
++  return [...singles.values(), ...adjacent.values()];
++}
++
++function* regions(text: string) {
++  for (const match of text.matchAll(sourceRegion)) {
++    let start = match.index;
++    // A wrapped line may continue its passage. A blank line starts another paragraph.
++    for (const part of match[0].split(paragraphSeparators)) {
++      if (!paragraphBreak.test(part)) yield { text: part, start };
++      start += part.length;
++    }
++  }
++}
++
++function locateLiteralCue(text: string, cue: LiteralCue): LiteralCueRange | 'ambiguous' | 'unbounded' | undefined {
++  const hasUnresolvedText = unresolvedText.test(text);
++  let result: LiteralCueRange | 'unbounded' | undefined;
++  for (const region of regions(text)) {
++    const key = normalize(region.text.replace(noLayout, ''));
++    let at = key.indexOf(cue.key);
++    if (at < 0) continue;
++
++    // Each folded Han glyph is one code point, but may have a different UTF-16 width.
++    const glyphs = new Map<number, number>();
++    const ends = new Map<number, number>();
++    let folded = 0;
++    for (const match of region.text.matchAll(/\p{Script=Han}/gu)) {
++      const start = region.start + match.index, end = start + match[0].length;
++      glyphs.set(folded, start);
++      folded += normalize(match[0]).length;
++      ends.set(folded, end);
++    }
++    while (at >= 0) {
++      const start = glyphs.get(at), last = ends.get(at + cue.key.length);
++      const leftEnd = cue.split === undefined ? undefined : ends.get(at + cue.split);
++      const rightStart = cue.split === undefined ? undefined : glyphs.get(at + cue.split);
++      const junction = cue.split === undefined || (leftEnd !== undefined && rightStart !== undefined && leftEnd < rightStart);
++      at = key.indexOf(cue.key, at + 1);
++      if (start === undefined || last === undefined) continue;
++      // Every contiguous body occurrence counts for uniqueness. Only intact
++      // records with the required clause boundaries can supply an excerpt.
++      if (result) return 'ambiguous';
++      const before = text.slice(0, start), after = text.slice(last);
++      const bounded = !hasUnresolvedText && junction && last - start <= 80 &&
++        (lineStart.test(before) || /^[\p{Zs}\t]*$/u.test(before)) && (lineEnd.test(after) || /^[\p{Zs}\t]*$/u.test(after));
++      if (!bounded) {
++        result = 'unbounded';
++        continue;
++      }
++      const end = last + (trailingPunctuation.exec(after)?.[0].length ?? 0);
++      const original = text.slice(start, last);
++      const punctuation = normalize(original) !== normalize(cue.text);
++      const script = original.replace(noLayout, '') !== cue.text.replace(noLayout, '');
++      const match = punctuation ? (script ? 'punctuation-and-script' : 'punctuation') : (script ? 'script' : 'exact');
++      result = { start, end, inputKind: cue.split === undefined ? 'single' : 'adjacent', match };
++    }
++  }
++  return result;
++}
++
++export function mergeLiteralCue(resolution: LiteralCueResolution, passage: PassageRecord, cue: LiteralCue): LiteralCueResolution {
++  const range = locateLiteralCue(passage.text, cue);
++  if (range === 'ambiguous' || (range && resolution)) return 'ambiguous';
++  if (!range) return resolution;
++  return range === 'unbounded' ? range : { passage, range };
++}
++
++let reverseVariants: Map<string, string[]> | undefined;
++function variantSpellings() {
++  const forms = new Map<string, string[]>();
++  for (const [original, folded] of Object.entries(variants)) {
++    const group = forms.get(folded) ?? [folded];
++    if (original !== folded) group.push(original);
++    forms.set(folded, group);
++  }
++  return forms;
++}
++
++export function resolveCoreLiteralCue(cue: LiteralCue, rowsWithCharacters: ReturnType<typeof buildLexicalIndex>['rowsWithCharacters']): LiteralCueResolution {
++  const forms = reverseVariants ??= variantSpellings();
++  const anchors = [...new Set(cue.key)].map(character => forms.get(character) ?? [character]);
++  const matches = rowsWithCharacters(anchors, 512);
++  if (matches === 'overflow') return 'ambiguous';
++
++  let resolution: LiteralCueResolution;
++  for (const passage of matches) {
++    resolution = mergeLiteralCue(resolution, passage, cue);
++    if (resolution === 'ambiguous') break;
++  }
++  return resolution;
++}
++
++// A script-equivalent read fragment cannot establish a new literal cue.
++export function repeatsLiteralCue(text: string, previous: readonly string[]) {
++  if (!previous.length) return false;
++  const keys = (value: string) => {
++    const parts = Array.from(regions(value), region => normalize(region.text.replace(noLayout, ''))).filter(Boolean);
++    // Check complete Han regions of mixed quotations without joining across
++    // a number or symbol. A small isolated label is not a full quotation.
++    const mixed = parts.length > 1 || value.replace(sourceRegion, '');
++    return mixed ? parts.filter(part => [...part].length >= 4) : parts;
++  };
++  const source = keys(text);
++  return source.length > 0 && previous.some(quote => keys(quote).some(read =>
++    source.some(key => read.includes(key) || key.includes(read))));
++}
+diff --git a/src/lib/content/store.ts b/src/lib/content/store.ts
+index 6416e3d192ab5a6d9ce985128c210c63ee020521..b1f3ffb2a9ecfb57c16f2125ee2f4c4c6ca676b8 100644
+--- a/src/lib/content/store.ts
++++ b/src/lib/content/store.ts
+@@ -5,0 +6 @@ import type { PoetryManifest, PoetryWork } from './contracts';
++import { mergeLiteralCue, type LiteralCue, type LiteralCueResolution } from './literal-cue';
+@@ -105,0 +107,41 @@ const ftsTerm = (text: string) => '"' + text.replace(/"/g, '""') + '"';
++// Search the existing joined body postings before broad ranking. All shards
++// participate in the uniqueness check, but broad postings never expand to text.
++export async function searchPoetryLiteralCues(cues: readonly LiteralCue[], query: string, version?: string): Promise<LiteralCueResolution[]> {
++  const resolved = new Array<LiteralCueResolution>(cues.length).fill(undefined);
++  if (!cues.length) return resolved;
++  const manifest = await activePoetryManifest();
++  if (version && version !== manifest.version) return resolved.fill('ambiguous');
++  if (concreteTask(query)) return resolved.fill('ambiguous');
++
++  const predicates = cues.map(cue => 'body : (' + pairs(cue.key).map(ftsTerm).join(' AND ') + ')');
++  const maxRows = 32;
++  const processed = cues.map(() => 0);
++  for (let i = 0; i < manifest.shards.length; i++) {
++    const db = database(manifest, i);
++    const passages = new Map<number, PassageRecord>();
++    const query = db.prepare('SELECT p.rowid,p.json FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? LIMIT ?');
++    for (const [index, cue] of cues.entries()) {
++      if (resolved[index] === 'ambiguous') continue;
++      const remaining = maxRows - processed[index]!;
++      const rows = query.all(predicates[index]!, remaining + 1);
++      if (rows.length > remaining) {
++        resolved[index] = 'ambiguous';
++        continue;
++      }
++      processed[index] = processed[index]! + rows.length;
++      for (const row of rows) {
++        const rowId = row.rowid as number;
++        let passage = passages.get(rowId);
++        if (!passage) {
++          passage = unpackJSON(row.json as Uint8Array) as PassageRecord;
++          passages.set(rowId, passage);
++        }
++        resolved[index] = mergeLiteralCue(resolved[index], passage, cue);
++        if (resolved[index] === 'ambiguous') break;
++      }
++    }
++    if (resolved.every(result => result === 'ambiguous')) break;
++  }
++  return resolved;
++}
++
+diff --git a/src/lib/flow/candidates.ts b/src/lib/flow/candidates.ts
+index a196e60ccd45ad332104e6a5cc903628574e13c1..8d5303cd7461781c5a08fbd92745a767fcfad154 100644
+--- a/src/lib/flow/candidates.ts
++++ b/src/lib/flow/candidates.ts
+@@ -8 +8,2 @@ import { z } from "zod";
+-import { poetryPassage, searchPoetry } from '@/lib/content/store';
++import { poetryPassage, searchPoetry, searchPoetryLiteralCues } from '@/lib/content/store';
++import { literalCues, repeatsLiteralCue, resolveCoreLiteralCue, type FlowCandidate } from '@/lib/content/literal-cue';
+@@ -10 +11 @@ import type { ContentPackId } from '@/lib/content/contracts';
+-import { planningScope, planningScopeGuidance } from './context';
++import { planningScope, planningScopeGuidance, repeatsQuotation } from './context';
+@@ -54 +55,2 @@ export async function planFocus(seed: string, signal: AbortSignal, contentPacks:
+-export async function candidatesFor(terms: string[], focus: string, exclude: Set<string>, forceId?: string, semantics: SemanticEntry[] = [], contentPacks: ContentPackId[] = ['core']) {
++export async function candidatesFor(terms: string[], focus: string, exclude: Set<string>, forceId?: string, semantics: SemanticEntry[] = [],
++  contentPacks: ContentPackId[] = ['core'], context?: { previousQuotes: readonly string[]; poetryVersion?: string }): Promise<FlowCandidate[]> {
+@@ -99,2 +101,21 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
+-  if (!contentPacks.includes('poetry')) return core;
+-  const poetry = (await searchPoetry([...terms, focus].join(' '), 32, terms)).map(({ passage }) => passage)
++  const cues = literalCues(terms), poetryEnabled = contentPacks.includes('poetry'), query = [...terms, focus].join(' ');
++  const [poetryRows, poetryCues] = poetryEnabled ? await Promise.all([
++    searchPoetry(query, 32, terms),
++    cues.length ? searchPoetryLiteralCues(cues, query, context?.poetryVersion) : [],
++  ]) : [[], []];
++  const previousQuotes = context?.previousQuotes ?? [];
++  const protectedCues = new Map<string, FlowCandidate>();
++  for (const [index, cue] of cues.entries()) {
++    const poemHit = poetryCues[index];
++    if (poemHit === 'ambiguous') continue;
++    const coreHit = resolveCoreLiteralCue(cue, rank.rowsWithCharacters);
++    if (coreHit === 'ambiguous' || (coreHit && poemHit)) continue;
++    const hit = coreHit ?? poemHit;
++    if (!hit || hit === 'unbounded' || exclude.has(hit.passage.id) || protectedCues.has(hit.passage.id)) continue;
++    const quote = hit.passage.text.slice(hit.range.start, hit.range.end);
++    if (repeatsLiteralCue(quote, previousQuotes) || repeatsQuotation(quote, previousQuotes)) continue;
++    protectedCues.set(hit.passage.id, { ...hit.passage, literalCue: hit.range });
++    if (protectedCues.size === 2) break;
++  }
++  if (!poetryEnabled && !protectedCues.size) return core;
++  const poetry = poetryRows.map(({ passage }) => passage)
+@@ -106 +127 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
+-  const fused = new Map<string, PassageRecord>();
++  const fused = new Map<string, FlowCandidate>();
+@@ -108 +129,2 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
+-    const forced = core.find(row => row.id === forceId) || poetry.find(row => row.id === forceId) || await findFlowPassage(forceId);
++    const forced = protectedCues.get(forceId) || core.find(row => row.id === forceId) || poetry.find(row => row.id === forceId) ||
++      (poetryEnabled ? await findFlowPassage(forceId) : undefined);
+@@ -110,0 +133 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
++  for (const [id, row] of protectedCues) if (!fused.has(id)) fused.set(id, row);
+diff --git a/src/lib/flow/context.ts b/src/lib/flow/context.ts
+index a9e94a65760051c960db75c499a0183578e61f17..8e62e44767a47577c13e009efd37cd55af771e9c 100644
+--- a/src/lib/flow/context.ts
++++ b/src/lib/flow/context.ts
+@@ -2,0 +3 @@ import type { ContentPackId } from '@/lib/content/contracts';
++import { repeatsLiteralCue, type FlowCandidate, type LiteralCueRange } from '@/lib/content/literal-cue';
+@@ -23 +24 @@ export function quotationKey(text: string) {
+-export function repeatsQuotation(quote: string, previous: string[]) {
++export function repeatsQuotation(quote: string, previous: readonly string[]) {
+@@ -30 +31 @@ export function repeatsQuotation(quote: string, previous: string[]) {
+-function excerptWindow(text: string, terms: string[], required = '', limit = 720, avoidQuotes: string[] = []): { text: string; start: number; end: number } {
++function excerptWindow(text: string, terms: string[], required = '', limit = 720, avoidQuotes: string[] = [], cue?: LiteralCueRange): { text: string; start: number; end: number } {
+@@ -34,2 +35,3 @@ function excerptWindow(text: string, terms: string[], required = '', limit = 720
+-    for (const match of text.matchAll(/[^。！？!?]+[。！？!?]*/gu)) {
+-      if (!repeatsQuotation(match[0], avoidQuotes)) continue;
++    const sentences = cue ? /[^\r\n\u2028。！？!?]+[。！？!?]*/gu : /[^。！？!?]+[。！？!?]*/gu;
++    for (const match of text.matchAll(sentences)) {
++      if (!repeatsQuotation(match[0], avoidQuotes) && !(cue && repeatsLiteralCue(match[0], avoidQuotes))) continue;
+@@ -42 +44,3 @@ function excerptWindow(text: string, terms: string[], required = '', limit = 720
+-      const excerpt = excerptWindow(region.text, terms, '', limit);
++      if (cue && (cue.start < region.start || cue.end > region.start + region.text.length)) continue;
++      const excerpt = excerptWindow(region.text, terms, '', limit, [], cue && { ...cue, start: cue.start - region.start, end: cue.end - region.start });
++      if (cue) return { text: excerpt.text, start: region.start + excerpt.start, end: region.start + excerpt.end };
+@@ -71,0 +76 @@ function excerptWindow(text: string, terms: string[], required = '', limit = 720
++  if (cue) return windowAt(cue.start, cue.end - cue.start);
+@@ -87,0 +93 @@ export type CandidateRange = {
++  literalCue?: LiteralCueRange;
+@@ -115 +121 @@ export function unreadPoemExcerpt(text: string, terms: string[], avoidQuotes: st
+-export function compactCandidates(rows: PassageRecord[], terms: string[], head?: { sourceId: string; quote: string }, avoidQuotes: string[] = [],
++export function compactCandidates(rows: FlowCandidate[], terms: string[], head?: { sourceId: string; quote: string }, avoidQuotes: string[] = [],
+@@ -117,2 +123,12 @@ export function compactCandidates(rows: PassageRecord[], terms: string[], head?:
+-  const excerpts = new Map(rows.map(row => [row.id, row.id === samePoem?.sourceId ? samePoem.excerpt :
+-    excerptWindow(row.text, terms, row.id === head?.sourceId ? head.quote : '', CANDIDATE_EXCERPT_LIMIT, avoidQuotes)]));
++  const cues = new Map<string, LiteralCueRange>();
++  const excerpts = new Map(rows.map(row => {
++    const fixed = row.id === head?.sourceId ? head.quote : '';
++    const cue = row.literalCue;
++    const quote = cue && row.text.slice(cue.start, cue.end);
++    const keepCue = cue && quote && !repeatsQuotation(quote, avoidQuotes) && !repeatsLiteralCue(quote, avoidQuotes) ? cue : undefined;
++    let excerpt = row.id === samePoem?.sourceId ? samePoem.excerpt :
++      excerptWindow(row.text, terms, fixed, CANDIDATE_EXCERPT_LIMIT, avoidQuotes, keepCue);
++    if (keepCue && excerpt.start <= keepCue.start && keepCue.end <= excerpt.end) cues.set(row.id, keepCue);
++    if (!excerpt.text && keepCue) excerpt = excerptWindow(row.text, terms, fixed, CANDIDATE_EXCERPT_LIMIT, avoidQuotes);
++    return [row.id, excerpt] as const;
++  }));
+@@ -126,0 +143,3 @@ export function compactCandidates(rows: PassageRecord[], terms: string[], head?:
++  const continued = samePoem && rows.find(row => row.id === samePoem.sourceId);
++  if (continued) add(continued);
++  for (const row of rows) if (cues.has(row.id)) add(row);
+@@ -141 +160,2 @@ export function compactCandidates(rows: PassageRecord[], terms: string[], head?:
+-        return { sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start, end };
++        const literalCue = cues.get(row.id);
++        return { sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start, end, ...(literalCue ? { literalCue } : {}) };
+diff --git a/src/lib/flow/service.ts b/src/lib/flow/service.ts
+index 2e7f4553a1745a96cf8454a72e24da8afaf446d4..d211e266eeb54e4f6461453c7724ba815471e265 100644
+--- a/src/lib/flow/service.ts
++++ b/src/lib/flow/service.ts
+@@ -16,0 +17 @@ import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
++import type { FlowCandidate } from '@/lib/content/literal-cue';
+@@ -461 +461,0 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
+-      const baseline = await candidatesFor(terms, state!.chain.focus, excluded, head?.sourceId, semantics, scope.packIds);
+@@ -462,0 +463,4 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
++      const baseline = await candidatesFor(terms, state!.chain.focus, excluded, head?.sourceId, semantics, scope.packIds, {
++        previousQuotes: [...previousQuotes, ...(state!.priorQuotes ?? []), ...recentReadings.map(reading => reading.quote)],
++        ...(version ? { poetryVersion: version } : {}),
++      });
+@@ -487 +491,4 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
+-            const recalled = [candidate, ...baseline.filter(row => row.id !== candidate.id)].slice(0, 40);
++            const recalledCue = baseline.find(row => row.id === candidate.id && row.corpusVersion === candidate.corpusVersion &&
++              row.textHash === candidate.textHash)?.literalCue;
++            const continued: FlowCandidate = recalledCue ? { ...candidate, literalCue: recalledCue } : candidate;
++            const recalled = [continued, ...baseline.filter(row => row.id !== candidate.id)].slice(0, 40);
+@@ -499 +506,2 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
+-      recalled: recalled.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length })),
++      recalled: recalled.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length,
++        ...(row.literalCue ? { literalCue: row.literalCue } : {}) })),
+diff --git a/src/lib/search/lexical.ts b/src/lib/search/lexical.ts
+index a216a9cd968350071d2d615b3a5dfa48d38ac5fa..ea4b13d5d7ce0306e8061c0fdf3f8edc9e0c2851 100644
+--- a/src/lib/search/lexical.ts
++++ b/src/lib/search/lexical.ts
+@@ -216 +216 @@ export function buildLexicalIndex(corpus: PassageRecord[]) {
+-  return (query: string, limit: number): LexicalCandidate[] => {
++  const rank = (query: string, limit: number): LexicalCandidate[] => {
+@@ -233,0 +234,55 @@ export function buildLexicalIndex(corpus: PassageRecord[]) {
++
++  type CharacterPosting = { lists: number[][]; visits: number };
++  let characterPostings: Map<number, CharacterPosting> | undefined;
++  const lookupCharacters = () => {
++    const byCharacter = new Map<number, CharacterPosting>();
++    const record = (character: number, rows: number[]) => {
++      const posting = byCharacter.get(character);
++      if (posting) {
++        posting.lists.push(rows);
++        posting.visits += rows.length;
++      } else {
++        byCharacter.set(character, { lists: [rows], visits: rows.length });
++      }
++    };
++    for (const [pair, rows] of postings) {
++      const left = pair.codePointAt(0)!, right = pair.codePointAt(left > 0xFFFF ? 2 : 1)!;
++      record(left, rows);
++      if (right !== left) record(right, rows);
++    }
++    return byCharacter;
++  };
++
++  // The original bigrams already record every glyph in a multi-glyph match,
++  // even with punctuation or a newline between every glyph in the quotation.
++  // Iterate the distinct bigram keys once and reuse their posting lists.
++  const rowsWithCharacters = (variants: readonly (readonly string[])[], limit: number): PassageRecord[] | 'overflow' => {
++    const byCharacter = characterPostings ??= lookupCharacters();
++    const groups = variants.map(forms => forms.flatMap(form => {
++      const posting = byCharacter.get(form.codePointAt(0)!);
++      return posting ? [posting] : [];
++    }));
++    if (groups.some(group => !group.length)) return [];
++    const rarest = groups.map(group => ({ group, visits: group.reduce((sum, posting) => sum + posting.visits, 0) }))
++      .sort((a, b) => a.visits - b.visits);
++    let rows: Set<number> | undefined, visits = 0;
++    // Some common glyphs occur in many different bigrams in the same row.
++    // Bound both the posting visits and the later source-text validation.
++    const maxVisits = 16_384;
++    for (const anchor of rarest) {
++      visits += anchor.visits;
++      if (visits > maxVisits) break;
++      const matches = new Set<number>();
++      for (const posting of anchor.group) {
++        for (const list of posting.lists) {
++          for (const row of list) if (!rows || rows.has(row)) matches.add(row);
++        }
++      }
++      rows = matches;
++      if (rows.size <= limit) return [...rows]
++        .filter(index => variants.every(forms => forms.some(form => texts[index]!.includes(form))))
++        .map(index => corpus[index]!);
++    }
++    return 'overflow';
++  };
++  return Object.assign(rank, { rowsWithCharacters });
+diff --git a/tests/unit/content/literal-cue.test.ts b/tests/unit/content/literal-cue.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..01fd80def3e7554eb4953889fd3327215a83e099
+--- /dev/null
++++ b/tests/unit/content/literal-cue.test.ts
+@@ -0,0 +1,141 @@
++/** @jest-environment node */
++import { literalCues, mergeLiteralCue, repeatsLiteralCue, resolveCoreLiteralCue, type FlowCandidate, type LiteralCue } from '@/lib/content/literal-cue';
++import { buildLexicalIndex } from '@/lib/search/lexical';
++import { CANDIDATE_EXCERPT_LIMIT, compactCandidates } from '@/lib/flow/context';
++
++const row = (id: string, text: string): FlowCandidate => ({
++  id, text, workId: id, source: id, workTitle: id, chapter: '学而时习之不亦说乎', collection: 'core', section: 1,
++  corpusVersion: 'v1', textHash: id,
++});
++
++function coreLiteralIndex(rows: FlowCandidate[]) {
++  const { rowsWithCharacters } = buildLexicalIndex(rows);
++  return (cue: LiteralCue) => resolveCoreLiteralCue(cue, rowsWithCharacters);
++}
++
++function literalCueRanges(text: string, cue: LiteralCue) {
++  const result = mergeLiteralCue(undefined, row('fixture', text), cue);
++  return result && typeof result === 'object' ? [result.range] : [];
++}
++
++test('compares only layout and one-character script forms, keeping canonical UTF-16 boundaries', () => {
++  const original = '前人曰：𠮷。\r\n訑訑之聲音，\r\n距人於千里。';
++  const canon = '訑訑之聲音，\r\n距人於千里。';
++  const [cue] = literalCues(['𫍙𫍙之声音距人于千里']);
++  const ranges = literalCueRanges(original, cue!);
++  const start = original.indexOf(canon);
++  expect(ranges).toEqual([{ start, end: start + canon.length, inputKind: 'single', match: 'punctuation-and-script' }]);
++  expect(original.slice(ranges[0]!.start, ranges[0]!.end)).toBe(canon);
++  expect(literalCueRanges('學而時習之  不亦說乎。', literalCues(['学而时习之不亦说乎'])[0]!)).toHaveLength(1);
++});
++
++test('finds a script-equivalent core quote when punctuation separates every indexed glyph', () => {
++  const canon = '訑，訑，之，聲，音。';
++  const [cue] = literalCues(['𫍙𫍙之声音']);
++  const resolve = coreLiteralIndex([row('found', canon)]);
++  expect(resolve(cue!)).toMatchObject({ passage: { id: 'found' },
++    range: { start: 0, end: canon.length, inputKind: 'single', match: 'punctuation-and-script' } });
++});
++
++test.each([
++  '學而時習之，抑不亦說乎。',
++  '學而時習之，二不亦說乎。',
++  '學而時習之，2不亦說乎。',
++  '學而時習之，A不亦說乎。',
++  '學而時習之，\u200B不亦說乎。',
++  '學而時習之，\n　\n不亦說乎。',
++  '學而時習之，\u2029不亦說乎。',
++  '學而時習之，《不亦說乎》。',
++  '先言學而時習之，不亦說乎。',
++  '學而時習之，不亦說乎也。',
++  '學而時習之，不亦說乎。\u{F0000}',
++])('does not remove body text, protected characters, or section barriers in %#', text => {
++  expect(literalCueRanges(text, literalCues(['学而时习之不亦说乎'])[0]!)).toEqual([]);
++});
++
++test('uses canonical body in one record and treats repeated source locations as ambiguous', () => {
++  const [cue] = literalCues(['学而时习之不亦说乎']);
++  const canon = '學而時習之，不亦說乎。';
++  const fragmented = [row('a', '學而時習之，'), row('b', '不亦說乎。')];
++  expect(coreLiteralIndex(fragmented)(cue!)).toBeUndefined();
++  expect(coreLiteralIndex([...fragmented, row('found', canon)])(cue!)).toMatchObject({ passage: { id: 'found' } });
++  expect(coreLiteralIndex([row('repeat', canon.repeat(2))])(cue!)).toBe('ambiguous');
++  expect(coreLiteralIndex([row('a', canon), row('b', canon)])(cue!)).toBe('ambiguous');
++  const embedded = '又稱學而時習之，不亦說乎也。';
++  expect(coreLiteralIndex([row('embedded', embedded)])(cue!)).toBe('unbounded');
++  expect(coreLiteralIndex([row('a', canon), row('b', embedded)])(cue!)).toBe('ambiguous');
++  expect(coreLiteralIndex([row('mixed', embedded + canon)])(cue!)).toBe('ambiguous');
++  expect(literalCueRanges('缗蛮黄鸟，止于丘隅。', literalCues(['绵蛮黄鸟止于丘隅'])[0]!)).toEqual([]);
++});
++
++test('ignores numbers and separators only as boundaries when checking a mixed read quotation', () => {
++  const canon = '學而時習之，不亦說乎。';
++  expect(repeatsLiteralCue(canon, ['2｜学而时习之不亦说乎。'])).toBe(true);
++  expect(repeatsLiteralCue(canon, ['2｜先言学而时习之。'])).toBe(false);
++  expect(repeatsLiteralCue(canon, ['前语学而时习之｜不亦说乎后语'])).toBe(false);
++});
++
++test('requires adjacent ordinary terms in order with an actual editorial separator', () => {
++  const terms = ['風雨如晦', '雞鳴不已'];
++  const [cue] = literalCues(terms);
++  expect(literalCues([terms[0]!, '心', terms[1]!])).toEqual([]);
++  expect(literalCues(terms.slice().reverse()).map(cue => literalCueRanges('風雨如晦，雞鳴不已。', cue))).toEqual([[]]);
++  const canon = '風雨如晦，\n雞鳴不已。';
++  expect(literalCueRanges(canon, cue!)).toEqual([{ start: 0, end: canon.length, inputKind: 'adjacent', match: 'punctuation' }]);
++  expect(coreLiteralIndex([row('a', canon), row('b', '歌曰風雨如晦，雞鳴不已矣。')])(cue!)).toBe('ambiguous');
++  for (const text of ['風雨如晦雞鳴不已。', '風雨如晦，既見君子，雞鳴不已。', '風雨如晦，\n\n雞鳴不已。']) {
++    expect(literalCueRanges(text, cue!)).toEqual([]);
++  }
++});
++
++test.each(['風雨如晦雞鳴不已。', '風雨如晦，雞鳴不已。另記�'])(
++  'counts an ineligible body occurrence when checking uniqueness in %#', ineligible => {
++    const canonical = '風雨如晦，雞鳴不已。';
++    const [cue] = literalCues(['風雨如晦', '雞鳴不已']);
++    const good = row('good', canonical), other = row('other', ineligible);
++    expect(coreLiteralIndex([other])(cue!)).toBe('unbounded');
++    expect(coreLiteralIndex([good, other])(cue!)).toBe('ambiguous');
++    expect(coreLiteralIndex([other, good])(cue!)).toBe('ambiguous');
++    expect(coreLiteralIndex([row('same', canonical + ineligible)])(cue!)).toBe('ambiguous');
++  },
++);
++
++test.each(['�', '2', '｜', '\u{F0000}'])('keeps a body symbol between terms as a hard boundary in %#', separator => {
++  const canonical = '風雨如晦，雞鳴不已。';
++  const [cue] = literalCues(['風雨如晦', '雞鳴不已']);
++  const separated = row('separated', '風雨如晦，' + separator + '雞鳴不已。');
++  expect(coreLiteralIndex([separated])(cue!)).toBeUndefined();
++  expect(coreLiteralIndex([row('good', canonical), separated])(cue!)).toMatchObject({ passage: { id: 'good' } });
++});
++
++test('falls back when character postings cannot bound the uniqueness check', () => {
++  const [cue] = literalCues(['求索求索求索']);
++  const canonical = row('good', '求索求索求索。');
++  const decoys = Array.from({ length: 513 }, (_, i) => row('decoy-' + i, '求之乃索。'));
++  expect(coreLiteralIndex([canonical])(cue!)).toMatchObject({ passage: { id: 'good' } });
++  expect(coreLiteralIndex([canonical, ...decoys])(cue!)).toBe('ambiguous');
++});
++
++test('delivers a late literal quote with its exact window while keeping the fixed source first', () => {
++  const canon = '萬物流轉，\n莫可留也。';
++  const text = '長篇起首。'.repeat(180) + '先前讀過。' + '𠮷'.repeat(300) + '。' + canon + '別有意趣。'.repeat(180);
++  const term = '万物流转莫可留也';
++  const [range] = literalCueRanges(text, literalCues([term])[0]!);
++  const candidates = Array.from({ length: 38 }, (_, i) => row('ordinary-' + i, '言語起首。'));
++  const fixed = row('fixed', '固定的原句。');
++  const late = { ...row('late', text), literalCue: range! };
++  const result = compactCandidates([...candidates, fixed, late], [term], { sourceId: fixed.id, quote: fixed.text }, ['先前讀過。']);
++  expect(result.passages.map(passage => passage.id).slice(0, 2)).toEqual([fixed.id, late.id]);
++  const window = result.windows[1]!;
++  const input = result.input[1]!.text;
++  expect(input).toBe(text.slice(window.start, window.end));
++  expect(input).toContain(canon);
++  expect(input).not.toContain('先前讀過。');
++  expect(input.length).toBeLessThanOrEqual(CANDIDATE_EXCERPT_LIMIT);
++  expect(input).not.toMatch(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/u);
++  expect(window.literalCue).toEqual(range);
++  expect(compactCandidates([late], [term], undefined, ['万物流转']).windows.every(window => !window.literalCue)).toBe(true);
++  const fixedSameSource = compactCandidates([late], [term], { sourceId: late.id, quote: '長篇起首。' });
++  expect(fixedSameSource.input[0]?.text).toContain('長篇起首。');
++  expect(fixedSameSource.windows[0]?.literalCue).toBeUndefined();
++});
+diff --git a/tests/unit/content/poetry-literal-search.test.ts b/tests/unit/content/poetry-literal-search.test.ts
+index 5e8d03dfb54ae20299193ab06929089fd348918e..7eb5f8ac1a2cc4d7f21be4d1c20167e817ec2082 100644
+--- a/tests/unit/content/poetry-literal-search.test.ts
++++ b/tests/unit/content/poetry-literal-search.test.ts
+@@ -2 +2,3 @@
+-import { searchPoetry, resetContentStore } from '@/lib/content/store';
++import { poetryWork, searchPoetry, resetContentStore } from '@/lib/content/store';
++import { candidatesFor } from '@/lib/flow/candidates';
++import { compactCandidates } from '@/lib/flow/context';
+@@ -29,0 +32,18 @@ withPoetry('literal Flow planning terms', () => {
++
++  test('retains the canonical passage from beyond a long work’s opening', async () => {
++    const quote = '众皆竞进以贪婪兮，凭不厌乎求索。';
++    const terms = ['众皆竞进以贪婪兮凭不厌乎求索'];
++    const hits = await candidatesFor(terms, '聊谈进退与求索', new Set(), undefined, [], ['core', 'poetry']);
++    const compact = compactCandidates(hits, terms);
++    const window = compact.windows.find(item => item.literalCue);
++    const passage = hits.find(item => item.id === window?.sourceId);
++    expect(passage).toMatchObject({ workTitle: '离骚', work: { start: expect.any(Number) } });
++    expect(passage!.work!.start).toBeGreaterThan(0);
++    const work = await poetryWork(passage!.work!.workId, passage!.work!.revision);
++    const { start, end, match } = window!.literalCue!;
++    expect(match).toBe('punctuation');
++    expect(passage!.text.slice(start, end)).toBe(quote);
++    expect(work!.text.slice(passage!.work!.start + start, passage!.work!.start + end)).toBe(quote);
++    expect(compact.input.find(item => item.sourceId === passage!.id)?.text).toContain(quote);
++  });
++
+diff --git a/tests/unit/flow-candidates.test.ts b/tests/unit/flow-candidates.test.ts
+index 7c815d9cc14ac1a8707ab586157cb3c60708099f..df2bd1ca5c30daa55fa1e554ebd8698a79a647c1 100644
+--- a/tests/unit/flow-candidates.test.ts
++++ b/tests/unit/flow-candidates.test.ts
+@@ -3,0 +4,2 @@ import { lexicalBreaks } from '@/lib/flow/lexemes';
++import { compactCandidates } from '@/lib/flow/context';
++import { searchPoetryLiteralCues } from '@/lib/content/store';
+@@ -13,0 +16 @@ jest.mock('@/lib/content/store', () => ({
++  searchPoetryLiteralCues: jest.fn(async () => []),
+@@ -80,0 +84,27 @@ test('preserves a rare canonical spelling when its equivalent alone has no lexic
++
++test('retains a punctuated core quote from ordinary terms and respects read and source exclusions', async () => {
++  const term = '己所不慾勿施於人';
++  const retrieve = (exclude = new Set<string>(), previousQuotes: string[] = []) =>
++    candidatesFor([term], '', exclude, undefined, [], ['core'], { previousQuotes });
++  const rows = await retrieve();
++  expect(rows[0]).toMatchObject({ id: 'row-b', literalCue: { start: 0, end: 10, inputKind: 'single', match: 'punctuation-and-script' } });
++  const compact = compactCandidates(rows, [term]);
++  expect(compact.input[0]?.text).toBe('己所不欲，勿施于人。');
++  expect(compact.windows[0]?.literalCue).toEqual(rows[0]?.literalCue);
++  expect((await retrieve(new Set(['row-b']))).some(row => row.id === 'row-b')).toBe(false);
++  expect((await retrieve(undefined, ['己所不欲，勿施於人。'])).every(row => !row.literalCue)).toBe(true);
++  expect((await retrieve(undefined, ['2｜己所不欲，勿施於人。'])).every(row => !row.literalCue)).toBe(true);
++});
++
++test('searches only enabled packs and lets a second in-scope match prevent protection', async () => {
++  const terms = ['物有本末事有终始'];
++  const coreQuote = '物有本末，事有终始。';
++  const second = { ...await flowCorpus().then(rows => rows[0]!), id: 'poetry-copy', text: coreQuote };
++  jest.mocked(searchPoetryLiteralCues).mockClear().mockResolvedValueOnce([
++    { passage: second, range: { start: 0, end: coreQuote.length, inputKind: 'single', match: 'punctuation' } },
++  ]);
++  expect((await candidatesFor(terms, '', new Set()))[0]?.literalCue).toBeDefined();
++  expect(searchPoetryLiteralCues).not.toHaveBeenCalled();
++  const rows = await candidatesFor(terms, '', new Set(['poetry-copy']), undefined, [], ['core', 'poetry']);
++  expect(rows.every(row => !row.literalCue)).toBe(true);
++});
+diff --git a/tests/unit/flow-same-poem.test.ts b/tests/unit/flow-same-poem.test.ts
+index b4b3d5889b0eaa7a277265270162edcea8b6d342..902a29176f0da012f1e4360573bd8af684d93d7e 100644
+--- a/tests/unit/flow-same-poem.test.ts
++++ b/tests/unit/flow-same-poem.test.ts
+@@ -114,0 +115,44 @@ withPoetry('source-backed same-poem recall', () => {
++  test('historical V3-P07 terms alone deliver the intact comparison after current-poem recall', async () => {
++    const restored = { sourceId: 'poetry-f3df98e7b4e3c1fda3837b3179fde571-0', corpusVersion: 'poetry:43837c8d224da53fafdb4fcc',
++      textHash: '9e0d7ecfa7ce241eaef4357e5d0120344300c13d8ed6e7aa81640f3f9fd2dea4', quoteStart: 34, quoteEnd: 50 };
++    const request: FlowRequest = { op: 'open', requestId: 'historical-v3-p07', graph: true, contentPacks: ['core', 'poetry'],
++      seed: '读到年岁大了、身体也不如从前，我想换一种声音。有诗人用已经老去的马，说自己仍有很远的路想走吗？',
++      restartFrom: restored, selection: { start: 44, end: 46, corpusVersion: restored.corpusVersion, textHash: restored.textHash } };
++    const plan = { sense: '多年患病，年老体衰，此处指一生积病、身体衰弱。',
++      direction: '可沿“老马仍思远路”的意象，读曹操《龟虽寿》中老骥伏枥的壮心，与杜甫登台的多病形成对照。',
++      terms: ['老骥伏枥', '烈士暮年', '壮心不已', '百年多病', '独登台'] };
++    const sourceId = 'poetry-1c4baf192a1a2e77c03cd6f3e85eb28e-0';
++    const quote = '老骥伏枥，志在千里。\n烈士暮年，壮心不已。';
++    const reflection = '老马仍向远方起意，把体力衰减和志愿尚在放进同一个形象。与杜甫写下的漂泊多病相对读，衰老的处境里仍容得下不同的声音。';
++    const observer = jest.fn<ReturnType<RetrievalObserver>, Parameters<RetrievalObserver>>();
++    const store = createSessionStore(new MemoryDocumentBackend(), { createId: randomUUID });
++    const events: FlowEvent[] = [];
++
++    jest.mocked(flowJson).mockResolvedValueOnce(plan)
++      .mockImplementationOnce(async (_prompt, input) => {
++        const snapshot = observer.mock.calls[0]![0];
++        expect(snapshot.terms).toEqual(plan.terms);
++        expect(snapshot.focus).toBe('「多病」在原文中：' + plan.sense + '；' + plan.direction);
++        expect(snapshot.force).toBeUndefined();
++        expect(snapshot.recalled[0]?.sourceId).toBe(restored.sourceId);
++        const recalled = snapshot.recalled.find(item => item.sourceId === sourceId);
++        const window = snapshot.compact.find(item => item.sourceId === sourceId);
++        expect(recalled?.literalCue).toEqual({ start: 33, end: 43, inputKind: 'adjacent', match: 'punctuation' });
++        expect(window?.literalCue).toEqual(recalled?.literalCue);
++        const modelInput = input as { candidates: Array<{ sourceId: string; text: string }> };
++        expect(modelInput.candidates).toHaveLength(12);
++        expect(modelInput.candidates.find(item => item.sourceId === sourceId)?.text).toContain(quote);
++        return { frames: [{ sourceId, quote, quoteStart: 22, meaning: '', reflection, relevance: 0.95, anchors: [] }] };
++      })
++      .mockImplementationOnce(async (_prompt, input, _signal, stream) => {
++        const candidate = (input as { frames: Array<{ id: string; quote: string }> }).frames[0]!;
++        expect(candidate.quote).toBe(quote);
++        const result = { frames: [{ id: candidate.id, relevant: true, advance: reflection.slice(0, 20), meaning: '', reflection, anchorIds: [] }] };
++        await stream?.onProgress(result);
++        return result;
++      });
++    await runFlow(request, owner, new AbortController().signal, event => events.push(event), store, observer);
++    expect(jest.mocked(flowJson)).toHaveBeenCalledTimes(3);
++    expect(events.at(-1)).toMatchObject({ type: 'done', chain: { frames: [{ sourceId, quote, quoteStart: 22, quoteEnd: 43, ready: true }] } });
++  });
++
+@@ -140 +184,3 @@ withPoetry('source-backed same-poem recall', () => {
+-      const baseline = await candidatesFor([...retrieval.terms], retrieval.focus, new Set(retrieval.exclude), undefined, [], [...retrieval.scope.packIds]);
++      const poetryVersion = retrieval.scope.versions.poetry;
++      const baseline = await candidatesFor([...retrieval.terms], retrieval.focus, new Set(retrieval.exclude), undefined, [], [...retrieval.scope.packIds],
++        { previousQuotes: [...retrieval.previousQuotes, ...priorQuotes], ...(poetryVersion ? { poetryVersion } : {}) });
