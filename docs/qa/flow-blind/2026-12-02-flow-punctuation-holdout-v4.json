@@ -1,0 +1,757 @@
+{
+  "protocol": "flow-punctuation-blind-v4",
+  "baseline": "d916e2edb0ab242fae21bc8d0288729c672e62da",
+  "authorityNode": "v22.22.0",
+  "requestSha256": "1b297e178773ece15880f52c58f8ff8c3bbd98df49e50d081d9eb4b3b4700a87",
+  "requestDigestEncoding": "UTF-8 JSON.stringify(cases.map(c => [c.id,c.request]))",
+  "minimumDeliverySubset": [
+    "V4-C05",
+    "V4-C06",
+    "V4-C07",
+    "V4-C08",
+    "V4-P05",
+    "V4-P06",
+    "V4-P07",
+    "V4-P08"
+  ],
+  "firstTwoPerStratum": {
+    "core-seed-open": [
+      "V4-C01",
+      "V4-C02"
+    ],
+    "core-word-restart": [
+      "V4-C05",
+      "V4-C06"
+    ],
+    "poetry-seed-open": [
+      "V4-P01",
+      "V4-P02"
+    ],
+    "poetry-word-restart": [
+      "V4-P05",
+      "V4-P06"
+    ]
+  },
+  "cases": [
+    {
+      "id": "V4-C01",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "尚书·五子之歌",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "known-quote",
+      "seed": "读书笔记里抄着「民惟邦本；本固邦寧」。我想看看原文里这句话前面怎么说百姓。",
+      "request": {
+        "op": "open",
+        "seed": "读书笔记里抄着「民惟邦本；本固邦寧」。我想看看原文里这句话前面怎么说百姓。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-6-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "dfe5914e810aafa6a990995166932773cd063cf70c1c3a77fecbe267968508dc",
+            "start": 10,
+            "end": 28,
+            "quote": "民可近，不可下，民惟邦本，本固邦宁。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C02",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "春秋左传·僖公十四年",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "known-quote",
+      "seed": "「背施無親，幸災不仁；貪愛不祥，怒鄰不義。」我记得是一段劝谏，想看是谁在说这几句话。",
+      "request": {
+        "op": "open",
+        "seed": "「背施無親，幸災不仁；貪愛不祥，怒鄰不義。」我记得是一段劝谏，想看是谁在说这几句话。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-78-5",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "a6c92d99a0d121f4f1deda0493482b7c749baf7185ffe55f4404b00dfc25973b",
+            "start": 16,
+            "end": 41,
+            "quote": "庆郑曰：“背施无亲，幸灾不仁，贪爱不祥，怒邻不义。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C03",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "周易·系辞下",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "semantic",
+      "seed": "有种小虫爬路，要先把身子弓起来才迈得出去；天冷时别的动物索性藏起来。想读古人把这两件事放在一起讲的那段。",
+      "request": {
+        "op": "open",
+        "seed": "有种小虫爬路，要先把身子弓起来才迈得出去；天冷时别的动物索性藏起来。想读古人把这两件事放在一起讲的那段。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-66-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "c9a4e95c5ada6cc4d86dd21511a234db9b0ba1721a4d4e43f6fc2f243b47ca4b",
+            "start": 40,
+            "end": 60,
+            "quote": "尺蠖之屈，以求信也；龙蛇之蛰，以存身也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C04",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "诗经·黍离",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "semantic",
+      "seed": "一个人走得很慢，懂他的人看出他心里难过，陌生人却以为他在找什么。想读这两种眼光落到同一个人身上的诗。",
+      "request": {
+        "op": "open",
+        "seed": "一个人走得很慢，懂他的人看出他心里难过，陌生人却以为他在找什么。想读这两种眼光落到同一个人身上的诗。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-66-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "91faf956ea7a7269222501149d230b94ee7edfbb386d7a1b44632ceba58d4e8a",
+            "start": 20,
+            "end": 39,
+            "quote": "知我者，谓我心忧；不知我者，谓我何求。"
+          },
+          {
+            "sourceId": "rysxguji-shijing-66-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4fc8d85f236b7bda930ae7acdc93e62dcc3131762d72c9a9a51baa92d74fc67d",
+            "start": 20,
+            "end": 39,
+            "quote": "知我者，谓我心忧；不知我者，谓我何求。"
+          },
+          {
+            "sourceId": "rysxguji-shijing-66-3",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "d228b3d0e03d264c8d0e2f8e18210cf5d7f349815e5ec584d8b72ffe6098d2d7",
+            "start": 20,
+            "end": 39,
+            "quote": "知我者，谓我心忧；不知我者，谓我何求。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C05",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "论语·述而",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "同路的人身上有我佩服和看不惯的两面，哪一面能让我回过头改自己？",
+      "request": {
+        "op": "open",
+        "seed": "同路的人身上有我佩服和看不惯的两面，哪一面能让我回过头改自己？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-lunyu-4-14",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "3a012832b760c2136407cad0f95167af49738c0d5ab1687aebeb25f385b9437e",
+          "quoteStart": 4,
+          "quoteEnd": 19
+        },
+        "selection": {
+          "start": 15,
+          "end": 17,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "3a012832b760c2136407cad0f95167af49738c0d5ab1687aebeb25f385b9437e"
+        }
+      },
+      "sourceQuote": "见贤思齐焉，见不贤而内自省也。",
+      "clickedText": "自省",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-7-20",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "8ab19344ff60bcba95a4099a33f69b13908b3d3158996b27ba3bf15f04f20fa4",
+            "start": 14,
+            "end": 30,
+            "quote": "择其善者而从之，其不善者而改之。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C06",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "礼记·学记",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "请教人也要讲个先后。我想找古书里把提问比作对付一块难劈的木头的地方，看看第一下该从哪儿下手。",
+      "request": {
+        "op": "open",
+        "seed": "请教人也要讲个先后。我想找古书里把提问比作对付一块难劈的木头的地方，看看第一下该从哪儿下手。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-lunyu-5-16",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "e15da41ce03776b2f2ada6687b1183e24bbf2892cbba0a4a2dae176ed7fbdbf6",
+          "quoteStart": 23,
+          "quoteEnd": 42
+        },
+        "selection": {
+          "start": 28,
+          "end": 32,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "e15da41ce03776b2f2ada6687b1183e24bbf2892cbba0a4a2dae176ed7fbdbf6"
+        }
+      },
+      "sourceQuote": "敏而好学，不耻下问，是以谓之‘文’也。",
+      "clickedText": "不耻下问",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-16-16",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "206ec4e7c07130738328109a04ab5849d64b040755fa13b4c9d0fb4c366890df",
+            "start": 33,
+            "end": 61,
+            "quote": "善问者如攻坚木，先其易者，后其节目，及其久也，相说以解。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C07",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "礼记·乐记",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "听歌竟然能听出世道来：天下太平时和天下动荡时，人们唱出来的声音各是什么样？",
+      "request": {
+        "op": "open",
+        "seed": "听歌竟然能听出世道来：天下太平时和天下动荡时，人们唱出来的声音各是什么样？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-mengzi-2-27",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "42f9282265eb48009b573be4ce74092489139c893a43de4214be71aa1f60a7b9",
+          "quoteStart": 6,
+          "quoteEnd": 22
+        },
+        "selection": {
+          "start": 16,
+          "end": 17,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "42f9282265eb48009b573be4ce74092489139c893a43de4214be71aa1f60a7b9"
+        }
+      },
+      "sourceQuote": "见其礼而知其政，闻其乐而知其德，",
+      "clickedText": "乐",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-17-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "d876174bf6f3957be68fe26084742f012aa22e3ef241b06439c1d1c8d3c7ff99",
+            "start": 30,
+            "end": 54,
+            "quote": "治世之音安以乐，其政和。乱世之音怨以怒，其政乖。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-C08",
+      "cohort": "punctuation-v4",
+      "pack": "core",
+      "work": "诗经·鸱鸮／孟子所引",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "想找一首拿鸟儿修窝来写预防的古诗。雨还没下来，它拿什么把窝上的洞口收拾好？",
+      "request": {
+        "op": "open",
+        "seed": "想找一首拿鸟儿修窝来写预防的古诗。雨还没下来，它拿什么把窝上的洞口收拾好？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-zhouyi-63-3",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "2912cbf784f0d11fcca727148244aca01fd05e0a687decff4c19c01a9743738d",
+          "quoteStart": 13,
+          "quoteEnd": 23
+        },
+        "selection": {
+          "start": 20,
+          "end": 21,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "2912cbf784f0d11fcca727148244aca01fd05e0a687decff4c19c01a9743738d"
+        }
+      },
+      "sourceQuote": "君子以思患而豫防之。",
+      "clickedText": "防",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-155-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "ec9cb121e9218c75960180129f980c8c121b33b48ba323a26b8ed52792c0b670",
+            "start": 0,
+            "end": 17,
+            "quote": "迨天之未阴雨，彻彼桑土，绸缪牖户。"
+          },
+          {
+            "sourceId": "rysxguji-mengzi-2-30",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "268b75dabc01683f095234a53aeb3798fb4a98ad99750e9f12dab9929627a526",
+            "start": 15,
+            "end": 32,
+            "quote": "迨天之未阴雨，彻彼桑土，绸缪牖户。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P01",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "舒亶·虞美人",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "known-quote",
+      "seed": "读到一张抄词的便条：「雪满长安道，故人早晚上高台」。我想接着读，朋友从江南送来的春色到底是什么？",
+      "request": {
+        "op": "open",
+        "seed": "读到一张抄词的便条：「雪满长安道，故人早晚上高台」。我想接着读，朋友从江南送来的春色到底是什么？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-15074fbdc6e4aaae2d50d619d4d187f9-0",
+            "corpusVersion": "poetry:d143881714d066452523279c",
+            "textHash": "01c1e8833bb286985cc09ca9e0a963a7ef5532a9e8d233160d99e214f8d0a503",
+            "start": 53,
+            "end": 73,
+            "quote": "故人早晚上高台。\n赠我江南春色、一枝梅。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P02",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "朱熹·观书有感二首·其一",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "known-quote",
+      "seed": "我记得有一句「问渠那得清如许？为有源头活水来。」想看诗里的这片水映出了哪些东西。",
+      "request": {
+        "op": "open",
+        "seed": "我记得有一句「问渠那得清如许？为有源头活水来。」想看诗里的这片水映出了哪些东西。",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-9a394b36ba908cf02cea3fa2b351972c-0",
+            "corpusVersion": "poetry:32f2950ffd3a6df3ff1feae9",
+            "textHash": "b8ea0da830931fa97ef36d172321944c2124bb9dcd1661750383d1174f31c3e7",
+            "start": 0,
+            "end": 16,
+            "quote": "半畝方塘一鑑開，天光雲影共徘徊。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P03",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "徐再思·天净沙·渔父",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "semantic",
+      "seed": "读过一支写渔父的小曲，他把身边的两样景物也各算一个人，连自己凑成了三个闲人。他数的是谁？",
+      "request": {
+        "op": "open",
+        "seed": "读过一支写渔父的小曲，他把身边的两样景物也各算一个人，连自己凑成了三个闲人。他数的是谁？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-1097642b97f21a923b9b50c0ac3a6cda-0",
+            "corpusVersion": "poetry:5ad7560e88e4c7d3e996ff8c",
+            "textHash": "a5e878050958ed965cf555ce12d7a877deb081d069aef55709beffd894b87246",
+            "start": 14,
+            "end": 27,
+            "quote": "明月清风共我。\n闲人三个，"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P04",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "李煜·破阵子",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "semantic",
+      "seed": "亡国的人仓促告别祖庙时，宫里的乐师还在演奏。他眼前是些什么人，又是听着怎样的曲子掉了泪？",
+      "request": {
+        "op": "open",
+        "seed": "亡国的人仓促告别祖庙时，宫里的乐师还在演奏。他眼前是些什么人，又是听着怎样的曲子掉了泪？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-3e10483764cf10cb4546533309bad9be-0",
+            "corpusVersion": "poetry:39af6f6c815994980a62a413",
+            "textHash": "827d884a9b97c21ebfa6654b2a2be1da23110f6a2f4753e3bec80019963b15c6",
+            "start": 53,
+            "end": 75,
+            "quote": "最是仓皇辞庙日，教坊犹奏别离歌，垂泪对宫娥。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P05",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "张继·枫桥夜泊",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "远远听见寺里的钟，我想起另一首写夜里停船的诗。钟响的时候是几更光景，钟声又传到了哪里？",
+      "request": {
+        "op": "open",
+        "seed": "远远听见寺里的钟，我想起另一首写夜里停船的诗。钟响的时候是几更光景，钟声又传到了哪里？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-3602adfb2388b80502add98b0abf7fbe-0",
+          "corpusVersion": "poetry:b9ae711b037b88bfe5cd6c6b",
+          "textHash": "15e8212b8ebcbce460007d3453c67c4a91dd71d755236dc4730a1e86e75c5567",
+          "quoteStart": 0,
+          "quoteEnd": 12
+        },
+        "selection": {
+          "start": 8,
+          "end": 10,
+          "corpusVersion": "poetry:b9ae711b037b88bfe5cd6c6b",
+          "textHash": "15e8212b8ebcbce460007d3453c67c4a91dd71d755236dc4730a1e86e75c5567"
+        }
+      },
+      "sourceQuote": "蒼蒼竹林寺，杳杳鐘聲晚。",
+      "clickedText": "鐘聲",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+            "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+            "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+            "start": 17,
+            "end": 33,
+            "quote": "姑蘇城外寒山寺，夜半鐘聲到客船。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P06",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "孟郊·游子吟",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "路上递来一件御寒的衣裳，让我想读临行前替远游孩子缝衣的母亲。她一针针缝得这样密，心里担忧什么？",
+      "request": {
+        "op": "open",
+        "seed": "路上递来一件御寒的衣裳，让我想读临行前替远游孩子缝衣的母亲。她一针针缝得这样密，心里担忧什么？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-0fb5ff1ab0d227e4ab8a83ebf6a84af5-0",
+          "corpusVersion": "poetry:6ef8694cd088dfd5366a6de6",
+          "textHash": "36d1e0bab792701829dd334be86f92961db1c780c4a9d9bcadf9039bd8a12609",
+          "quoteStart": 26,
+          "quoteEnd": 38
+        },
+        "selection": {
+          "start": 35,
+          "end": 37,
+          "corpusVersion": "poetry:6ef8694cd088dfd5366a6de6",
+          "textHash": "36d1e0bab792701829dd334be86f92961db1c780c4a9d9bcadf9039bd8a12609"
+        }
+      },
+      "sourceQuote": "出門當旅食，中路授寒衣。",
+      "clickedText": "寒衣",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-27b65114cd604802c595a9ace1f30993-0",
+            "corpusVersion": "poetry:2e3d99321e6605612ac677e3",
+            "textHash": "df6b156b59d8c85baa54fd8dcb384bd5d9dc66b95a324202699a27f37b238d29",
+            "start": 0,
+            "end": 25,
+            "quote": "慈母手中線，遊子身上衣。\n臨行密密縫，意恐遲遲歸。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P07",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "孟浩然·过故人庄",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "秋节相聚，读起来很亲切。还想找那次到老朋友乡下吃饭，临走把下次相聚约在赏菊时节的诗。",
+      "request": {
+        "op": "open",
+        "seed": "秋节相聚，读起来很亲切。还想找那次到老朋友乡下吃饭，临走把下次相聚约在赏菊时节的诗。",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-03f35283cbf1359e5cc7f6dfcfb2373c-0",
+          "corpusVersion": "poetry:9f9f61288763136ac933f96f",
+          "textHash": "becb805b7e5867945f5f3033b44875208800c8918893d560551d18c33adaa4f1",
+          "quoteStart": 65,
+          "quoteEnd": 77
+        },
+        "selection": {
+          "start": 73,
+          "end": 76,
+          "corpusVersion": "poetry:9f9f61288763136ac933f96f",
+          "textHash": "becb805b7e5867945f5f3033b44875208800c8918893d560551d18c33adaa4f1"
+        }
+      },
+      "sourceQuote": "何當載酒來，共醉重陽節。",
+      "clickedText": "重陽節",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-3c9de3c8098cd7efcdf36d3fb656faa6-0",
+            "corpusVersion": "poetry:7284c556181fb0b7f88231f9",
+            "textHash": "af4b8e9686f5671f20bc72df2ae4f6687db1a8eb05c9a28287dd2ffca601ab22",
+            "start": 39,
+            "end": 51,
+            "quote": "待到重陽日，還來就菊花。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V4-P08",
+      "cohort": "punctuation-v4",
+      "pack": "poetry",
+      "work": "杜甫·咏怀古迹五首·其三",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "queryType": "semantic",
+      "seed": "听琵琶会想到人的身世。有没有写昭君远嫁的诗，说过了千年，还能在这件乐器的异乡曲调里听见她的怨？",
+      "request": {
+        "op": "open",
+        "seed": "听琵琶会想到人的身世。有没有写昭君远嫁的诗，说过了千年，还能在这件乐器的异乡曲调里听见她的怨？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-026a4fa248cb25990298527b4ab4ac09-0",
+          "corpusVersion": "poetry:0e9592b0f3400204c16b9279",
+          "textHash": "6083fbf5f313bc567608c1952964af9aecab149a0a524ee32b049d678971619b",
+          "quoteStart": 68,
+          "quoteEnd": 84
+        },
+        "selection": {
+          "start": 78,
+          "end": 80,
+          "corpusVersion": "poetry:0e9592b0f3400204c16b9279",
+          "textHash": "6083fbf5f313bc567608c1952964af9aecab149a0a524ee32b049d678971619b"
+        }
+      },
+      "sourceQuote": "臨邛美人連山眉，低抱琵琶含怨思。",
+      "clickedText": "琵琶",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-3b4f282a825008be4fec5fc7389f6cb9-0",
+            "corpusVersion": "poetry:d41acca3d0df288911d83c86",
+            "textHash": "35cdeca9b6f9e81b7ca6af8de485e933e7f316b6167a3bc6665481c840027ac7",
+            "start": 51,
+            "end": 67,
+            "quote": "千載琵琶作胡語，分明怨恨曲中論。"
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "baseline": "d916e2edb0ab242fae21bc8d0288729c672e62da",
+  "node": "v22.22.0",
+  "icu": "77.1",
+  "fixtureSha256": "1c2be6f9affd5f224f12cbb1aa45825f4e211a3d3858f08a855ed6a2a65786d7",
+  "requestSha256": "1b297e178773ece15880f52c58f8ff8c3bbd98df49e50d081d9eb4b3b4700a87",
+  "corePassages": 11829,
+  "poetryPack": "poetry-63eda33f1cb2bed8",
+  "poetryPassages": 1051,
+  "strata": {
+    "core/seed-open": 4,
+    "core/word-restart": 4,
+    "poetry/seed-open": 4,
+    "poetry/word-restart": 4
+  },
+  "pointGroups": [
+    {
+      "id": "V4-C01",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-C02",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-C03",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-C04",
+      "acceptable": [
+        3
+      ]
+    },
+    {
+      "id": "V4-C05",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-C06",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-C07",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-C08",
+      "acceptable": [
+        2
+      ]
+    },
+    {
+      "id": "V4-P01",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P02",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P03",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P04",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P05",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P06",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P07",
+      "acceptable": [
+        1
+      ]
+    },
+    {
+      "id": "V4-P08",
+      "acceptable": [
+        1
+      ]
+    }
+  ],
+  "goldRanges": 19,
+  "distinctGoldSources": 19,
+  "distinctClickSources": 8,
+  "knownQuoteChecks": [
+    {
+      "id": "V4-C01",
+      "readerProvided": "民惟邦本；本固邦寧",
+      "matchingPassageIds": [
+        "rysxguji-shangshu-6-3"
+      ]
+    },
+    {
+      "id": "V4-C02",
+      "readerProvided": "背施無親，幸災不仁；貪愛不祥，怒鄰不義。",
+      "matchingPassageIds": [
+        "rysxguji-chunqiu-zuozhuan-78-5"
+      ]
+    },
+    {
+      "id": "V4-P01",
+      "readerProvided": "雪满长安道，故人早晚上高台",
+      "matchingPassageIds": [
+        "poetry-15074fbdc6e4aaae2d50d619d4d187f9-0"
+      ]
+    },
+    {
+      "id": "V4-P02",
+      "readerProvided": "问渠那得清如许？为有源头活水来。",
+      "matchingPassageIds": [
+        "poetry-9a394b36ba908cf02cea3fa2b351972c-0"
+      ]
+    }
+  ],
+  "clickChecks": [
+    {
+      "id": "V4-C05",
+      "sourceId": "rysxguji-lunyu-4-14",
+      "sourceVersion": "guji-core-v1",
+      "textHash": "3a012832b760c2136407cad0f95167af49738c0d5ab1687aebeb25f385b9437e",
+      "lexeme": {
+        "id": "text:15:17",
+        "label": "自省",
+        "start": 15,
+        "end": 17
+      }
+    },
+    {
+      "id": "V4-C06",
+      "sourceId": "rysxguji-lunyu-5-16",
+      "sourceVersion": "guji-core-v1",
+      "textHash": "e15da41ce03776b2f2ada6687b1183e24bbf2892cbba0a4a2dae176ed7fbdbf6",
+      "lexeme": {
+        "id": "text:28:32",
+        "label": "不耻下问",
+        "start": 28,
+        "end": 32
+      }
+    },
+    {
+      "id": "V4-C07",
+      "sourceId": "rysxguji-mengzi-2-27",
+      "sourceVersion": "guji-core-v1",
+      "textHash": "42f9282265eb48009b573be4ce74092489139c893a43de4214be71aa1f60a7b9",
+      "lexeme": {
+        "id": "text:16:17",
+        "label": "乐",
+        "start": 16,
+        "end": 17
+      }
+    },
+    {
+      "id": "V4-C08",
+      "sourceId": "rysxguji-zhouyi-63-3",
+      "sourceVersion": "guji-core-v1",
+      "textHash": "2912cbf784f0d11fcca727148244aca01fd05e0a687decff4c19c01a9743738d",
+      "lexeme": {
+        "id": "text:20:21",
+        "label": "防",
+        "start": 20,
+        "end": 21
+      }
+    },
+    {
+      "id": "V4-P05",
+      "sourceId": "poetry-3602adfb2388b80502add98b0abf7fbe-0",
+      "sourceVersion": "poetry:b9ae711b037b88bfe5cd6c6b",
+      "textHash": "15e8212b8ebcbce460007d3453c67c4a91dd71d755236dc4730a1e86e75c5567",
+      "lexeme": {
+        "id": "text:8:10",
+        "label": "鐘聲",
+        "start": 8,
+        "end": 10
+      }
+    },
+    {
+      "id": "V4-P06",
+      "sourceId": "poetry-0fb5ff1ab0d227e4ab8a83ebf6a84af5-0",
+      "sourceVersion": "poetry:6ef8694cd088dfd5366a6de6",
+      "textHash": "36d1e0bab792701829dd334be86f92961db1c780c4a9d9bcadf9039bd8a12609",
+      "lexeme": {
+        "id": "text:35:37",
+        "label": "寒衣",
+        "start": 35,
+        "end": 37
+      }
+    },
+    {
+      "id": "V4-P07",
+      "sourceId": "poetry-03f35283cbf1359e5cc7f6dfcfb2373c-0",
+      "sourceVersion": "poetry:9f9f61288763136ac933f96f",
+      "textHash": "becb805b7e5867945f5f3033b44875208800c8918893d560551d18c33adaa4f1",
+      "lexeme": {
+        "id": "text:73:76",
+        "label": "重陽節",
+        "start": 73,
+        "end": 76
+      }
+    },
+    {
+      "id": "V4-P08",
+      "sourceId": "poetry-026a4fa248cb25990298527b4ab4ac09-0",
+      "sourceVersion": "poetry:0e9592b0f3400204c16b9279",
+      "textHash": "6083fbf5f313bc567608c1952964af9aecab149a0a524ee32b049d678971619b",
+      "lexeme": {
+        "id": "text:78:80",
+        "label": "琵琶",
+        "start": 78,
+        "end": 80
+      }
+    }
+  ],
+  "oldFixtures": [
+    "2026-12-01-flow-recall-holdout-v1",
+    "2026-12-01-flow-literal-queries-v1",
+    "2026-12-02-flow-semantic-holdout-v2",
+    "2026-12-02-flow-planner-holdout-v3"
+  ],
+  "oldIds": 87,
+  "oldPreviousQuotesChecked": 3,
+  "overlapOldSourceIds": 0,
+  "overlapOldPreviousQuotes": 0,
+  "externalCalls": 0
+}
