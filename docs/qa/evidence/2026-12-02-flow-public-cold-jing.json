@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "measurement": "公网生产点词冷路径基线",
+  "startedAtUtc": "2026-12-02T12:09:01.699975+00:00",
+  "finishedAtUtc": "2026-12-02T12:17:10.729157+00:00",
+  "release": {
+    "id": "infidao-bf1a77d6316b3c26",
+    "commit": "641f99bd64d2a1fc8ee71a936ff4dd47b051d4e5",
+    "manifestUrl": "https://aitoshuu.me/flow-releases/infidao-bf1a77d6316b3c26.json",
+    "codeSha256": "10febefe6e849611be95f522a2256467ca0c66ba44950e7d58db5851e08fc514",
+    "entrySha256": "4078cb0dba32daa2598cdcf9f9c2deafefbad90d7de16c70f56f6abc1a2eacc6",
+    "corpusVersion": "guji-core-v1",
+    "corpusSha256": "3ac315b83fbb75f5076e444a09823d243d1237995ba2244eecb43af76c0ce3ec"
+  },
+  "plan": {
+    "rawPlanSha256": "0c8a9eee93e74b5c7212ff8bfcefe1a5b05c53be547e4e5e061bd8a973ec7dd5",
+    "slots": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "publicReleaseOnly": true,
+    "replaceDispatchedFailures": false,
+    "browser": "headless Chromium",
+    "viewportCssPixels": {
+      "width": 390,
+      "height": 844,
+      "dpr": 3
+    },
+    "dispatchPerSlot": {
+      "defaultOpen": 1,
+      "branch": 1
+    },
+    "selection": {
+      "sourceId": "rysxguji-daxue-1-2",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "2d3448b7e6ce9e07e50fd76c13c3b1e61aec75f9b1dc98fcc6e6a1bb557affa7",
+      "word": "静",
+      "start": 11,
+      "end": 12,
+      "offsetUnit": "UTF-16 code units"
+    }
+  },
+  "predispatchReadback": {
+    "method": "GET",
+    "incompleteChecks": 6,
+    "additionalModelClicks": 0,
+    "records": [
+      {
+        "slot": 1,
+        "incompleteChecks": 1,
+        "rawRecordSha256": "bf5ed7484eced6365fb0d2fb1c76deee8779dac3719ab6a1bfb29822f258e312"
+      },
+      {
+        "slot": 2,
+        "incompleteChecks": 1,
+        "rawRecordSha256": "fc71d3bcf2f03bef344b273ba83f3b4bafbeb0fc9951ef8283f1b950219948da"
+      },
+      {
+        "slot": 5,
+        "incompleteChecks": 4,
+        "rawRecordSha256": "f47bf2f204893e11b6348945cfc2718dddb0f603829e02feac7a170d0a8d3bfa"
+      }
+    ]
+  },
+  "outcomes": {
+    "scheduledSlots": 5,
+    "branchesSent": 5,
+    "relationPassed": 4,
+    "relationFailed": 1,
+    "readable": 4,
+    "readableWithGoClick": 0,
+    "observedAfterDone": 4
+  },
+  "timingDefinitions": {
+    "serverMs": "分支终态事件携带的服务端指标。reviewToFirstQuoteMs 从关联核验开始，到第一条含原句的 NDJSON 事件成功入队。",
+    "browserMs": "从浏览器捕获真实点词起算。rawReadable 是完整引文在视口内、墨迹稳定且无遮挡的首次取样，连续下一帧确认。"
+  },
+  "measurementsMs": {
+    "planMs": {
+      "n": 5,
+      "p50": 1245.2,
+      "max": 1632.4
+    },
+    "retrieveMs": {
+      "n": 5,
+      "p50": 5.8,
+      "max": 8.4
+    },
+    "generateMs": {
+      "n": 5,
+      "p50": 2479.5,
+      "max": 3118.7
+    },
+    "reviewToFirstQuoteMs": {
+      "n": 4,
+      "p50": 927.4,
+      "max": 1140.8
+    },
+    "browserFirstQuoteMs": {
+      "n": 4,
+      "p50": 5290.8,
+      "max": 6360.0
+    },
+    "trustedClickToReadableMs": {
+      "n": 4,
+      "p50": 5321.6,
+      "max": 6413.7
+    },
+    "browserFirstQuoteToReadableMs": {
+      "n": 4,
+      "p50": 38.4,
+      "max": 53.7
+    },
+    "readableConfirmedMs": {
+      "n": 4,
+      "p50": 5338.1,
+      "max": 6430.9
+    },
+    "browserDoneMs": {
+      "n": 4,
+      "p50": 6825.3,
+      "max": 7700.2
+    }
+  },
+  "slots": [
+    {
+      "slot": 1,
+      "rawResultSha256": "373261df3c0f03b6cdcd9de3aa6ab5b8330bf3a5dec86e3608d79f2e8269d26f",
+      "startedAtUtc": "2026-12-02T12:09:17.598Z",
+      "finishedAtUtc": "2026-12-02T12:09:48.981Z",
+      "requests": {
+        "defaultOpenSent": 1,
+        "branchSent": 1,
+        "blockedPrefetch": 1
+      },
+      "trustedWordClick": true,
+      "clickedGo": false,
+      "branchHttpStatus": 200,
+      "relation": "pass",
+      "events": [
+        "head",
+        "progress",
+        "progress",
+        "frame",
+        "done"
+      ],
+      "serverMs": {
+        "planMs": 1124.9,
+        "retrieveMs": 6.0,
+        "generateMs": 2479.5,
+        "reviewToFirstQuoteMs": 1140.8
+      },
+      "browserMs": {
+        "request": 167.6,
+        "firstQuote": 5484.5,
+        "rawReadable": 5506.5,
+        "readableConfirmed": 5523.1,
+        "frame": 7641.1,
+        "done": 7641.1
+      },
+      "firstEvent": "head",
+      "firstAndFinalSameCanonicalQuote": true,
+      "quote": {
+        "sourceId": "rysxguji-liji-17-4",
+        "source": "礼记",
+        "chapter": "第17章 乐记",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "470dca85fc58df199fc197b69f06a5a55f422ea3b924a177f1f17007063c3e28",
+        "start": 0,
+        "end": 21,
+        "quote": "人生而静，天之性也。感于物而动，性之欲也。"
+      },
+      "readability": {
+        "inkSettled": true,
+        "unobstructed": true,
+        "withinViewport": true,
+        "secondFrameConfirmed": true
+      },
+      "hintObservation": {
+        "visibleAtWordClick": false,
+        "hitTestableAtWordClick": false,
+        "obstructedAtWordClick": false,
+        "trustedHintClicks": 0,
+        "frameSamples": 196,
+        "visibleSamples": 0,
+        "overlapSamples": 0,
+        "observedFlashes": 0,
+        "lastSampleMsFromClick": 8739.5,
+        "postDoneFrameSamples": 66,
+        "observedThroughMsAfterDone": 1098.4
+      }
+    },
+    {
+      "slot": 2,
+      "rawResultSha256": "1c39f69a99202915474b0ce45ecf753d1aaef042fd3664c707a20b65357cc28c",
+      "startedAtUtc": "2026-12-02T12:10:21.442Z",
+      "finishedAtUtc": "2026-12-02T12:10:50.570Z",
+      "requests": {
+        "defaultOpenSent": 1,
+        "branchSent": 1,
+        "blockedPrefetch": 1
+      },
+      "trustedWordClick": true,
+      "clickedGo": false,
+      "branchHttpStatus": 200,
+      "relation": "pass",
+      "events": [
+        "head",
+        "progress",
+        "progress",
+        "frame",
+        "done"
+      ],
+      "serverMs": {
+        "planMs": 1245.2,
+        "retrieveMs": 5.1,
+        "generateMs": 1843.2,
+        "reviewToFirstQuoteMs": 1041.5
+      },
+      "browserMs": {
+        "request": 152.8,
+        "firstQuote": 5097.1,
+        "rawReadable": 5136.6,
+        "readableConfirmed": 5153.1,
+        "frame": 6009.4,
+        "done": 6009.4
+      },
+      "firstEvent": "head",
+      "firstAndFinalSameCanonicalQuote": true,
+      "quote": {
+        "sourceId": "rysxguji-xunzi-22-8",
+        "source": "荀子",
+        "chapter": "第22章 解蔽篇第二十一",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "711d92f05206ad3316a5eded0387153ffc85e402c6fcaf4274ed8cc7f3e6fbaa",
+        "start": 180,
+        "end": 189,
+        "quote": "不以梦剧乱知谓之静"
+      },
+      "readability": {
+        "inkSettled": true,
+        "unobstructed": true,
+        "withinViewport": true,
+        "secondFrameConfirmed": true
+      },
+      "hintObservation": {
+        "visibleAtWordClick": false,
+        "hitTestableAtWordClick": false,
+        "obstructedAtWordClick": false,
+        "trustedHintClicks": 0,
+        "frameSamples": 121,
+        "visibleSamples": 0,
+        "overlapSamples": 0,
+        "observedFlashes": 0,
+        "lastSampleMsFromClick": 7119.9,
+        "postDoneFrameSamples": 67,
+        "observedThroughMsAfterDone": 1110.5
+      }
+    },
+    {
+      "slot": 3,
+      "rawResultSha256": "e821ebdc734cbb9e7373ce683f2da0de9fad217254de1a3c40e9ebcd967be9b5",
+      "startedAtUtc": "2026-12-02T12:11:08.327Z",
+      "finishedAtUtc": "2026-12-02T12:11:38.487Z",
+      "requests": {
+        "defaultOpenSent": 1,
+        "branchSent": 1,
+        "blockedPrefetch": 1
+      },
+      "trustedWordClick": true,
+      "clickedGo": false,
+      "branchHttpStatus": 200,
+      "relation": "pass",
+      "events": [
+        "head",
+        "progress",
+        "progress",
+        "frame",
+        "done"
+      ],
+      "serverMs": {
+        "planMs": 1632.4,
+        "retrieveMs": 8.4,
+        "generateMs": 2900.9,
+        "reviewToFirstQuoteMs": 590.2
+      },
+      "browserMs": {
+        "request": 180.5,
+        "firstQuote": 6360.0,
+        "rawReadable": 6413.7,
+        "readableConfirmed": 6430.9,
+        "frame": 7700.2,
+        "done": 7700.2
+      },
+      "firstEvent": "head",
+      "firstAndFinalSameCanonicalQuote": true,
+      "quote": {
+        "sourceId": "rysxguji-liji-17-4",
+        "source": "礼记",
+        "chapter": "第17章 乐记",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "470dca85fc58df199fc197b69f06a5a55f422ea3b924a177f1f17007063c3e28",
+        "start": 0,
+        "end": 21,
+        "quote": "人生而静，天之性也。感于物而动，性之欲也。"
+      },
+      "readability": {
+        "inkSettled": true,
+        "unobstructed": true,
+        "withinViewport": true,
+        "secondFrameConfirmed": true
+      },
+      "hintObservation": {
+        "visibleAtWordClick": false,
+        "hitTestableAtWordClick": false,
+        "obstructedAtWordClick": false,
+        "trustedHintClicks": 0,
+        "frameSamples": 151,
+        "visibleSamples": 0,
+        "overlapSamples": 0,
+        "observedFlashes": 0,
+        "lastSampleMsFromClick": 8897.5,
+        "postDoneFrameSamples": 72,
+        "observedThroughMsAfterDone": 1197.3
+      }
+    },
+    {
+      "slot": 4,
+      "rawResultSha256": "c148ee034eece566c6fb465993f7902a42c414e9a0d4c44cc78a036f856d76c8",
+      "startedAtUtc": "2026-12-02T12:11:54.689Z",
+      "finishedAtUtc": "2026-12-02T12:12:24.331Z",
+      "requests": {
+        "defaultOpenSent": 1,
+        "branchSent": 1,
+        "blockedPrefetch": 1
+      },
+      "trustedWordClick": true,
+      "clickedGo": false,
+      "branchHttpStatus": 200,
+      "relation": "fail",
+      "events": [
+        "error"
+      ],
+      "serverMs": {
+        "planMs": 1550.2,
+        "retrieveMs": 5.3,
+        "generateMs": 3118.7,
+        "reviewToFirstQuoteMs": null
+      },
+      "browserMs": {
+        "request": 135.9
+      },
+      "errorCode": "RELATION_UNVERIFIED"
+    },
+    {
+      "slot": 5,
+      "rawResultSha256": "6c65f0656e9fb8540cba78e66f40e59578530cb73a42e34e64f0cd695224c796",
+      "startedAtUtc": "2026-12-02T12:16:51.376Z",
+      "finishedAtUtc": "2026-12-02T12:17:10.721Z",
+      "requests": {
+        "defaultOpenSent": 1,
+        "branchSent": 1,
+        "blockedPrefetch": 0
+      },
+      "trustedWordClick": true,
+      "clickedGo": false,
+      "branchHttpStatus": 200,
+      "relation": "pass",
+      "events": [
+        "head",
+        "progress",
+        "progress",
+        "frame",
+        "done"
+      ],
+      "serverMs": {
+        "planMs": 1090.6,
+        "retrieveMs": 5.8,
+        "generateMs": 1141.5,
+        "reviewToFirstQuoteMs": 813.2
+      },
+      "browserMs": {
+        "request": 134.2,
+        "firstQuote": 3757.1,
+        "rawReadable": 3794.3,
+        "readableConfirmed": 3810.8,
+        "frame": 4957.8,
+        "done": 4957.8
+      },
+      "firstEvent": "head",
+      "firstAndFinalSameCanonicalQuote": true,
+      "quote": {
+        "sourceId": "rysxguji-xunzi-22-8",
+        "source": "荀子",
+        "chapter": "第22章 解蔽篇第二十一",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "711d92f05206ad3316a5eded0387153ffc85e402c6fcaf4274ed8cc7f3e6fbaa",
+        "start": 180,
+        "end": 189,
+        "quote": "不以梦剧乱知谓之静"
+      },
+      "readability": {
+        "inkSettled": true,
+        "unobstructed": true,
+        "withinViewport": true,
+        "secondFrameConfirmed": true
+      },
+      "hintObservation": {
+        "visibleAtWordClick": true,
+        "hitTestableAtWordClick": true,
+        "obstructedAtWordClick": false,
+        "trustedHintClicks": 0,
+        "frameSamples": 142,
+        "visibleSamples": 0,
+        "overlapSamples": 0,
+        "observedFlashes": 0,
+        "lastSampleMsFromClick": 6127.5,
+        "postDoneFrameSamples": 71,
+        "observedThroughMsAfterDone": 1169.7
+      }
+    }
+  ]
+}
