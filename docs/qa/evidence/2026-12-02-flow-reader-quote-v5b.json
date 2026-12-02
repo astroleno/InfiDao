@@ -1,0 +1,2080 @@
+{
+  "protocol": "flow-reader-quote-v5b",
+  "disposition": {
+    "runtimeEligible": false,
+    "decision": "reject-candidate-retain-baseline",
+    "failedGates": [
+      "live-retrieve"
+    ]
+  },
+  "lock": {
+    "fixtureCommit": "4d43525e0d4142747ba511a84d2ba55a3fb2e907",
+    "fixture": "2026-12-02-flow-reader-quote-v5b.json",
+    "fixtureSha256": "15a2564b0a1ad4c6ff4677439166c8bf0b47149bf85c61f6c907039334e10eeb",
+    "protocol": "2026-12-02-flow-reader-quote-v5b-protocol.md",
+    "protocolSha256": "554585c3ace1ea85559c7b0bb6d32d796b2ed501bd70896088f68626f02ac42e",
+    "sourceRequestSha256": "7ed3d515774a659b6fe53923bfa83295e3fcac8461b01e4016c02b1e2b65d65d",
+    "requestSha256": "9bd8c2c4461252a6d36a9f1fdd16aaa82cbc5bbca142052c28e9c410585c7bcd",
+    "worktrees": {
+      "base": {
+        "commit": "1e6223d08df311766942d53a9ee3fc75447fb79d",
+        "runtimeSha256": "aa41c3beb1bcb0e8045ec39d3babf049899947582debfcf414209b509a114979"
+      },
+      "candidate": {
+        "commit": "bda15bf614ce41687c5da3b01ecab872c9814d6e",
+        "runtimeSha256": "faf82632501ab4cf5222d84ca9475fb1b5a3bf77751d0ff2e33e075e1837f182"
+      }
+    },
+    "node": "v22.22.0",
+    "schedule": [
+      {
+        "id": "V5B-C01",
+        "layer": "open",
+        "group": "open:core",
+        "groupIndex": 1,
+        "requestSha256": "4fc066fdf5c3195ea8875e1b63dd508e7b297f84ed2e69e58ad346b526df76ea",
+        "order": [
+          "base",
+          "candidate"
+        ]
+      },
+      {
+        "id": "V5B-C02",
+        "layer": "open",
+        "group": "open:core",
+        "groupIndex": 2,
+        "requestSha256": "18d698856f0889f681760a8ab93ca58719443644cbfccb550f5d36398cbda8d7",
+        "order": [
+          "candidate",
+          "base"
+        ]
+      },
+      {
+        "id": "V5B-C03",
+        "layer": "open",
+        "group": "open:core",
+        "groupIndex": 3,
+        "requestSha256": "53f6f2625e3744d00831a65618d005162ef5367bbeed18727531af84b067080c",
+        "order": [
+          "base",
+          "candidate"
+        ]
+      },
+      {
+        "id": "V5B-C04",
+        "layer": "open",
+        "group": "open:core",
+        "groupIndex": 4,
+        "requestSha256": "ffd84084f1515e3ecb78eb3d16146c9c9beb8f733fdbd17b04a274aab887d220",
+        "order": [
+          "candidate",
+          "base"
+        ]
+      },
+      {
+        "id": "V5B-P01",
+        "layer": "open",
+        "group": "open:core+poetry",
+        "groupIndex": 1,
+        "requestSha256": "9c40acaec94f04f76023e2939d905813d97ef9c45b4b2c7683ce2c111f6c3ac7",
+        "order": [
+          "base",
+          "candidate"
+        ]
+      },
+      {
+        "id": "V5B-P02",
+        "layer": "open",
+        "group": "open:core+poetry",
+        "groupIndex": 2,
+        "requestSha256": "9622b228b16d5f325a5b2bfd10d715570ecc2559bba85ca43824a12a9d152ec0",
+        "order": [
+          "candidate",
+          "base"
+        ]
+      },
+      {
+        "id": "V5B-P03",
+        "layer": "open",
+        "group": "open:core+poetry",
+        "groupIndex": 3,
+        "requestSha256": "6cc59b23a10ea4a15789c3f9db1d7bc1d29eecb4b629bd638b335a630870d27f",
+        "order": [
+          "base",
+          "candidate"
+        ]
+      },
+      {
+        "id": "V5B-P04",
+        "layer": "open",
+        "group": "open:core+poetry",
+        "groupIndex": 4,
+        "requestSha256": "db253580aff8d09c67086d20c198ff07684d244fefb861ab51817de4180d57a1",
+        "order": [
+          "candidate",
+          "base"
+        ]
+      }
+    ],
+    "tools": {
+      "freeze.mjs": "4a3701feb951c797c440da353fe038a015c0a51878a0524cb946988c2ab5663b",
+      "run.mjs": "76165bdf4c4e17a7be9f88f99ad324dbe741fdca6cb1176f6438cdcc2cf32307",
+      "bench/paired.mjs": "85f29a37db41daabda0c23fc9aee4967f8fcde500d618b96f081ab46104d9521",
+      "bench/pair-format.mjs": "037310575abbb193ed33995316f75f95fc25be84ba0f24fb484cdfc9ef6a34a0",
+      "bench/worker.ts": "3356c0b7643032f62eb0247c5a02b1271c8459844fbc9d603f7f8f7ba12c3f20",
+      "bench/evidence.mts": "54b9751a8ee13508b30b6a2c31bb9c24cbced541b0441ff6bf31b0dfcc44a0d7",
+      "audit.cjs": "c0fc6397bd68134b4d41d40e75052dbd43d6c3e328e9ea3c0f78e819642c9d59",
+      "audit.zsh": "0ac4199fd3384a43af8cd965efbaf18d5ffb1b2f5c02ddcb651c36e222d44853",
+      "runtime-lock.mjs": "0fac8be37fe8efe62c7234b3781e228cc19afc95decd297a0c603314fcea9277",
+      "verify-private-output.mjs": "1c85fd9fb109948fde3bcecf1a0bba32116d65b4aaaa358409ac2af7f6c2484a",
+      "replay-worker.cjs": "32dd224bc3189412898c516857851694034c40fcf267ba00366391453875e847",
+      "run-offline.zsh": "f1fb1f6d125badb14810dc8b4acecae42499d03618ee7cdba05dfcd10b7e33cd",
+      "compare-replay.cjs": "94def31a2a6041d1072f17f5b773ed11bd765a6fb55c1da4ea6173fed78e0e48",
+      "history.cjs": "77f64c3d546b0f937d6ce37c0ff314d9ce21c740ff97c7564f1332765191e1b8",
+      "replay.mjs": "4e5181a1c2eaeff453dc0072d1dd0a68f935ef26b9b9bfd149894505d93e1ba6",
+      "reader-quote-scan.cjs": "99e8bb3900956c8320a9ceb47d34745f827602be2b96415208e77efc01b092a0",
+      "score-blind.cjs": "670269618ca008c16b85ff587e046dbc189214b61e1425518bad4bcd8731986a"
+    }
+  },
+  "lockSha256": "bc57176afee2121cced712b3a9b80bbadb7c1b328fd68a9bea62a309292aa12d",
+  "archiveSha256": "58a3416ddde123363be87166f84656387405b56809d8c4b6226d728cb8a761ea",
+  "archiveBytes": 1377049,
+  "liveTotals": {
+    "type": "summary",
+    "measuredSlots": 16,
+    "resultRows": 16,
+    "knownProviderRequests": 48,
+    "upperBoundProviderRequests": 48,
+    "stop": null,
+    "interruption": null
+  },
+  "recallGate": {
+    "groupsNotRetained": [],
+    "packCounts": {
+      "core": {
+        "top40": {
+          "base": 3,
+          "candidate": 4,
+          "delta": 1
+        },
+        "top12": {
+          "base": 3,
+          "candidate": 4,
+          "delta": 1
+        }
+      },
+      "core+poetry": {
+        "top40": {
+          "base": 1,
+          "candidate": 4,
+          "delta": 3
+        },
+        "top12": {
+          "base": 0,
+          "candidate": 4,
+          "delta": 4
+        }
+      }
+    },
+    "passed": true
+  },
+  "serviceGate": {
+    "complete": true,
+    "modelRoundTripsRetained": true,
+    "passed": true
+  },
+  "armSummary": {
+    "base": {
+      "all": {
+        "n": 8,
+        "observed": 8,
+        "actualWindowsVerified": 8,
+        "verified": 8,
+        "status": {
+          "ok": 8,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 4,
+        "top12": 3,
+        "observedTop12": 3,
+        "readerQuoteAndNeighborSameWindow": 3,
+        "actualSentTop12": 3,
+        "finalGoldExact": 1,
+        "finalGoldContains": 2,
+        "finalGoldOverlap": 3,
+        "finalGoldSameSource": 3,
+        "goldAlternativeAlignments": 8,
+        "providerSent": 24,
+        "byPhase": {
+          "plan": 8,
+          "generate": 8,
+          "review": 8
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 8,
+            "p50": 4162.087771,
+            "max": 5149.440666999995
+          },
+          "plan": {
+            "n": 8,
+            "p50": 1452.85,
+            "max": 1966.2
+          },
+          "retrieve": {
+            "n": 8,
+            "p50": 47.35,
+            "max": 107.1
+          },
+          "generate": {
+            "n": 8,
+            "p50": 1774.6,
+            "max": 2336
+          },
+          "reviewToFirstQuote": {
+            "n": 8,
+            "p50": 856.6500000000001,
+            "max": 1267.3
+          },
+          "reviewFetchToTerminal": {
+            "n": 8,
+            "p50": 2437.2586664999944,
+            "max": 3396.1075839999976
+          },
+          "total": {
+            "n": 8,
+            "p50": 5365.749854499991,
+            "max": 7473.778041999998
+          },
+          "firstAuditedQuote": {
+            "n": 8,
+            "p50": 4162.087771,
+            "max": 5149.440666999995
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 8,
+            "p50": 4162.087771,
+            "max": 5149.440666999995
+          }
+        },
+        "errors": []
+      },
+      "open": {
+        "n": 8,
+        "observed": 8,
+        "actualWindowsVerified": 8,
+        "verified": 8,
+        "status": {
+          "ok": 8,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 4,
+        "top12": 3,
+        "observedTop12": 3,
+        "readerQuoteAndNeighborSameWindow": 3,
+        "actualSentTop12": 3,
+        "finalGoldExact": 1,
+        "finalGoldContains": 2,
+        "finalGoldOverlap": 3,
+        "finalGoldSameSource": 3,
+        "goldAlternativeAlignments": 8,
+        "providerSent": 24,
+        "byPhase": {
+          "plan": 8,
+          "generate": 8,
+          "review": 8
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 8,
+            "p50": 4162.087771,
+            "max": 5149.440666999995
+          },
+          "plan": {
+            "n": 8,
+            "p50": 1452.85,
+            "max": 1966.2
+          },
+          "retrieve": {
+            "n": 8,
+            "p50": 47.35,
+            "max": 107.1
+          },
+          "generate": {
+            "n": 8,
+            "p50": 1774.6,
+            "max": 2336
+          },
+          "reviewToFirstQuote": {
+            "n": 8,
+            "p50": 856.6500000000001,
+            "max": 1267.3
+          },
+          "reviewFetchToTerminal": {
+            "n": 8,
+            "p50": 2437.2586664999944,
+            "max": 3396.1075839999976
+          },
+          "total": {
+            "n": 8,
+            "p50": 5365.749854499991,
+            "max": 7473.778041999998
+          },
+          "firstAuditedQuote": {
+            "n": 8,
+            "p50": 4162.087771,
+            "max": 5149.440666999995
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 8,
+            "p50": 4162.087771,
+            "max": 5149.440666999995
+          }
+        },
+        "errors": []
+      },
+      "click": {
+        "n": 0,
+        "observed": 0,
+        "actualWindowsVerified": 0,
+        "verified": 0,
+        "status": {
+          "ok": 0,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 0,
+        "top12": 0,
+        "observedTop12": 0,
+        "readerQuoteAndNeighborSameWindow": 0,
+        "actualSentTop12": 0,
+        "finalGoldExact": 0,
+        "finalGoldContains": 0,
+        "finalGoldOverlap": 0,
+        "finalGoldSameSource": 0,
+        "goldAlternativeAlignments": 0,
+        "providerSent": 0,
+        "byPhase": {
+          "plan": 0,
+          "generate": 0,
+          "review": 0
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "plan": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "retrieve": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "generate": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "reviewToFirstQuote": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "reviewFetchToTerminal": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "total": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "firstAuditedQuote": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          }
+        },
+        "errors": []
+      },
+      "open:core": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 3,
+        "top12": 3,
+        "observedTop12": 3,
+        "readerQuoteAndNeighborSameWindow": 3,
+        "actualSentTop12": 3,
+        "finalGoldExact": 1,
+        "finalGoldContains": 2,
+        "finalGoldOverlap": 3,
+        "finalGoldSameSource": 3,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 4146.6450625,
+            "max": 4759.060583999999
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1416.15,
+            "max": 1482
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 37.7,
+            "max": 42.7
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1774.6,
+            "max": 2061.7
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 929.25,
+            "max": 1267.3
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 2590.3806454999976,
+            "max": 3396.1075839999976
+          },
+          "total": {
+            "n": 4,
+            "p50": 5487.1809375,
+            "max": 6888.719374999997
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 4146.6450625,
+            "max": 4759.060583999999
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 4146.6450625,
+            "max": 4759.060583999999
+          }
+        },
+        "errors": []
+      },
+      "open:core+poetry": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 1,
+        "top12": 0,
+        "observedTop12": 0,
+        "readerQuoteAndNeighborSameWindow": 0,
+        "actualSentTop12": 0,
+        "finalGoldExact": 0,
+        "finalGoldContains": 0,
+        "finalGoldOverlap": 0,
+        "finalGoldSameSource": 0,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 4163.5354999999945,
+            "max": 5149.440666999995
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1674.9,
+            "max": 1966.2
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 80.1,
+            "max": 107.1
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1882.7,
+            "max": 2336
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 856.6500000000001,
+            "max": 1020.2
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 2262.539145499999,
+            "max": 3136.0806669999947
+          },
+          "total": {
+            "n": 4,
+            "p50": 5365.749854499991,
+            "max": 7473.778041999998
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 4163.5354999999945,
+            "max": 5149.440666999995
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 4163.5354999999945,
+            "max": 5149.440666999995
+          }
+        },
+        "errors": []
+      },
+      "core": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 3,
+        "top12": 3,
+        "observedTop12": 3,
+        "readerQuoteAndNeighborSameWindow": 3,
+        "actualSentTop12": 3,
+        "finalGoldExact": 1,
+        "finalGoldContains": 2,
+        "finalGoldOverlap": 3,
+        "finalGoldSameSource": 3,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 4146.6450625,
+            "max": 4759.060583999999
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1416.15,
+            "max": 1482
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 37.7,
+            "max": 42.7
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1774.6,
+            "max": 2061.7
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 929.25,
+            "max": 1267.3
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 2590.3806454999976,
+            "max": 3396.1075839999976
+          },
+          "total": {
+            "n": 4,
+            "p50": 5487.1809375,
+            "max": 6888.719374999997
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 4146.6450625,
+            "max": 4759.060583999999
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 4146.6450625,
+            "max": 4759.060583999999
+          }
+        },
+        "errors": []
+      },
+      "core+poetry": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 1,
+        "top12": 0,
+        "observedTop12": 0,
+        "readerQuoteAndNeighborSameWindow": 0,
+        "actualSentTop12": 0,
+        "finalGoldExact": 0,
+        "finalGoldContains": 0,
+        "finalGoldOverlap": 0,
+        "finalGoldSameSource": 0,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 4163.5354999999945,
+            "max": 5149.440666999995
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1674.9,
+            "max": 1966.2
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 80.1,
+            "max": 107.1
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1882.7,
+            "max": 2336
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 856.6500000000001,
+            "max": 1020.2
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 2262.539145499999,
+            "max": 3136.0806669999947
+          },
+          "total": {
+            "n": 4,
+            "p50": 5365.749854499991,
+            "max": 7473.778041999998
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 4163.5354999999945,
+            "max": 5149.440666999995
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 4163.5354999999945,
+            "max": 5149.440666999995
+          }
+        },
+        "errors": []
+      }
+    },
+    "candidate": {
+      "all": {
+        "n": 8,
+        "observed": 8,
+        "actualWindowsVerified": 8,
+        "verified": 8,
+        "status": {
+          "ok": 8,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 8,
+        "top12": 8,
+        "observedTop12": 8,
+        "readerQuoteAndNeighborSameWindow": 8,
+        "actualSentTop12": 8,
+        "finalGoldExact": 0,
+        "finalGoldContains": 3,
+        "finalGoldOverlap": 7,
+        "finalGoldSameSource": 7,
+        "goldAlternativeAlignments": 8,
+        "providerSent": 24,
+        "byPhase": {
+          "plan": 8,
+          "generate": 8,
+          "review": 8
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 8,
+            "p50": 3833.140354000001,
+            "max": 5003.894625
+          },
+          "plan": {
+            "n": 8,
+            "p50": 1534.5,
+            "max": 2044.2
+          },
+          "retrieve": {
+            "n": 8,
+            "p50": 90.55,
+            "max": 170.3
+          },
+          "generate": {
+            "n": 8,
+            "p50": 1370.6,
+            "max": 1827.2
+          },
+          "reviewToFirstQuote": {
+            "n": 8,
+            "p50": 732.45,
+            "max": 1061.5
+          },
+          "reviewFetchToTerminal": {
+            "n": 8,
+            "p50": 1969.3158749999975,
+            "max": 2670.3720420000027
+          },
+          "total": {
+            "n": 8,
+            "p50": 4929.405750000007,
+            "max": 6109.246875
+          },
+          "firstAuditedQuote": {
+            "n": 8,
+            "p50": 3833.140354000001,
+            "max": 5003.894625
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 8,
+            "p50": 3833.140354000001,
+            "max": 5003.894625
+          }
+        },
+        "errors": []
+      },
+      "open": {
+        "n": 8,
+        "observed": 8,
+        "actualWindowsVerified": 8,
+        "verified": 8,
+        "status": {
+          "ok": 8,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 8,
+        "top12": 8,
+        "observedTop12": 8,
+        "readerQuoteAndNeighborSameWindow": 8,
+        "actualSentTop12": 8,
+        "finalGoldExact": 0,
+        "finalGoldContains": 3,
+        "finalGoldOverlap": 7,
+        "finalGoldSameSource": 7,
+        "goldAlternativeAlignments": 8,
+        "providerSent": 24,
+        "byPhase": {
+          "plan": 8,
+          "generate": 8,
+          "review": 8
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 8,
+            "p50": 3833.140354000001,
+            "max": 5003.894625
+          },
+          "plan": {
+            "n": 8,
+            "p50": 1534.5,
+            "max": 2044.2
+          },
+          "retrieve": {
+            "n": 8,
+            "p50": 90.55,
+            "max": 170.3
+          },
+          "generate": {
+            "n": 8,
+            "p50": 1370.6,
+            "max": 1827.2
+          },
+          "reviewToFirstQuote": {
+            "n": 8,
+            "p50": 732.45,
+            "max": 1061.5
+          },
+          "reviewFetchToTerminal": {
+            "n": 8,
+            "p50": 1969.3158749999975,
+            "max": 2670.3720420000027
+          },
+          "total": {
+            "n": 8,
+            "p50": 4929.405750000007,
+            "max": 6109.246875
+          },
+          "firstAuditedQuote": {
+            "n": 8,
+            "p50": 3833.140354000001,
+            "max": 5003.894625
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 8,
+            "p50": 3833.140354000001,
+            "max": 5003.894625
+          }
+        },
+        "errors": []
+      },
+      "click": {
+        "n": 0,
+        "observed": 0,
+        "actualWindowsVerified": 0,
+        "verified": 0,
+        "status": {
+          "ok": 0,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 0,
+        "top12": 0,
+        "observedTop12": 0,
+        "readerQuoteAndNeighborSameWindow": 0,
+        "actualSentTop12": 0,
+        "finalGoldExact": 0,
+        "finalGoldContains": 0,
+        "finalGoldOverlap": 0,
+        "finalGoldSameSource": 0,
+        "goldAlternativeAlignments": 0,
+        "providerSent": 0,
+        "byPhase": {
+          "plan": 0,
+          "generate": 0,
+          "review": 0
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "plan": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "retrieve": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "generate": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "reviewToFirstQuote": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "reviewFetchToTerminal": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "total": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "firstAuditedQuote": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 0,
+            "p50": null,
+            "max": null
+          }
+        },
+        "errors": []
+      },
+      "open:core": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 4,
+        "top12": 4,
+        "observedTop12": 4,
+        "readerQuoteAndNeighborSameWindow": 4,
+        "actualSentTop12": 4,
+        "finalGoldExact": 0,
+        "finalGoldContains": 2,
+        "finalGoldOverlap": 4,
+        "finalGoldSameSource": 4,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 3783.7114585,
+            "max": 5003.894625
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1594.15,
+            "max": 2044.2
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 76.2,
+            "max": 93.6
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1370.6,
+            "max": 1827.2
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 905.9,
+            "max": 1061.5
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 2171.9539164999997,
+            "max": 2454.5204999999987
+          },
+          "total": {
+            "n": 4,
+            "p50": 5104.138396,
+            "max": 6109.246875
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 3783.7114585,
+            "max": 5003.894625
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 3783.7114585,
+            "max": 5003.894625
+          }
+        },
+        "errors": []
+      },
+      "open:core+poetry": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 4,
+        "top12": 4,
+        "observedTop12": 4,
+        "readerQuoteAndNeighborSameWindow": 4,
+        "actualSentTop12": 4,
+        "finalGoldExact": 0,
+        "finalGoldContains": 1,
+        "finalGoldOverlap": 3,
+        "finalGoldSameSource": 3,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 3897.1557705000087,
+            "max": 4014.408749999988
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1534.5,
+            "max": 1998.3
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 132.5,
+            "max": 170.3
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1474.4,
+            "max": 1666.6
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 676.25,
+            "max": 756.6
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 1738.7766874999943,
+            "max": 2670.3720420000027
+          },
+          "total": {
+            "n": 4,
+            "p50": 4921.931104000003,
+            "max": 5775.263458000001
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 3897.1557705000087,
+            "max": 4014.408749999988
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 3897.1557705000087,
+            "max": 4014.408749999988
+          }
+        },
+        "errors": []
+      },
+      "core": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 4,
+        "top12": 4,
+        "observedTop12": 4,
+        "readerQuoteAndNeighborSameWindow": 4,
+        "actualSentTop12": 4,
+        "finalGoldExact": 0,
+        "finalGoldContains": 2,
+        "finalGoldOverlap": 4,
+        "finalGoldSameSource": 4,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 3783.7114585,
+            "max": 5003.894625
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1594.15,
+            "max": 2044.2
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 76.2,
+            "max": 93.6
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1370.6,
+            "max": 1827.2
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 905.9,
+            "max": 1061.5
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 2171.9539164999997,
+            "max": 2454.5204999999987
+          },
+          "total": {
+            "n": 4,
+            "p50": 5104.138396,
+            "max": 6109.246875
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 3783.7114585,
+            "max": 5003.894625
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 3783.7114585,
+            "max": 5003.894625
+          }
+        },
+        "errors": []
+      },
+      "core+poetry": {
+        "n": 4,
+        "observed": 4,
+        "actualWindowsVerified": 4,
+        "verified": 4,
+        "status": {
+          "ok": 4,
+          "error": 0,
+          "not_attempted": 0
+        },
+        "top40": 4,
+        "top12": 4,
+        "observedTop12": 4,
+        "readerQuoteAndNeighborSameWindow": 4,
+        "actualSentTop12": 4,
+        "finalGoldExact": 0,
+        "finalGoldContains": 1,
+        "finalGoldOverlap": 3,
+        "finalGoldSameSource": 3,
+        "goldAlternativeAlignments": 4,
+        "providerSent": 12,
+        "byPhase": {
+          "plan": 4,
+          "generate": 4,
+          "review": 4
+        },
+        "corrected": 0,
+        "timingMs": {
+          "firstEvent": {
+            "n": 4,
+            "p50": 3897.1557705000087,
+            "max": 4014.408749999988
+          },
+          "plan": {
+            "n": 4,
+            "p50": 1534.5,
+            "max": 1998.3
+          },
+          "retrieve": {
+            "n": 4,
+            "p50": 132.5,
+            "max": 170.3
+          },
+          "generate": {
+            "n": 4,
+            "p50": 1474.4,
+            "max": 1666.6
+          },
+          "reviewToFirstQuote": {
+            "n": 4,
+            "p50": 676.25,
+            "max": 756.6
+          },
+          "reviewFetchToTerminal": {
+            "n": 4,
+            "p50": 1738.7766874999943,
+            "max": 2670.3720420000027
+          },
+          "total": {
+            "n": 4,
+            "p50": 4921.931104000003,
+            "max": 5775.263458000001
+          },
+          "firstAuditedQuote": {
+            "n": 4,
+            "p50": 3897.1557705000087,
+            "max": 4014.408749999988
+          },
+          "firstAuditedQuoteOfReady": {
+            "n": 4,
+            "p50": 3897.1557705000087,
+            "max": 4014.408749999988
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  "latencyGate": {
+    "all": {
+      "plan": {
+        "base": {
+          "n": 8,
+          "p50": 1452.85,
+          "max": 1966.2
+        },
+        "candidate": {
+          "n": 8,
+          "p50": 1534.5,
+          "max": 2044.2
+        },
+        "pairedCount": 8,
+        "pairedDeltas": [
+          {
+            "id": "V5B-C01",
+            "deltaMs": 562.2
+          },
+          {
+            "id": "V5B-C02",
+            "deltaMs": -291.6999999999998
+          },
+          {
+            "id": "V5B-C03",
+            "deltaMs": 305.70000000000005
+          },
+          {
+            "id": "V5B-C04",
+            "deltaMs": 350
+          },
+          {
+            "id": "V5B-P01",
+            "deltaMs": 408.4000000000001
+          },
+          {
+            "id": "V5B-P02",
+            "deltaMs": -350.29999999999995
+          },
+          {
+            "id": "V5B-P03",
+            "deltaMs": 32.09999999999991
+          },
+          {
+            "id": "V5B-P04",
+            "deltaMs": 69.5
+          }
+        ],
+        "deltaP50Ms": 187.60000000000002,
+        "limits": {
+          "p50": 2452.85,
+          "max": 4466.2
+        },
+        "passed": true
+      },
+      "firstAuditedQuote": {
+        "base": {
+          "n": 8,
+          "p50": 4162.087771,
+          "max": 5149.440666999995
+        },
+        "candidate": {
+          "n": 8,
+          "p50": 3833.140354000001,
+          "max": 5003.894625
+        },
+        "pairedCount": 8,
+        "pairedDeltas": [
+          {
+            "id": "V5B-C01",
+            "deltaMs": 888.4627920000003
+          },
+          {
+            "id": "V5B-C02",
+            "deltaMs": -1358.6093339999989
+          },
+          {
+            "id": "V5B-C03",
+            "deltaMs": -371.450125000003
+          },
+          {
+            "id": "V5B-C04",
+            "deltaMs": 607.0213749999966
+          },
+          {
+            "id": "V5B-P01",
+            "deltaMs": -286.4447089999958
+          },
+          {
+            "id": "V5B-P02",
+            "deltaMs": -1476.743125999994
+          },
+          {
+            "id": "V5B-P03",
+            "deltaMs": -166.34500000000116
+          },
+          {
+            "id": "V5B-P04",
+            "deltaMs": 51.54329200001666
+          }
+        ],
+        "deltaP50Ms": -226.39485449999847,
+        "limits": {
+          "p50": 5162.087771,
+          "max": 7649.440666999995
+        },
+        "passed": true
+      },
+      "retrieve": {
+        "base": {
+          "n": 8,
+          "p50": 47.35,
+          "max": 107.1
+        },
+        "candidate": {
+          "n": 8,
+          "p50": 90.55,
+          "max": 170.3
+        },
+        "pairedCount": 8,
+        "pairedDeltas": [
+          {
+            "id": "V5B-C01",
+            "deltaMs": 25.10000000000001
+          },
+          {
+            "id": "V5B-C02",
+            "deltaMs": -30
+          },
+          {
+            "id": "V5B-C03",
+            "deltaMs": 62.099999999999994
+          },
+          {
+            "id": "V5B-C04",
+            "deltaMs": 44.8
+          },
+          {
+            "id": "V5B-P01",
+            "deltaMs": 43.5
+          },
+          {
+            "id": "V5B-P02",
+            "deltaMs": 64.30000000000001
+          },
+          {
+            "id": "V5B-P03",
+            "deltaMs": -11.300000000000004
+          },
+          {
+            "id": "V5B-P04",
+            "deltaMs": 62.400000000000006
+          }
+        ],
+        "deltaP50Ms": 44.15,
+        "limits": {
+          "p50": 56.82,
+          "max": 207.1
+        },
+        "passed": false
+      }
+    }
+  },
+  "pointPairs": [
+    {
+      "id": "V5B-C01",
+      "group": "open:core",
+      "order": [
+        "base",
+        "candidate"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": true,
+          "candidate": true
+        },
+        "top12": {
+          "base": true,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": 562.2,
+      "retrieveDeltaMs": 25.10000000000001,
+      "firstAuditedQuoteDeltaMs": 888.4627920000003,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-C02",
+      "group": "open:core",
+      "order": [
+        "candidate",
+        "base"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": true,
+          "candidate": true
+        },
+        "top12": {
+          "base": true,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": -291.6999999999998,
+      "retrieveDeltaMs": -30,
+      "firstAuditedQuoteDeltaMs": -1358.6093339999989,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-C03",
+      "group": "open:core",
+      "order": [
+        "base",
+        "candidate"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": true,
+          "candidate": true
+        },
+        "top12": {
+          "base": true,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": 305.70000000000005,
+      "retrieveDeltaMs": 62.099999999999994,
+      "firstAuditedQuoteDeltaMs": -371.450125000003,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-C04",
+      "group": "open:core",
+      "order": [
+        "candidate",
+        "base"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": false,
+          "candidate": true
+        },
+        "top12": {
+          "base": false,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": 350,
+      "retrieveDeltaMs": 44.8,
+      "firstAuditedQuoteDeltaMs": 607.0213749999966,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-P01",
+      "group": "open:core+poetry",
+      "order": [
+        "base",
+        "candidate"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": false,
+          "candidate": true
+        },
+        "top12": {
+          "base": false,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": 408.4000000000001,
+      "retrieveDeltaMs": 43.5,
+      "firstAuditedQuoteDeltaMs": -286.4447089999958,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-P02",
+      "group": "open:core+poetry",
+      "order": [
+        "candidate",
+        "base"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": false,
+          "candidate": true
+        },
+        "top12": {
+          "base": false,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": -350.29999999999995,
+      "retrieveDeltaMs": 64.30000000000001,
+      "firstAuditedQuoteDeltaMs": -1476.743125999994,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-P03",
+      "group": "open:core+poetry",
+      "order": [
+        "base",
+        "candidate"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": false,
+          "candidate": true
+        },
+        "top12": {
+          "base": false,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": 32.09999999999991,
+      "retrieveDeltaMs": -11.300000000000004,
+      "firstAuditedQuoteDeltaMs": -166.34500000000116,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    },
+    {
+      "id": "V5B-P04",
+      "group": "open:core+poetry",
+      "order": [
+        "candidate",
+        "base"
+      ],
+      "outcomes": {
+        "top40": {
+          "base": true,
+          "candidate": true
+        },
+        "top12": {
+          "base": false,
+          "candidate": true
+        },
+        "ready": {
+          "base": true,
+          "candidate": true
+        },
+        "firstQuote": {
+          "base": true,
+          "candidate": true
+        }
+      },
+      "planDeltaMs": 69.5,
+      "retrieveDeltaMs": 62.400000000000006,
+      "firstAuditedQuoteDeltaMs": 51.54329200001666,
+      "providerSent": {
+        "base": 3,
+        "candidate": 3
+      },
+      "repairs": {
+        "base": 0,
+        "candidate": 0
+      }
+    }
+  ],
+  "held": {
+    "passed": true,
+    "gains": [
+      {
+        "id": "V5B-P04",
+        "pack": "poetry",
+        "groupIndex": 0
+      }
+    ],
+    "losses": [],
+    "eligible": 8
+  },
+  "cold": {
+    "providerSends": 0,
+    "points": [
+      {
+        "id": "V5B-C01",
+        "group": "open:core",
+        "runs": [
+          {
+            "repetition": 1,
+            "order": [
+              "base",
+              "candidate"
+            ],
+            "base": {
+              "retrieveMs": 46.7,
+              "processToFirstRetrievalObservationMs": 962.964583,
+              "verified": true,
+              "sha256": "51dadb2a761c3bfc6e796037519f6a07744403fda333307a6b56ff72107a5380"
+            },
+            "candidate": {
+              "retrieveMs": 71.7,
+              "processToFirstRetrievalObservationMs": 1097.4555,
+              "verified": true,
+              "sha256": "1f22c9c666bb5c99ab9bfe8fe66cb62850dd59029b35b36e04dcdbe307fdeee4"
+            }
+          },
+          {
+            "repetition": 2,
+            "order": [
+              "candidate",
+              "base"
+            ],
+            "candidate": {
+              "retrieveMs": 52.7,
+              "processToFirstRetrievalObservationMs": 2003.724042,
+              "verified": true,
+              "sha256": "f5ccd0d78203d2e3f3d1d1fe62b175c239dda1ac208d7e51068f85ca5d0423ad"
+            },
+            "base": {
+              "retrieveMs": 56.6,
+              "processToFirstRetrievalObservationMs": 989.904291,
+              "verified": true,
+              "sha256": "9bbfed1a1aa774c60838423c16b26208007526ec6a02e051668a13d3f16b3c2f"
+            }
+          },
+          {
+            "repetition": 3,
+            "order": [
+              "base",
+              "candidate"
+            ],
+            "base": {
+              "retrieveMs": 43.5,
+              "processToFirstRetrievalObservationMs": 1205.438208,
+              "verified": true,
+              "sha256": "b508b71471243e969e8d9c061757c580369ade2208868f6275c1d0fe179c44eb"
+            },
+            "candidate": {
+              "retrieveMs": 49.2,
+              "processToFirstRetrievalObservationMs": 971.70775,
+              "verified": true,
+              "sha256": "b934553a8247ce1e354ec15a1f42bfbbc48b19f3ad98c374a1d38152b07766fb"
+            }
+          }
+        ],
+        "baseMax": 56.6,
+        "candidateMax": 71.7,
+        "candidateLimit": 156.6,
+        "processToFirstRetrievalObservationMaximumMs": {
+          "base": 1205.438208,
+          "candidate": 2003.724042
+        },
+        "passed": true
+      },
+      {
+        "id": "V5B-P01",
+        "group": "open:core+poetry",
+        "runs": [
+          {
+            "repetition": 1,
+            "order": [
+              "base",
+              "candidate"
+            ],
+            "base": {
+              "retrieveMs": 30,
+              "processToFirstRetrievalObservationMs": 603.289625,
+              "verified": true,
+              "sha256": "1773349f4f0d5a80c37524d37e5f00bbe1137d3dc89051b915a081338c1f6edc"
+            },
+            "candidate": {
+              "retrieveMs": 36.7,
+              "processToFirstRetrievalObservationMs": 631.563333,
+              "verified": true,
+              "sha256": "43d8822ae9b8659df8180139f88df573f3e1de3c5494027bee77b9f424c989c6"
+            }
+          },
+          {
+            "repetition": 2,
+            "order": [
+              "candidate",
+              "base"
+            ],
+            "candidate": {
+              "retrieveMs": 49.8,
+              "processToFirstRetrievalObservationMs": 920.188375,
+              "verified": true,
+              "sha256": "4dd5dccc0dc7773c480bb2ba18dfb0ea9d93cf225a52608742a813a9be09fd68"
+            },
+            "base": {
+              "retrieveMs": 59.4,
+              "processToFirstRetrievalObservationMs": 711.334125,
+              "verified": true,
+              "sha256": "1ad750ab2b3dfdcbcfe9a4ab4cba04a3169d76fa9079003316c5bc7a6c49832b"
+            }
+          },
+          {
+            "repetition": 3,
+            "order": [
+              "base",
+              "candidate"
+            ],
+            "base": {
+              "retrieveMs": 33.3,
+              "processToFirstRetrievalObservationMs": 687.607792,
+              "verified": true,
+              "sha256": "164b2b6094f990a89c7ffee0db03b1185e467124572c30059b1e9f0b94b011ee"
+            },
+            "candidate": {
+              "retrieveMs": 38.1,
+              "processToFirstRetrievalObservationMs": 772.812292,
+              "verified": true,
+              "sha256": "a70a0ce88f17f263702bdbb089126e9f95b3da4489bdef7c333959b55a1044f8"
+            }
+          }
+        ],
+        "baseMax": 59.4,
+        "candidateMax": 49.8,
+        "candidateLimit": 159.4,
+        "processToFirstRetrievalObservationMaximumMs": {
+          "base": 711.334125,
+          "candidate": 920.188375
+        },
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "history": {
+    "passed": true,
+    "assessed": 13
+  },
+  "blind": {
+    "passed": true,
+    "summary": {
+      "all": {
+        "base": {
+          "n": 8,
+          "first": {
+            "verified": 8,
+            "direct": 3,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 8,
+            "direct": 3,
+            "disagreements": 0
+          }
+        },
+        "candidate": {
+          "n": 8,
+          "first": {
+            "verified": 8,
+            "direct": 7,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 8,
+            "direct": 7,
+            "disagreements": 0
+          }
+        }
+      },
+      "core": {
+        "base": {
+          "n": 4,
+          "first": {
+            "verified": 4,
+            "direct": 3,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 4,
+            "direct": 3,
+            "disagreements": 0
+          }
+        },
+        "candidate": {
+          "n": 4,
+          "first": {
+            "verified": 4,
+            "direct": 4,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 4,
+            "direct": 4,
+            "disagreements": 0
+          }
+        }
+      },
+      "poetry": {
+        "base": {
+          "n": 4,
+          "first": {
+            "verified": 4,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 4,
+            "direct": 0,
+            "disagreements": 0
+          }
+        },
+        "candidate": {
+          "n": 4,
+          "first": {
+            "verified": 4,
+            "direct": 3,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 4,
+            "direct": 3,
+            "disagreements": 0
+          }
+        }
+      },
+      "click": {
+        "base": {
+          "n": 0,
+          "first": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          }
+        },
+        "candidate": {
+          "n": 0,
+          "first": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          }
+        }
+      },
+      "clickCore": {
+        "base": {
+          "n": 0,
+          "first": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          }
+        },
+        "candidate": {
+          "n": 0,
+          "first": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          }
+        }
+      },
+      "clickPoetry": {
+        "base": {
+          "n": 0,
+          "first": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          }
+        },
+        "candidate": {
+          "n": 0,
+          "first": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          },
+          "terminal": {
+            "verified": 0,
+            "direct": 0,
+            "disagreements": 0
+          }
+        }
+      }
+    },
+    "anonymizedCards": 14,
+    "receiptHashes": {
+      "blind-readings.json": "79b2fa820acd892b9f8784d3c0a70201ab1e4ea35f0a9816c5ea054dc5a68a02",
+      "judge-a.json": "3cf26da08ed6e219284cafc60a48bf1052565b4011520b307fa3d5e28aee7979",
+      "judge-b.json": "31ea9673c1b474f095526338c5ca89563a745bddd4b1fdc6af59309d5ea4c4bd"
+    }
+  },
+  "candidatePatch": {
+    "sha256": "218afa866d84c7e7bcb4b6db64c1b734ecd25e95bb949ddbba114d84887dd953",
+    "tree": "ef18dac59e7b9a42706299b0713a8e217c174c60",
+    "files": 6,
+    "reconstructedFromBaseline": true
+  },
+  "repositoryChecks": {
+    "jest": {
+      "targetedPassed": 77,
+      "scope": "service, seed quotation and poetry",
+      "fullRun": false
+    },
+    "typeScript": {
+      "passed": true
+    },
+    "lint": {
+      "targetedPassed": true,
+      "fullRun": false
+    }
+  }
+}

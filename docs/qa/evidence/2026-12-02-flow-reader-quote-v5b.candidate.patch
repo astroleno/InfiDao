@@ -1,0 +1,468 @@
+diff --git a/src/lib/content/store.ts b/src/lib/content/store.ts
+index 6416e3d192ab5a6d9ce985128c210c63ee020521..65378e6067c85d68f9b1d46c1f349f128d51fe7e 100644
+--- a/src/lib/content/store.ts
++++ b/src/lib/content/store.ts
+@@ -103,6 +103,30 @@ export interface PoetryCandidate { passage: PassageRecord; score: number; matche
+ type RankedPoetryCandidate = PoetryCandidate & { compactText: string; exactAuthor: boolean; exactTitle: boolean; exactText: boolean };
+ const ftsTerm = (text: string) => '"' + text.replace(/"/g, '""') + '"';
+ 
++const bodyMatchStatements = new WeakMap<ContentDatabase, ReturnType<ContentDatabase['prepare']>>();
++
++// The body index supplies a superset. Read every returned source through the
++// caller's canonical matcher, or abstain if the bounded lookup overflowed.
++export async function poetryBodyMatches(key: string, version: string | undefined): Promise<PassageRecord[] | undefined> {
++  const manifest = await activePoetryManifest();
++  if (manifest.version !== version) return;
++  const match = 'body : (' + pairs(key).map(ftsTerm).join(' AND ') + ')';
++  const limit = 64;
++  const passages: PassageRecord[] = [];
++  for (let i = 0; i < manifest.shards.length; i++) {
++    const db = database(manifest, i);
++    let statement = bodyMatchStatements.get(db);
++    if (!statement) {
++      statement = db.prepare('SELECT p.json FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? LIMIT ?');
++      bodyMatchStatements.set(db, statement);
++    }
++    const rows = statement.all(match, limit - passages.length + 1);
++    if (passages.length + rows.length > limit) return;
++    for (const row of rows) passages.push(unpackJSON(row.json as Uint8Array) as PassageRecord);
++  }
++  return passages;
++}
++
+ export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = []): Promise<PoetryCandidate[]> {
+   // Seasonal or travel words do not turn a concrete operational question into
+   // a poetry request. Explicit requests for poetic expression remain valid.
+diff --git a/src/lib/flow/candidates.ts b/src/lib/flow/candidates.ts
+index a196e60ccd45ad332104e6a5cc903628574e13c1..83313eb7ddec41b41534b286e06e5c48c5a7e647 100644
+--- a/src/lib/flow/candidates.ts
++++ b/src/lib/flow/candidates.ts
+@@ -9,8 +9,13 @@ import { poetryPassage, searchPoetry } from '@/lib/content/store';
+ import type { ContentPackId } from '@/lib/content/contracts';
+ import { planningScope, planningScopeGuidance } from './context';
+ 
++let rawCorpusPromise: Promise<PassageRecord[]> | undefined;
++export function flowRawCorpus() {
++  return rawCorpusPromise ??= loadCorpus().catch(error => { rawCorpusPromise = undefined; throw error; });
++}
++
+ let corpusPromise: Promise<PassageRecord[]> | undefined;
+-export function flowCorpus() { return corpusPromise ??= loadCorpus().then(rows => {
++export function flowCorpus() { return corpusPromise ??= flowRawCorpus().then(rows => {
+   const seen = new Set<string>();
+   // Prefer stable IDs from the complete corpus over duplicate sample records.
+   return rows.slice().sort((a, b) => Number(b.id.startsWith("rysxguji-")) - Number(a.id.startsWith("rysxguji-")))
+diff --git a/src/lib/flow/context.ts b/src/lib/flow/context.ts
+index a9e94a65760051c960db75c499a0183578e61f17..a42b003ad8a88b3d7ecf2eeb2954212cd764f727 100644
+--- a/src/lib/flow/context.ts
++++ b/src/lib/flow/context.ts
+@@ -113,10 +113,12 @@ export function unreadPoemExcerpt(text: string, terms: string[], avoidQuotes: st
+ }
+ 
+ export function compactCandidates(rows: PassageRecord[], terms: string[], head?: { sourceId: string; quote: string }, avoidQuotes: string[] = [],
+-  samePoem?: { sourceId: string; excerpt: Excerpt }) {
++  samePoem?: { sourceId: string; excerpt: Excerpt }, openSeedQuote?: CandidateRange & { added: boolean }) {
+   const excerpts = new Map(rows.map(row => [row.id, row.id === samePoem?.sourceId ? samePoem.excerpt :
+     excerptWindow(row.text, terms, row.id === head?.sourceId ? head.quote : '', CANDIDATE_EXCERPT_LIMIT, avoidQuotes)]));
+-  rows = rows.filter(row => excerpts.get(row.id)?.text);
++  const quoteSource = !head && !samePoem && openSeedQuote && rows.find(row => row.id === openSeedQuote.sourceId &&
++    row.textHash === openSeedQuote.textHash && row.corpusVersion === openSeedQuote.corpusVersion);
++  rows = rows.filter(row => excerpts.get(row.id)?.text && !(openSeedQuote?.added && row === quoteSource));
+   const selected: PassageRecord[] = [], seen = new Set<string>(), books = new Map<string, number>();
+   const add = (row: PassageRecord) => {
+     if (seen.has(row.id) || selected.length >= 12) return;
+@@ -128,6 +130,22 @@ export function compactCandidates(rows: PassageRecord[], terms: string[], head?:
+   for (const row of rows) if (!books.has(row.source)) add(row);
+   for (const row of rows) if ((books.get(row.source) || 0) < 3) add(row);
+   rows.forEach(add);
++  if (openSeedQuote && quoteSource) {
++    const { start, end } = openSeedQuote;
++    const source = quoteSource;
++    if (source && start >= 0 && end > start && end <= source.text.length && end - start <= CANDIDATE_EXCERPT_LIMIT) {
++      let first = Math.min(Math.max(0, start - Math.floor((CANDIDATE_EXCERPT_LIMIT - (end - start)) / 2)),
++        Math.max(0, source.text.length - CANDIDATE_EXCERPT_LIMIT));
++      let last = Math.min(source.text.length, first + CANDIDATE_EXCERPT_LIMIT);
++      if (/[\uDC00-\uDFFF]/u.test(source.text[first] || '')) first++;
++      if (/[\uD800-\uDBFF]/u.test(source.text[last - 1] || '')) last--;
++      const index = selected.findIndex(row => row === source);
++      if (index >= 0) selected.splice(index, 1);
++      if (selected.length >= 12) selected.pop();
++      selected.unshift(source);
++      excerpts.set(source.id, { text: source.text.slice(first, last), start: first, end: last });
++    }
++  }
+   const input = selected.map(row => {
+     const { text, start } = excerpts.get(row.id)!;
+     return { sourceId: row.id, source: row.source, chapter: row.chapter,
+diff --git a/src/lib/flow/open-seed-quote.ts b/src/lib/flow/open-seed-quote.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d69fbc8096ba20d897169f99590fb0484c86ecf1
+--- /dev/null
++++ b/src/lib/flow/open-seed-quote.ts
+@@ -0,0 +1,129 @@
++import type { ContentScope } from '@/lib/content/contracts';
++import { poetryBodyMatches } from '@/lib/content/store';
++import type { PassageRecord } from '@/types';
++import { flowCorpus, flowRawCorpus } from './candidates';
++import { repeatsQuotation, type CandidateRange } from './context';
++
++const variants = require('../../../shared/content/traditional-simplified.json') as Record<string, string>;
++const { normalize } = require('../../../shared/content/text.cjs') as { normalize: (text: string) => string };
++const han = /\p{Script=Han}/u;
++const layout = /[\p{P}\p{Z}\s]/u;
++const separators = new RegExp(layout.source, 'gu');
++const skipLayout = new RegExp(layout.source + '*', 'uy');
++const quotation = /「([^「」『』“”‘’"']+)」|『([^「」『』“”‘’"']+)』|“([^「」『』“”‘’"']+)”|‘([^「」『』“”‘’"']+)’|"([^「」『』“”‘’"']+)"|'([^「」『』“”‘’"']+)'/gu;
++const quoteMark = /[「」『』“”‘’"']/u;
++const lineBreak = /[\r\n\u2028\u2029]/u;
++const paragraphBreak = /(?:\r\n|[\n\u2028]|\r(?!\n))[\p{Zs}\t]*(?:\r\n|[\r\n\u2028])|\u2029/u;
++const clauseBoundary = /[\p{P}\r\n\u2028\u2029]/u;
++
++export function explicitOpenQuotation(seed: string) {
++  if (seed.length > 120) return;
++  const matches = [...seed.matchAll(quotation)], match = matches[0];
++  if (!match || matches.length !== 1 || quoteMark.test(seed.slice(0, match.index) + seed.slice(match.index + match[0].length))) return;
++  const text = match.slice(1).find(part => part !== undefined)!.trim();
++  if (text.length > 80 || lineBreak.test(text)) return;
++  const letters = [...text.replace(separators, '')];
++  if (letters.length < 5 || letters.length > 60 || !letters.every(char => han.test(char))) return;
++  return { text, key: normalize(letters.join('')) };
++}
++
++let spellings: Map<string, string[]> | undefined;
++function equivalentHan() {
++  if (spellings) return spellings;
++  const index = new Map<string, string[]>();
++  const glyph = /^\p{Script=Han}$/u;
++  for (const original in variants) {
++    const normalized = variants[original]!;
++    if (original === normalized || !glyph.test(original) || !glyph.test(normalized)) continue;
++    const group = index.get(normalized);
++    if (group) group.push(original);
++    else index.set(normalized, [normalized, original]);
++  }
++  return spellings = index;
++}
++
++export type OpenSeedQuote = { passage: PassageRecord; range: CandidateRange & { match: 'exact' | 'punctuation' | 'script' | 'punctuation-and-script' } };
++export type OpenSeedQuoteResolution = { hit: OpenSeedQuote } | { reason: 'missing' | 'ambiguous' | 'unbounded' | 'unavailable' };
++
++export async function resolveOpenSeedQuote(seed: string, scope: ContentScope): Promise<OpenSeedQuoteResolution | undefined> {
++  const cue = explicitOpenQuotation(seed);
++  if (!cue) return;
++  const forms = equivalentHan();
++  // Advance over original code points for an exact UTF-16 range. Searching
++  // for the first glyph independently also counts overlapping occurrences.
++  const characters = [...cue.key];
++  const choices = characters.map(char => forms.get(char) ?? [char]);
++  const glyphPattern = (group: string[]) => '[' + group.join('') + ']';
++  const firstGlyph = new RegExp(glyphPattern(choices[0]!), 'gu');
++  const middle = new RegExp(glyphPattern(choices[Math.floor(choices.length / 2)]!), 'u');
++  const final = new RegExp(glyphPattern(choices.at(-1)!), 'u');
++  const core = scope.packIds.includes('core') ? await flowRawCorpus() : [];
++  const suppliedLetters = cue.text.replace(separators, '');
++  const suppliedNormalized = normalize(cue.text);
++  let result: OpenSeedQuoteResolution | undefined;
++  const verify = (passages: readonly PassageRecord[]) => {
++    for (const passage of passages) {
++      if (!final.test(passage.text) || !middle.test(passage.text)) continue;
++      firstGlyph.lastIndex = 0;
++      for (let match = firstGlyph.exec(passage.text); match; match = firstGlyph.exec(passage.text)) {
++        const start = match.index;
++        let last = firstGlyph.lastIndex;
++        for (let i = 1; i < characters.length; i++) {
++          skipLayout.lastIndex = last;
++          skipLayout.exec(passage.text);
++          const code = passage.text.codePointAt(skipLayout.lastIndex);
++          if (code === undefined) { last = -1; break; }
++          const char = String.fromCodePoint(code);
++          if ((variants[char] ?? char) !== characters[i]) { last = -1; break; }
++          last = skipLayout.lastIndex + char.length;
++        }
++        if (last < 0) continue;
++        if (result) return true;
++        const text = passage.text.slice(start, last);
++        const before = passage.text.slice(0, start).replace(/[\p{Z}\t]+$/u, '');
++        const after = passage.text.slice(last).replace(/^[\p{Z}\t]+/u, '');
++        const punctuation = /^[\p{P}]+/u.exec(passage.text.slice(last))?.[0] ?? '';
++        const end = last + punctuation.length;
++        const original = passage.text.slice(start, end);
++        if (end - start > 80 || paragraphBreak.test(text) ||
++            (before && !clauseBoundary.test(before.at(-1)!)) || (after && !clauseBoundary.test(after[0]!)) ||
++            normalize(original.replace(separators, '')) !== cue.key) {
++          result = { reason: 'unbounded' };
++          continue;
++        }
++        const script = original.replace(separators, '') !== suppliedLetters;
++        const marks = normalize(original) !== suppliedNormalized;
++        result = { hit: { passage, range: { sourceId: passage.id, corpusVersion: passage.corpusVersion, textHash: passage.textHash, start, end,
++          match: marks ? (script ? 'punctuation-and-script' : 'punctuation') : (script ? 'script' : 'exact') } } };
++      }
++    }
++    return false;
++  };
++  if (verify(core)) return { reason: 'ambiguous' };
++  if (scope.packIds.includes('poetry')) {
++    const poetry = await poetryBodyMatches(cue.key, scope.versions.poetry).catch(() => undefined);
++    if (!poetry) return { reason: 'unavailable' };
++    if (verify(poetry)) return { reason: 'ambiguous' };
++  }
++  if (result && 'hit' in result) {
++    const { passage } = result.hit;
++    if (/[\p{Co}\uFFFD]/u.test(passage.text) || (!passage.work && !(await flowCorpus()).includes(passage))) {
++      return { reason: 'unavailable' };
++    }
++  }
++  return result ?? { reason: 'missing' };
++}
++
++export function applyOpenSeedQuote(recalled: PassageRecord[], resolution: OpenSeedQuoteResolution | undefined,
++  excluded: ReadonlySet<string>, previousQuotes: string[]) {
++  if (!resolution || !('hit' in resolution)) return { recalled, quoteRange: undefined, seedQuote: resolution };
++  const { passage, range } = resolution.hit;
++  if (excluded.has(passage.id) || repeatsQuotation(passage.text.slice(range.start, range.end), previousQuotes)) {
++    return { recalled, quoteRange: undefined, seedQuote: { reason: 'excluded' as const } };
++  }
++  const added = !recalled.some(row => row.id === passage.id);
++  return {
++    recalled: added ? [...recalled.slice(0, 39), passage] : recalled,
++    quoteRange: { ...range, added }, seedQuote: range,
++  };
++}
+diff --git a/src/lib/flow/service.ts b/src/lib/flow/service.ts
+index 2e7f4553a1745a96cf8454a72e24da8afaf446d4..cc7f80447c5466eb61de866776c47cae8b45bb0c 100644
+--- a/src/lib/flow/service.ts
++++ b/src/lib/flow/service.ts
+@@ -16,6 +16,7 @@ import { compactCandidates, comparePoemExcerpts, familyDecisionGuidance, quotati
+ import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
+ import type { SemanticEntry } from './semantic-index';
+ import { recentReadingsFor } from './reading-history';
++import { applyOpenSeedQuote, resolveOpenSeedQuote } from './open-seed-quote';
+ import { verifiedBranchSignature, type VerifiedBranch, type VerifiedBranchDraft } from './verified-branch';
+ async function lookupPassage(id: string, version?: string) {
+   return id.startsWith('poetry-') ? findFlowPassage(id, version) : (await flowCorpus()).find(row => row.id === id);
+@@ -251,6 +252,7 @@ type RetrievalObserver = (snapshot: Readonly<{
+   semantics: readonly Readonly<SemanticEntry>[];
+   recalled: readonly Readonly<CandidateRange>[];
+   compact: readonly Readonly<CandidateRange>[];
++  seedQuote?: NonNullable<ReturnType<typeof applyOpenSeedQuote>['seedQuote']>;
+ }>) => void;
+ 
+ export async function runFlow(request: FlowRequest, owner: string, signal: AbortSignal, emit: (event: FlowEvent) => void,
+@@ -456,7 +458,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
+     const semantics = reservation.semantics.filter(entry => entry.contentScope ? entry.contentScope === scope.fingerprint : scope.packIds.length === 1);
+     const previousQuotes = [...(graph ? [] : state.priorQuotes || []), state.fromQuote, ...Object.values(state.nodes).filter(frame => frame.ready !== false).map(frame => frame.quote)]
+       .filter((quote): quote is string => Boolean(quote));
+-    const { recalled, samePoem } = await measureFlowPhase('retrieve', async () => {
++    const { recalled, samePoem, quoteRange, seedQuote } = await measureFlowPhase('retrieve', async () => {
+       const terms = state!.terms;
+       const baseline = await candidatesFor(terms, state!.chain.focus, excluded, head?.sourceId, semantics, scope.packIds);
+       const version = scope.versions.poetry;
+@@ -485,25 +487,36 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
+           if (excerpt) {
+             const samePoem = { sourceId: candidate.id, excerpt, avoid };
+             const recalled = [candidate, ...baseline.filter(row => row.id !== candidate.id)].slice(0, 40);
+-            return { recalled, samePoem };
++            return { recalled, samePoem, quoteRange: undefined, seedQuote: undefined };
+           }
+         }
+       }
+-      return { recalled: baseline, samePoem: undefined };
++      const initialOpen = !head && !request.chainId && request.op === 'open' && !request.restartFrom && !request.rebaseFrom &&
++        !state!.initial && !state!.chain.parentChainId && !state!.readingContext;
++      const resolution = initialOpen && state!.chain.seed ? await resolveOpenSeedQuote(state!.chain.seed, scope) : undefined;
++      return { ...applyOpenSeedQuote(baseline, resolution, excluded, previousQuotes), samePoem: undefined };
+     });
+-    const compact = compactCandidates(recalled, state.terms, head, previousQuotes, samePoem), candidates = compact.passages;
++    const compact = compactCandidates(recalled, state.terms, head, previousQuotes, samePoem, quoteRange), candidates = compact.passages;
+     if (onRetrieval) onRetrieval({
+       op: request.op, terms: [...state.terms], focus: state.chain.focus, exclude: [...excluded],
+       ...(head ? { force: { sourceId: head.sourceId, quote: head.quote } } : {}),
+       previousQuotes: [...previousQuotes], scope: clone(scope), semantics: semantics.map(entry => ({ ...entry })),
+       recalled: recalled.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length })),
+       compact: compact.windows,
++      ...(seedQuote ? { seedQuote } : {}),
+     });
+     recordFlowCounts({ candidateCount: candidates.length, candidateChars: compact.input.reduce((total, row) => total + row.text.length, 0) });
+     if (!candidates.length && recalled.length && previousQuotes.length) throw new FlowError('RELATION_UNVERIFIED', '当前方向还没有找到合适的联系，可以换个词继续。', 422);
+     const repeated = (frame: FlowFrame) => repeatsQuotation(frame.quote, previousQuotes);
++    const retainedQuoteWindow = quoteRange && compact.windows.find(window => window.sourceId === quoteRange.sourceId);
+     const verify = (draft: GeneratedBatch) => verifyGenerated({ frames: draft.frames.slice(0, head ? 1 : 2).filter(item => {
+       if (head && item.sourceId === head.sourceId) return true;
++      if (retainedQuoteWindow?.sourceId === item.sourceId) {
++        const passage = candidates.find(row => row.id === item.sourceId);
++        const start = item.quoteStart ?? passage?.text.indexOf(item.quote) ?? -1;
++        return start >= retainedQuoteWindow.start && start + item.quote.length <= retainedQuoteWindow.end &&
++          passage?.text.slice(start, start + item.quote.length) === item.quote;
++      }
+       if (samePoem?.sourceId === item.sourceId) {
+         const { excerpt, avoid } = samePoem;
+         if (repeatsQuotation(item.quote, avoid)) return false;
+diff --git a/tests/unit/flow-open-seed-quote.test.ts b/tests/unit/flow-open-seed-quote.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5aa05ea6f74c8f6ed8ffba72a5ceb1dce35c7d48
+--- /dev/null
++++ b/tests/unit/flow-open-seed-quote.test.ts
+@@ -0,0 +1,162 @@
++/** @jest-environment node */
++import { randomUUID } from 'node:crypto';
++import { resolveContentScope } from '@/lib/content/scope';
++import * as content from '@/lib/content/store';
++import * as corpus from '@/lib/flow/candidates';
++import { compactCandidates } from '@/lib/flow/context';
++import { flowJson } from '@/lib/flow/model';
++import { applyOpenSeedQuote, explicitOpenQuotation, resolveOpenSeedQuote } from '@/lib/flow/open-seed-quote';
++import { runFlow } from '@/lib/flow/service';
++import { reviewRelations } from '@/lib/flow/relations';
++import type { FlowEvent } from '@/lib/flow/contracts';
++import type { PassageRecord } from '@/types';
++
++jest.mock('@/lib/flow/model', () => ({ flowJson: jest.fn(), flowModelConfig: () => ({ model: 'open-quote-test' }) }));
++
++jest.mock('@/lib/flow/relations', () => ({ reviewRelations: jest.fn() }));
++jest.mock('@/lib/flow/candidates', () => ({
++  ...jest.requireActual('@/lib/flow/candidates'),
++  flowCorpus: jest.fn(),
++  flowRawCorpus: jest.fn(),
++}));
++
++const row = (id: string, text: string): PassageRecord =>
++  ({ id, text, corpusVersion: 'guji-core-v1', textHash: id, collection: 'core', source: id, chapter: id, section: 1, workId: id, workTitle: id });
++const query = '我读到「穷则独善其身，达则兼善天下。」想看前文';
++const canonical = '窮則獨善其身，達則兼善天下。';
++
++beforeEach(() => {
++  jest.mocked(corpus.flowRawCorpus).mockImplementation(() => corpus.flowCorpus());
++  jest.mocked(reviewRelations).mockImplementation(async frames => frames);
++});
++
++afterEach(() => {
++  jest.resetAllMocks();
++});
++afterAll(content.resetContentStore);
++
++test('recognizes only a single complete Han quotation and refuses malformed requests', () => {
++  expect(explicitOpenQuotation(query)?.key).toBe('穷则独善其身达则兼善天下');
++  for (const seed of ['穷则独善其身', '「穷则独善其身」与「达则兼善天下」', '这是「穷则独善其身', '「啊」', '「辛勤25载」', '「穷则独善\n其身」', '『「穷则独善其身」』']) {
++    expect(explicitOpenQuotation(seed)).toBeUndefined();
++  }
++});
++
++test('resolves canonical UTF-16 positions and keeps the original in one bounded window', async () => {
++  const text = '𠮷。' + '之前。'.repeat(200) + canonical + '所问原文。' + '之后。'.repeat(200);
++  const anchor = row('core-anchor', text);
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([anchor]);
++  const scope = await resolveContentScope();
++  const resolution = await resolveOpenSeedQuote(query, scope);
++  const range = { sourceId: anchor.id, textHash: anchor.textHash, corpusVersion: anchor.corpusVersion,
++    start: text.indexOf(canonical), end: text.indexOf(canonical) + canonical.length, match: 'script' };
++  expect(resolution).toEqual({ hit: { passage: anchor, range } });
++  const baseline = Array.from({ length: 40 }, (_, i) => row('ordinary-' + i, '之前。'));
++  const { recalled, quoteRange } = applyOpenSeedQuote(baseline, resolution, new Set(), []);
++  const result = compactCandidates(recalled, ['之前'], undefined, [], undefined, quoteRange);
++  expect(recalled).toEqual([...baseline.slice(0,39), anchor]);
++  expect(result.passages).toEqual([anchor, ...baseline.slice(0, 11)]);
++  expect(result.input[0]!.text).toContain(canonical + '所问原文。');
++  expect(result.input[0]!.text).toHaveLength(480);
++  const window = result.windows[0]!;
++  expect(text.slice(window.start, window.end)).toEqual(result.input[0]!.text);
++  expect(applyOpenSeedQuote(baseline, resolution, new Set([anchor.id]), [])).toMatchObject({ recalled: baseline, seedQuote: { reason: 'excluded' } });
++  expect(applyOpenSeedQuote(baseline, resolution, new Set(), [canonical])).toMatchObject({ recalled: baseline, seedQuote: { reason: 'excluded' } });
++});
++
++test('abstains on duplicate positions, partial text, missing letters and reversed clauses', async () => {
++  const spy = jest.mocked(corpus.flowCorpus);
++  const scope = await resolveContentScope();
++  spy.mockResolvedValueOnce([row('repeated', canonical + canonical)]);
++  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'ambiguous' });
++  spy.mockResolvedValueOnce([row('first', canonical), row('second', canonical)]);
++  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'ambiguous' });
++  spy.mockResolvedValueOnce([row('partial', '若' + canonical)]);
++  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'unbounded' });
++  spy.mockResolvedValue([row('complete', canonical)]);
++  expect(await resolveOpenSeedQuote('「穷独善其身，达则兼善天下。」', scope)).toEqual({ reason: 'missing' });
++  expect(await resolveOpenSeedQuote('「达则兼善天下，穷则独善其身。」', scope)).toEqual({ reason: 'missing' });
++});
++
++const poetryTest = process.getBuiltinModule?.('node:sqlite') ? test : test.skip;
++poetryTest('uses only the enabled body index and detects duplicates across packs', async () => {
++  const seed = '「问渠那得清如许？为有源头活水来。」接着想看水面';
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([]);
++  const core = await resolveContentScope(), mixed = await resolveContentScope(['core','poetry']);
++  expect(await resolveOpenSeedQuote(seed, core)).toEqual({ reason: 'missing' });
++  const resolution = await resolveOpenSeedQuote(seed, mixed);
++  expect(resolution).toMatchObject({ hit: { passage: { work: { packId: 'poetry' } }, range: { start: 17, end: 33 } } });
++  const canonical = '問渠那得清如許？為有源頭活水來。';
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([row('duplicate', canonical)]);
++  expect(await resolveOpenSeedQuote(seed, mixed)).toEqual({ reason: 'ambiguous' });
++});
++
++test('first opens preserve the exact seed for planning and generation, ordinary opens add no trace', async () => {
++  const source = row('example', canonical + '所问原文。');
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([source]);
++  const plan = { focus: '读引文前后的历史关系', terms: ['知止而后有定', '学而时习之'] };
++  for (const seed of [query, '请想想怎样求学']) {
++    const observer = jest.fn();
++    jest.mocked(flowJson).mockResolvedValueOnce(plan).mockResolvedValueOnce({ frames: [] });
++    await expect(runFlow({ op: 'open', seed, requestId: randomUUID() }, randomUUID(), new AbortController().signal, () => {}, undefined, observer))
++      .rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
++    expect(jest.mocked(flowJson).mock.calls.map(([, input]) => (input as { seed: string }).seed)).toEqual([seed, seed]);
++    const snapshot = observer.mock.calls[0]![0];
++    if (seed === query) {
++      expect(snapshot.seedQuote).toMatchObject({ sourceId: source.id, start: 0, end: canonical.length });
++      expect(snapshot.compact[0]).toMatchObject({ sourceId: source.id, start: 0, end: source.text.length });
++      expect(snapshot.seedQuote).not.toHaveProperty('text');
++    } else expect(snapshot.seedQuote).toBeUndefined();
++    jest.clearAllMocks();
++  }
++});
++
++test('restarting from a selected source word keeps the reader seed out of quote retrieval', async () => {
++  const source = (await corpus.findFlowPassage('rysxguji-lunyu-1-1'))!;
++  const quoteEnd = source.text.indexOf('。') + 1;
++  const start = source.text.indexOf('学');
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([source]);
++  jest.mocked(flowJson).mockResolvedValueOnce({ sense: '求学', direction: '理解怎样求学', terms: ['知止而后有定', '温故而知新'] })
++    .mockResolvedValueOnce({ frames: [] });
++  const observer = jest.fn();
++  await expect(runFlow({ op: 'open', seed: query, requestId: randomUUID(),
++    restartFrom: { sourceId: source.id, textHash: source.textHash, corpusVersion: source.corpusVersion, quoteStart: 0, quoteEnd },
++    selection: { start, end: start + 1, textHash: source.textHash, corpusVersion: source.corpusVersion },
++  }, randomUUID(), new AbortController().signal, () => {}, undefined, observer)).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
++  expect(observer).toHaveBeenCalledTimes(1);
++  expect(observer.mock.calls[0]![0]).not.toHaveProperty('seedQuote');
++});
++
++test('checks hidden core rows and Unicode punctuation before claiming a unique match', async () => {
++  const scope = await resolveContentScope();
++  const eligible = row('eligible', canonical);
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([eligible]);
++  const raw = jest.mocked(corpus.flowRawCorpus);
++  raw.mockResolvedValueOnce([eligible, { ...eligible, id: 'duplicate' }]);
++  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'ambiguous' });
++  const alternate = row('invalid-text', '。' + canonical.replace('，', '—'));
++  raw.mockResolvedValueOnce([eligible, alternate]);
++  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'ambiguous' });
++  raw.mockResolvedValueOnce([alternate]);
++  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'unavailable' });
++});
++
++test('next retains baseline retrieval even when its parent began with a verified quoted seed', async () => {
++  const text = canonical + '所问原文。';
++  const passage = row('open-quote-only', text);
++  jest.mocked(corpus.flowCorpus).mockResolvedValue([passage]);
++  const signal = new AbortController().signal, owner = randomUUID(), observer = jest.fn();
++  const events: FlowEvent[] = [];
++  const emit = (event: FlowEvent) => { events.push(event); };
++  const terms = ['知止而后有定', '学而时习之'];
++  jest.mocked(flowJson).mockResolvedValueOnce({ focus: '阅读邻文', terms })
++    .mockResolvedValueOnce({ frames: [{ sourceId: passage.id, quote: '所问原文。', meaning: '', reflection: '解释邻文含义。', relevance: 0.95, anchors: [] }] });
++  await runFlow({ op: 'open', seed: query, requestId: randomUUID() }, owner, signal, emit, undefined, observer);
++  const done = events.at(-1);
++  if (done?.type !== 'done') throw new Error('Missing completed open');
++  expect(observer.mock.calls[0]![0].seedQuote).toMatchObject({ sourceId: passage.id });
++  jest.mocked(flowJson).mockResolvedValueOnce({ frames: [] });
++  await runFlow({ op: 'next', chainId: done.chain.chainId, cursor: done.chain.cursor!, requestId: randomUUID() }, owner, signal, emit, undefined, observer);
++  expect(observer.mock.calls[1]![0]).not.toHaveProperty('seedQuote');
++  expect(observer.mock.calls[1]![0].recalled.every((range: { sourceId: string }) => range.sourceId !== passage.id)).toBe(true);
++});
