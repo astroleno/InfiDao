@@ -1,0 +1,523 @@
+{
+  "protocol": "flow-reader-quote-v5",
+  "baseline": "1e6223d08df311766942d53a9ee3fc75447fb79d",
+  "requestSha256": "f6244e18a28caa499be38469ad728bb7c8d2cf9bf6c6452b03883e294a5baebc",
+  "cases": [
+    {
+      "id": "V5-C01",
+      "cohort": "reader-quote-v5",
+      "pack": "core",
+      "work": "论语 · 第1章 学而第一",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「信近于义，言可复也」。后面怎样说恭敬能给人带来什么？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「信近于义，言可复也」。后面怎样说恭敬能给人带来什么？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-lunyu-1-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "987092a58ae01dd237584a103444d063090af49070d2446f8c837585f4204c12",
+        "start": 5,
+        "end": 14,
+        "quote": "信近于义，言可复也"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-1-8",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "987092a58ae01dd237584a103444d063090af49070d2446f8c837585f4204c12",
+            "start": 15,
+            "end": 25,
+            "quote": "恭近于礼，远耻辱也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-C02",
+      "cohort": "reader-quote-v5",
+      "pack": "core",
+      "work": "孟子 · 第2章 卷二 梁惠王下",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“其为气也，至大至刚”，这股气是怎样养成的，最后能到哪里？",
+      "request": {
+        "op": "open",
+        "seed": "读到“其为气也，至大至刚”，这股气是怎样养成的，最后能到哪里？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-mengzi-2-24",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "a2ec20deb3bbf79a6a188ee6bf3d264a26b815d5a2b5ebc08db5c8223013f6d4",
+        "start": 0,
+        "end": 9,
+        "quote": "其为气也，至大至刚"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-2-24",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "a2ec20deb3bbf79a6a188ee6bf3d264a26b815d5a2b5ebc08db5c8223013f6d4",
+            "start": 10,
+            "end": 25,
+            "quote": "以直养而无害，则塞於天地之间。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-C03",
+      "cohort": "reader-quote-v5",
+      "pack": "core",
+      "work": "诗经 · 第40章 国风 邶风 北门",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "笔记里有「出自北门，忧心殷殷」。这人接着说自己为什么难受，有人知道他的处境吗？",
+      "request": {
+        "op": "open",
+        "seed": "笔记里有「出自北门，忧心殷殷」。这人接着说自己为什么难受，有人知道他的处境吗？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-shijing-40-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "eb7e70ad0b6d9d0392cb292b9b371c325c6fc2fed59f4165e7d84b6ba465c000",
+        "start": 0,
+        "end": 9,
+        "quote": "出自北门，忧心殷殷"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-40-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "eb7e70ad0b6d9d0392cb292b9b371c325c6fc2fed59f4165e7d84b6ba465c000",
+            "start": 10,
+            "end": 20,
+            "quote": "终窭且贫，莫知我艰。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-C04",
+      "cohort": "reader-quote-v5",
+      "pack": "core",
+      "work": "尚书 · 第1章 虞书 尧典第一",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「厘降二女于妫汭，嫔于虞」。帝最后留下了怎样一句嘱咐？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「厘降二女于妫汭，嫔于虞」。帝最后留下了怎样一句嘱咐？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-shangshu-1-9",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ee14a6952b1918e0d764baa6713fd62df4403714c57649bcb0f1051dc2059d01",
+        "start": 21,
+        "end": 32,
+        "quote": "厘降二女于妫汭，嫔于虞"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-1-9",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "ee14a6952b1918e0d764baa6713fd62df4403714c57649bcb0f1051dc2059d01",
+            "start": 33,
+            "end": 41,
+            "quote": "帝曰：“钦哉！”"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-C05",
+      "cohort": "reader-quote-v5",
+      "pack": "core",
+      "work": "礼记 · 第1章 曲礼",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“群居五人，则长者必异席”，之前是怎样区别对待比自己大十岁和五岁的人？",
+      "request": {
+        "op": "open",
+        "seed": "读到“群居五人，则长者必异席”，之前是怎样区别对待比自己大十岁和五岁的人？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-liji-1-20",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "d84855835fd07830b13fa9963cd7b623b9d72c7eabbd0dafe4ad7e338a40a703",
+        "start": 59,
+        "end": 70,
+        "quote": "群居五人，则长者必异席"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-1-20",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "d84855835fd07830b13fa9963cd7b623b9d72c7eabbd0dafe4ad7e338a40a703",
+            "start": 41,
+            "end": 59,
+            "quote": "十年以长则兄事之，五年以长则肩随之。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-C06",
+      "cohort": "reader-quote-v5",
+      "pack": "core",
+      "work": "春秋左传 · 第2章 ◇隐公元年",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "笔记里有「京叛大叔段，段入于鄢」。他最终在什么日子逃到哪里？",
+      "request": {
+        "op": "open",
+        "seed": "笔记里有「京叛大叔段，段入于鄢」。他最终在什么日子逃到哪里？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-2-9",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b6466e8d08abb698530aab49dd7d7341666df4c073045e552c95c03a03e75248",
+        "start": 47,
+        "end": 57,
+        "quote": "京叛大叔段，段入于鄢"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-2-9",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "b6466e8d08abb698530aab49dd7d7341666df4c073045e552c95c03a03e75248",
+            "start": 63,
+            "end": 74,
+            "quote": "五月辛丑，大叔出奔共。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-P01",
+      "cohort": "reader-quote-v5",
+      "pack": "poetry",
+      "work": "采桑子·亭前春逐红英尽 · 晚唐五代 · 李煜",
+      "op": "open",
+      "scope": [
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「绿窗冷静芳音断，香印成灰」。这幅画面之后，词里的人打算怎样消磨此刻？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「绿窗冷静芳音断，香印成灰」。这幅画面之后，词里的人打算怎样消磨此刻？",
+        "contentPacks": [
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-0de3c5a8a2c288177ab67d77dc5a1dcc-0",
+        "corpusVersion": "poetry:f5e0c5e4dd4fde500631b59d",
+        "textHash": "4ca280583f58941ce1b7fcf62463e560c7ff2d7e1584f2a12c6888985ce83515",
+        "start": 28,
+        "end": 40,
+        "quote": "绿窗冷静芳音断，香印成灰"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-0de3c5a8a2c288177ab67d77dc5a1dcc-0",
+            "corpusVersion": "poetry:f5e0c5e4dd4fde500631b59d",
+            "textHash": "4ca280583f58941ce1b7fcf62463e560c7ff2d7e1584f2a12c6888985ce83515",
+            "start": 42,
+            "end": 55,
+            "quote": "可奈情怀，欲睡朦胧入梦来。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-P02",
+      "cohort": "reader-quote-v5",
+      "pack": "poetry",
+      "work": "双调・寿阳曲山市晴岚 · 元 · 马致远",
+      "op": "open",
+      "scope": [
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“四围山一竿残照里”，夕照中的群山接着被描成了什么器物、什么颜色？",
+      "request": {
+        "op": "open",
+        "seed": "读到“四围山一竿残照里”，夕照中的群山接着被描成了什么器物、什么颜色？",
+        "contentPacks": [
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-0e58fcfb13bb02686dbb2ff040f5636d-0",
+        "corpusVersion": "poetry:df5da999b03f5a8a30d9a1a8",
+        "textHash": "3ef852e2f5b811132c12275e76b8f138b4fc75b077c3415aca219a5167cc5963",
+        "start": 17,
+        "end": 25,
+        "quote": "四围山一竿残照里"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-0e58fcfb13bb02686dbb2ff040f5636d-0",
+            "corpusVersion": "poetry:df5da999b03f5a8a30d9a1a8",
+            "textHash": "3ef852e2f5b811132c12275e76b8f138b4fc75b077c3415aca219a5167cc5963",
+            "start": 26,
+            "end": 34,
+            "quote": "锦屏风又添铺翠。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-P03",
+      "cohort": "reader-quote-v5",
+      "pack": "poetry",
+      "work": "宮詞五首 二 · 唐 · 顧況",
+      "op": "open",
+      "scope": [
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "笔记里有「月殿影開聞夜漏」。下一句写帘子卷起后好像靠近了什么？",
+      "request": {
+        "op": "open",
+        "seed": "笔记里有「月殿影開聞夜漏」。下一句写帘子卷起后好像靠近了什么？",
+        "contentPacks": [
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-029799fbe6771e702cdc922acc19e1d7-0",
+        "corpusVersion": "poetry:a48c35a300fa41b18809df91",
+        "textHash": "8a3908c7465079b2d4f9c04e775050c85c3143c6d9f4ef3a260a8c4507fbd302",
+        "start": 17,
+        "end": 24,
+        "quote": "月殿影開聞夜漏"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-029799fbe6771e702cdc922acc19e1d7-0",
+            "corpusVersion": "poetry:a48c35a300fa41b18809df91",
+            "textHash": "8a3908c7465079b2d4f9c04e775050c85c3143c6d9f4ef3a260a8c4507fbd302",
+            "start": 25,
+            "end": 33,
+            "quote": "水精簾卷近銀河。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-P04",
+      "cohort": "reader-quote-v5",
+      "pack": "poetry",
+      "work": "集靈臺二首 二 · 唐 · 張祜",
+      "op": "open",
+      "scope": [
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "我抄下了「虢國夫人承主恩，平明騎馬入宮門」。她入宫时是怎样梳妆的？",
+      "request": {
+        "op": "open",
+        "seed": "我抄下了「虢國夫人承主恩，平明騎馬入宮門」。她入宫时是怎样梳妆的？",
+        "contentPacks": [
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-0d42649424b698cae1b395a99c67d6bd-0",
+        "corpusVersion": "poetry:3967450a5a85f3744f138aa2",
+        "textHash": "85981631c039e4aeedec06fa627fea0ba416406577bc10c56d0ffcb12f9de8d9",
+        "start": 0,
+        "end": 15,
+        "quote": "虢國夫人承主恩，平明騎馬入宮門"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-0d42649424b698cae1b395a99c67d6bd-0",
+            "corpusVersion": "poetry:3967450a5a85f3744f138aa2",
+            "textHash": "85981631c039e4aeedec06fa627fea0ba416406577bc10c56d0ffcb12f9de8d9",
+            "start": 17,
+            "end": 33,
+            "quote": "却嫌脂粉汚顏色，淡掃蛾眉朝至尊。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-P05",
+      "cohort": "reader-quote-v5",
+      "pack": "poetry",
+      "work": "細雨 · 唐 · 溫庭筠",
+      "op": "open",
+      "scope": [
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "读到“沼萍開更歛，山葉動還鳴”，写完水面与山叶，收尾时是谁在什么地方思念故乡？",
+      "request": {
+        "op": "open",
+        "seed": "读到“沼萍開更歛，山葉動還鳴”，写完水面与山叶，收尾时是谁在什么地方思念故乡？",
+        "contentPacks": [
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-0b479413c658f06f2b3eac3180f39aa0-0",
+        "corpusVersion": "poetry:c12ee8465b51bbf3fa2dfc37",
+        "textHash": "bd90af200fd4414709019194e77aa06f377a966398b87953e507806a923b88ac",
+        "start": 26,
+        "end": 37,
+        "quote": "沼萍開更歛，山葉動還鳴"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-0b479413c658f06f2b3eac3180f39aa0-0",
+            "corpusVersion": "poetry:c12ee8465b51bbf3fa2dfc37",
+            "textHash": "bd90af200fd4414709019194e77aa06f377a966398b87953e507806a923b88ac",
+            "start": 39,
+            "end": 51,
+            "quote": "楚客秋江上，蕭蕭故國情。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V5-P06",
+      "cohort": "reader-quote-v5",
+      "pack": "poetry",
+      "work": "歲除夜有懷 · 唐 · 孟浩然",
+      "op": "open",
+      "scope": [
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "queryType": "reader-quote-adjacent",
+      "seed": "笔记里有「漸與骨肉遠，轉於奴僕親」。后面哪一句把漂泊和岁序更新放在一起？",
+      "request": {
+        "op": "open",
+        "seed": "笔记里有「漸與骨肉遠，轉於奴僕親」。后面哪一句把漂泊和岁序更新放在一起？",
+        "contentPacks": [
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "readerQuote": {
+        "sourceId": "poetry-03f01ccb9b98d84e2060459fef048b00-0",
+        "corpusVersion": "poetry:9ef6a16efaa7247c15016e37",
+        "textHash": "0026d17c18a3520a0f54e21a4f3f43276947ee7bd1ade09e5dea39f51954bd78",
+        "start": 26,
+        "end": 37,
+        "quote": "漸與骨肉遠，轉於奴僕親"
+      },
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-03f01ccb9b98d84e2060459fef048b00-0",
+            "corpusVersion": "poetry:9ef6a16efaa7247c15016e37",
+            "textHash": "0026d17c18a3520a0f54e21a4f3f43276947ee7bd1ade09e5dea39f51954bd78",
+            "start": 39,
+            "end": 51,
+            "quote": "那堪正飄泊，來日歲華新。"
+          }
+        ]
+      ]
+    }
+  ]
+}
