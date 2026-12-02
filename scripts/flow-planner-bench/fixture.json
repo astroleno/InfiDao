@@ -1,0 +1,6 @@
+[
+  {"id":"mock-open","request":{"op":"open","seed":"学问和践行应如何相互帮助","contentPacks":["core"]},"gold":{"quote":"private-fixture-gold"}},
+  {"id":"mock-repair","request":{"op":"open","seed":"人怎样分辨义和礼","contentPacks":["core"]}},
+  {"id":"mock-click","request":{"op":"open","contentPacks":["core","poetry"],"restartFrom":{"sourceId":"rysxguji-daxue-1-2","corpusVersion":"guji-core-v1","textHash":"2d3448b7e6ce9e07e50fd76c13c3b1e61aec75f9b1dc98fcc6e6a1bb557affa7","quoteStart":0,"quoteEnd":6},"selection":{"start":1,"end":2,"corpusVersion":"guji-core-v1","textHash":"2d3448b7e6ce9e07e50fd76c13c3b1e61aec75f9b1dc98fcc6e6a1bb557affa7"}}},
+  {"id":"mock-plan-error","request":{"op":"open","seed":"故意无效的本地规划样本","contentPacks":["core"]}}
+]
