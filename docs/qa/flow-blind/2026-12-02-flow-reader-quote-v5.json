@@ -1,7 +1,7 @@
 {
   "protocol": "flow-reader-quote-v5",
   "baseline": "1e6223d08df311766942d53a9ee3fc75447fb79d",
-  "requestSha256": "f6244e18a28caa499be38469ad728bb7c8d2cf9bf6c6452b03883e294a5baebc",
+  "requestSha256": "36016675e8f0018bc3b39b0984725704a5e6e22c3ed283c9f8d61b099b64406d",
   "cases": [
     {
       "id": "V5-C01",
@@ -268,6 +268,7 @@
       "work": "采桑子·亭前春逐红英尽 · 晚唐五代 · 李煜",
       "op": "open",
       "scope": [
+        "core",
         "poetry"
       ],
       "stratum": "seed-open",
@@ -277,6 +278,7 @@
         "op": "open",
         "seed": "我抄下了「绿窗冷静芳音断，香印成灰」。这幅画面之后，词里的人打算怎样消磨此刻？",
         "contentPacks": [
+          "core",
           "poetry"
         ],
         "graph": true
@@ -311,6 +313,7 @@
       "work": "双调・寿阳曲山市晴岚 · 元 · 马致远",
       "op": "open",
       "scope": [
+        "core",
         "poetry"
       ],
       "stratum": "seed-open",
@@ -320,6 +323,7 @@
         "op": "open",
         "seed": "读到“四围山一竿残照里”，夕照中的群山接着被描成了什么器物、什么颜色？",
         "contentPacks": [
+          "core",
           "poetry"
         ],
         "graph": true
@@ -354,6 +358,7 @@
       "work": "宮詞五首 二 · 唐 · 顧況",
       "op": "open",
       "scope": [
+        "core",
         "poetry"
       ],
       "stratum": "seed-open",
@@ -363,6 +368,7 @@
         "op": "open",
         "seed": "笔记里有「月殿影開聞夜漏」。下一句写帘子卷起后好像靠近了什么？",
         "contentPacks": [
+          "core",
           "poetry"
         ],
         "graph": true
@@ -397,6 +403,7 @@
       "work": "集靈臺二首 二 · 唐 · 張祜",
       "op": "open",
       "scope": [
+        "core",
         "poetry"
       ],
       "stratum": "seed-open",
@@ -406,6 +413,7 @@
         "op": "open",
         "seed": "我抄下了「虢國夫人承主恩，平明騎馬入宮門」。她入宫时是怎样梳妆的？",
         "contentPacks": [
+          "core",
           "poetry"
         ],
         "graph": true
@@ -440,6 +448,7 @@
       "work": "細雨 · 唐 · 溫庭筠",
       "op": "open",
       "scope": [
+        "core",
         "poetry"
       ],
       "stratum": "seed-open",
@@ -449,6 +458,7 @@
         "op": "open",
         "seed": "读到“沼萍開更歛，山葉動還鳴”，写完水面与山叶，收尾时是谁在什么地方思念故乡？",
         "contentPacks": [
+          "core",
           "poetry"
         ],
         "graph": true
@@ -483,6 +493,7 @@
       "work": "歲除夜有懷 · 唐 · 孟浩然",
       "op": "open",
       "scope": [
+        "core",
         "poetry"
       ],
       "stratum": "seed-open",
@@ -492,6 +503,7 @@
         "op": "open",
         "seed": "笔记里有「漸與骨肉遠，轉於奴僕親」。后面哪一句把漂泊和岁序更新放在一起？",
         "contentPacks": [
+          "core",
           "poetry"
         ],
         "graph": true
