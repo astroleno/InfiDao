@@ -1,0 +1,753 @@
+{
+  "protocol": "flow-planner-cues-blind-v3",
+  "baseline": "85fd10608400c2ce6f8d99955097103bdeabfb93",
+  "authorityNode": "v22.22.0",
+  "requestSha256": "d5454613dd42fbafc34399d529742bde29111e2224c851854b198efac12b2e83",
+  "requestDigestEncoding": "UTF-8 JSON.stringify(cases.map(c => [c.id,c.request]))",
+  "minimumDeliverySubset": [
+    "V3-C05",
+    "V3-C06",
+    "V3-P05",
+    "V3-P06"
+  ],
+  "firstTwoPerStratum": {
+    "core-seed-open": [
+      "V3-C01",
+      "V3-C02"
+    ],
+    "core-word-restart": [
+      "V3-C05",
+      "V3-C06"
+    ],
+    "poetry-seed-open": [
+      "V3-P01",
+      "V3-P02"
+    ],
+    "poetry-word-restart": [
+      "V3-P05",
+      "V3-P06"
+    ]
+  },
+  "cases": [
+    {
+      "id": "V3-C01",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "诗经·采薇／出车",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "seed": "从军的人离家时和走回家时看见了两种截然不同的风景。想读那种不用交代过了几年，也让人感到时光很长的写法。",
+      "request": {
+        "op": "open",
+        "seed": "从军的人离家时和走回家时看见了两种截然不同的风景。想读那种不用交代过了几年，也让人感到时光很长的写法。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-167-6",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "192b6a9ed6298f27b2b0957ede2190d1e436947f107252ff9fbb734dc533231b",
+            "start": 0,
+            "end": 20,
+            "quote": "昔我往矣，杨柳依依。今我来思，雨雪霏霏。"
+          },
+          {
+            "sourceId": "rysxguji-shijing-168-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "a30fe7471e44bd1d5fc168898ed1d98562baa7b37912af2732fff257c65c6462",
+            "start": 0,
+            "end": 20,
+            "quote": "昔我往矣，黍稷方华。今我来思，雨雪载途。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C02",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "礼记·檀弓",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "seed": "有个地方，野兽接连伤了家里几代人，留下来的人却宁可住在那里。我想看她自己怎样解释这个选择。",
+      "request": {
+        "op": "open",
+        "seed": "有个地方，野兽接连伤了家里几代人，留下来的人却宁可住在那里。我想看她自己怎样解释这个选择。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-2-180",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "5fe62bca3a8a4d152917b1716de97923b55f97efd7b85efbbf0f966128b44ab0",
+            "start": 51,
+            "end": 110,
+            "quote": "昔者吾舅死于虎，吾夫又死焉，今吾子又死焉。”夫子曰：“何为不去也？”曰：“无苛政。”夫子曰：“小子识之。苛政猛于虎也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C03",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "周易·系辞",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "seed": "两个人要是志向相合，会有多大的力量？想找一段把这种力量写得像能切开坚硬东西，又把他们说的话写得很芬芳的古文。",
+      "request": {
+        "op": "open",
+        "seed": "两个人要是志向相合，会有多大的力量？想找一段把这种力量写得像能切开坚硬东西，又把他们说的话写得很芬芳的古文。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-65-13",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "b12151defcb73b75ca7196435556d4e48666b3da30d40629ac869c12c9ccd8c8",
+            "start": 0,
+            "end": 20,
+            "quote": "二人同心，其利断金。同心之言，其臭如兰。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C04",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "尚书·大禹谟／周易·谦",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "seed-open",
+      "seed": "为什么成就越大反而越要放低自己？想看古人把自满和谦让放在一起，分别说清各自会招来什么。",
+      "request": {
+        "op": "open",
+        "seed": "为什么成就越大反而越要放低自己？想看古人把自满和谦让放在一起，分别说清各自会招来什么。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-3-22",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "0d3b8fba1840641b26d6adcb70efc1721e5022391cca184afc2f2be18aec78ed",
+            "start": 25,
+            "end": 38,
+            "quote": "满招损，谦受益，时乃天道。"
+          },
+          {
+            "sourceId": "rysxguji-zhouyi-15-2",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "59445881ecd6cfac73323e860df5d77cafc7bcfdf5fa25d7a8b1add80f04e207",
+            "start": 24,
+            "end": 56,
+            "quote": "天道亏盈而益谦，地道变盈而流谦，鬼神害盈而福谦，人道恶盈而好谦。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C05",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "荀子·修身",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "seed": "我给朋友提了难听的意见。反过来，我怎样分清谁是真心纠正我、谁只是在讨好我？",
+      "request": {
+        "op": "open",
+        "seed": "我给朋友提了难听的意见。反过来，我怎样分清谁是真心纠正我、谁只是在讨好我？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-lunyu-12-24",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "81bd0ff5d4ed668aa8eda460aa20d937164a503f681d3890ff32205ccb5ad230",
+          "quoteStart": 9,
+          "quoteEnd": 26
+        },
+        "selection": {
+          "start": 9,
+          "end": 11,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "81bd0ff5d4ed668aa8eda460aa20d937164a503f681d3890ff32205ccb5ad230"
+        }
+      },
+      "sourceQuote": "忠告而善道之，不可则止，毋自辱焉。",
+      "clickedText": "忠告",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-xunzi-2-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "3a4ef26b716b5b7be736fba3e8495ea51f0e0a334600f63dea61a072801d5655",
+            "start": 49,
+            "end": 78,
+            "quote": "非我而当者，吾师也；是我而当者，吾友也；谄谀我者，吾贼也。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C06",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "论语·颜渊",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "seed": "说一个人得守信用我明白。换成治理一个国家，真到了口粮也留不住的地步，百姓的信任还有多要紧？",
+      "request": {
+        "op": "open",
+        "seed": "说一个人得守信用我明白。换成治理一个国家，真到了口粮也留不住的地步，百姓的信任还有多要紧？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-lunyu-2-17",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "80d9eb3acfe84657527665f4b1fb6afdcb8c1989e8344c72bb69baeab7c9934d",
+          "quoteStart": 56,
+          "quoteEnd": 67
+        },
+        "selection": {
+          "start": 59,
+          "end": 60,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "80d9eb3acfe84657527665f4b1fb6afdcb8c1989e8344c72bb69baeab7c9934d"
+        }
+      },
+      "sourceQuote": "人而无信，不知其可也。",
+      "clickedText": "信",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-12-11",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "947a080cf29da70bcb36720e7ea4de1b367bf9f0ef05cf93308da5f45c929007",
+            "start": 23,
+            "end": 38,
+            "quote": "去食。自古皆有死，民无信不立。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C07",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "孟子·梁惠王上／礼记·礼运",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "seed": "读到父母养育自己的辛苦。我想再走一步，从照顾自家长辈，怎么推想到别人家里的老人也需要照顾？",
+      "request": {
+        "op": "open",
+        "seed": "读到父母养育自己的辛苦。我想再走一步，从照顾自家长辈，怎么推想到别人家里的老人也需要照顾？",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-shijing-203-4",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "8eea497f8ef5ffaa1e13e26c83ed02f278ed2829fe017c9aa66822fa059da1ab",
+          "quoteStart": 0,
+          "quoteEnd": 10
+        },
+        "selection": {
+          "start": 0,
+          "end": 1,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "8eea497f8ef5ffaa1e13e26c83ed02f278ed2829fe017c9aa66822fa059da1ab"
+        }
+      },
+      "sourceQuote": "父兮生我，母兮鞠我。",
+      "clickedText": "父",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-1-8",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4506b52b02952f860edd313d23f41f4cddb5cb7ea469ef6e3f4c78d8d0194ca6",
+            "start": 275,
+            "end": 295,
+            "quote": "老吾老，以及人之老；幼吾幼，以及人之幼。"
+          },
+          {
+            "sourceId": "rysxguji-liji-7-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "2b8d7cfceac7d2871b32bc4bbf123aa34a20c1647d386b652468637e23424f0f",
+            "start": 97,
+            "end": 126,
+            "quote": "故人不独亲其亲，不独子其子，使老有所终，壮有所用，幼有所长"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-C08",
+      "cohort": "plan-cues-v3",
+      "pack": "core",
+      "work": "韩非子·有度",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "stratum": "word-restart",
+      "seed": "这里提到身份高的人。另有一种看法，主张犯法的高官也得受罚，做得好的普通人也该得奖。我想把两边对照着读。",
+      "request": {
+        "op": "open",
+        "seed": "这里提到身份高的人。另有一种看法，主张犯法的高官也得受罚，做得好的普通人也该得奖。我想把两边对照着读。",
+        "contentPacks": [
+          "core"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "rysxguji-liji-1-81",
+          "corpusVersion": "guji-core-v1",
+          "textHash": "73d58d83573fb719dd05dea2c5dd58e2fee74beba7a86410e8bcc183db030d93",
+          "quoteStart": 0,
+          "quoteEnd": 12
+        },
+        "selection": {
+          "start": 9,
+          "end": 11,
+          "corpusVersion": "guji-core-v1",
+          "textHash": "73d58d83573fb719dd05dea2c5dd58e2fee74beba7a86410e8bcc183db030d93"
+        }
+      },
+      "sourceQuote": "礼不下庶人，刑不上大夫。",
+      "clickedText": "大夫",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-hanfeizi-12-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "e082d5701c1b86b70f2d01ee9a8a7122ab263c96d94b777e78948c8e00bfa274",
+            "start": 281,
+            "end": 315,
+            "quote": "法不阿贵绳不挠曲法之所加智者弗能辞勇者弗敢争刑过不避大臣赏善不遗匹夫"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P01",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "賀知章·回鄉偶書二首一",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "seed": "小时候离开家乡，老了回来，却被村里的孩子当成外地人。我想看那句问话怎样让重逢多了一层滋味。",
+      "request": {
+        "op": "open",
+        "seed": "小时候离开家乡，老了回来，却被村里的孩子当成外地人。我想看那句问话怎样让重逢多了一层滋味。",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-7dfb2742ab4f124d7354382b87ac6e0d-0",
+            "corpusVersion": "poetry:ab92372bfbb9a8734aa994c2",
+            "textHash": "82f2a9e107e9a094dfdc06f9468670e7a5d5cbd4f16a8176a4b7ed8244886294",
+            "start": 0,
+            "end": 33,
+            "quote": "少小離家老大回，鄉音難改鬢毛衰。\n兒童相見不相識，笑問客從何處來。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P02",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "李煜·清平乐（别来春半）",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "seed": "分开越久，想念反而越多。有没有词把这种感觉写成沿路一直长的草，让人一眼就看懂？",
+      "request": {
+        "op": "open",
+        "seed": "分开越久，想念反而越多。有没有词把这种感觉写成沿路一直长的草，让人一眼就看懂？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-84b1e804aafe0bddb568f2c0e829a468-0",
+            "corpusVersion": "poetry:d1bab0fc609154919168e4ae",
+            "textHash": "d740352e2ef9dbad1dbada7064c528434a275a4d156b0209ba4db4457d2289c5",
+            "start": 43,
+            "end": 57,
+            "quote": "离恨恰如春草，更行更远还生。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P03",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "杜甫·客至",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "seed": "家里拮据，买东西又不方便，偏偏有很想款待的人来了。想读主人怎样说桌上简单的饭和不够好的酒。",
+      "request": {
+        "op": "open",
+        "seed": "家里拮据，买东西又不方便，偏偏有很想款待的人来了。想读主人怎样说桌上简单的饭和不够好的酒。",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-59b862adb359729b99369ab296a4377b-0",
+            "corpusVersion": "poetry:8dc445f10dd21edfaf3084ef",
+            "textHash": "4f87a2427b6a1b3029895f113ab4f9d0487afb4eb9dd1e14c8c2aebeeb76816d",
+            "start": 34,
+            "end": 50,
+            "quote": "盤飧市遠無兼味，樽酒家貧只舊醅。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P04",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "徐再思·双调·水仙子夜雨",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "seed-open",
+      "seed": "一个人住在外面的客店，深夜听雨，忽然挂念起家里的两个老人。我想读那一刻，雨声怎样把这么多年的事带出来。",
+      "request": {
+        "op": "open",
+        "seed": "一个人住在外面的客店，深夜听雨，忽然挂念起家里的两个老人。我想读那一刻，雨声怎样把这么多年的事带出来。",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true
+      },
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-fc2c91160d0f0687d7d958e9cce301f4-0",
+            "corpusVersion": "poetry:1b5e5f9d359b251c7aa8b95b",
+            "textHash": "ed37686cc58403f817b2dfc712e2c4f36cc0870d1371615e3d3c772d311ab7d7",
+            "start": 0,
+            "end": 58,
+            "quote": "一声梧叶一声秋，一点芭蕉一点愁，三更归梦三更后。\n落灯花棋未收，叹新丰孤馆人留。\n枕上十年事，江南二老忧，都到心头。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P05",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "李清照·醉花阴",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "seed": "读到这里清冷的秋意，想到有人在秋天过节时拿花来比自己，写出了人变得多么憔悴。我想看看她是怎样落笔的。",
+      "request": {
+        "op": "open",
+        "seed": "读到这里清冷的秋意，想到有人在秋天过节时拿花来比自己，写出了人变得多么憔悴。我想看看她是怎样落笔的。",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-d2b1e2612da18c27aa03018cd0c534df-0",
+          "corpusVersion": "poetry:62cc21348eed01e92c527b92",
+          "textHash": "ae45fbd964b06b3e9ab753094477b69ca1f71d49248f43159408cebc6d540dfd",
+          "quoteStart": 0,
+          "quoteEnd": 16
+        },
+        "selection": {
+          "start": 2,
+          "end": 4,
+          "corpusVersion": "poetry:62cc21348eed01e92c527b92",
+          "textHash": "ae45fbd964b06b3e9ab753094477b69ca1f71d49248f43159408cebc6d540dfd"
+        }
+      },
+      "sourceQuote": "紅燭秋光冷畫屏，輕羅小扇撲流螢。",
+      "clickedText": "秋光",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-765340ed59d666fe6531f025e599a699-0",
+            "corpusVersion": "poetry:11930ceb1e743525aed306ce",
+            "textHash": "61ae50068fe5863b52e2cfd7a87a5271c001a76361fc6d8f606cbd7ddb5b8703",
+            "start": 34,
+            "end": 66,
+            "quote": "东篱把洒黄昏後，有暗香盈袖。\n莫道不消魂，帘卷西风，人似黄花瘦。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P06",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "王維·九月九日憶山東兄弟",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "seed": "人在外头过节，除了说自己想家，还有没有诗倒过来，想象家里人聚在一起会发现少了谁？",
+      "request": {
+        "op": "open",
+        "seed": "人在外头过节，除了说自己想家，还有没有诗倒过来，想象家里人聚在一起会发现少了谁？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-ada9a92cae1afc927bb42284efd3a96b-0",
+          "corpusVersion": "poetry:a123a2c604d58a4d8d4f4a48",
+          "textHash": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2",
+          "quoteStart": 13,
+          "quoteEnd": 25
+        },
+        "selection": {
+          "start": 22,
+          "end": 24,
+          "corpusVersion": "poetry:a123a2c604d58a4d8d4f4a48",
+          "textHash": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2"
+        }
+      },
+      "sourceQuote": "舉頭望山月，低頭思故鄉。",
+      "clickedText": "故鄉",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-2f33434935954deac1f5bfb962337d1e-0",
+            "corpusVersion": "poetry:3e1dfcb1e4e29846d66b2ea9",
+            "textHash": "bd270bd4d55a267dc5ef1ea345a03c0fb2d69d11f954a66193f1bd2e71fef932",
+            "start": 17,
+            "end": 33,
+            "quote": "遙知兄弟登高處，遍插茱萸少一人。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P07",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "曹操·龟虽寿",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "seed": "读到年岁大了、身体也不如从前，我想换一种声音。有诗人用已经老去的马，说自己仍有很远的路想走吗？",
+      "request": {
+        "op": "open",
+        "seed": "读到年岁大了、身体也不如从前，我想换一种声音。有诗人用已经老去的马，说自己仍有很远的路想走吗？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-f3df98e7b4e3c1fda3837b3179fde571-0",
+          "corpusVersion": "poetry:43837c8d224da53fafdb4fcc",
+          "textHash": "9e0d7ecfa7ce241eaef4357e5d0120344300c13d8ed6e7aa81640f3f9fd2dea4",
+          "quoteStart": 34,
+          "quoteEnd": 50
+        },
+        "selection": {
+          "start": 44,
+          "end": 46,
+          "corpusVersion": "poetry:43837c8d224da53fafdb4fcc",
+          "textHash": "9e0d7ecfa7ce241eaef4357e5d0120344300c13d8ed6e7aa81640f3f9fd2dea4"
+        }
+      },
+      "sourceQuote": "萬里悲秋常作客，百年多病獨登臺。",
+      "clickedText": "多病",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-1c4baf192a1a2e77c03cd6f3e85eb28e-0",
+            "corpusVersion": "poetry:701da1f1c3b2352c9d3ded0c",
+            "textHash": "fce07278f17197791ff98fb3a392222eda2ef8489db74592df8b789eea8febb6",
+            "start": 22,
+            "end": 43,
+            "quote": "老骥伏枥，志在千里。\n烈士暮年，壮心不已。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "V3-P08",
+      "cohort": "plan-cues-v3",
+      "pack": "poetry",
+      "work": "張九齡·望月懷遠／苏轼·水调歌头／白居易·望月有感",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "stratum": "word-restart",
+      "seed": "送走亲近的人以后，想象相隔很远的两个人在同一刻看着天上的月亮。有没有写这种联系的诗或词？",
+      "request": {
+        "op": "open",
+        "seed": "送走亲近的人以后，想象相隔很远的两个人在同一刻看着天上的月亮。有没有写这种联系的诗或词？",
+        "contentPacks": [
+          "core",
+          "poetry"
+        ],
+        "graph": true,
+        "restartFrom": {
+          "sourceId": "poetry-b5f746534705cccf9f0cceac0b4a084c-0",
+          "corpusVersion": "poetry:5b201c64b0dd0c4ea6cff758",
+          "textHash": "4b69da47bfed60487010688d5b5e4fdbecdb486969bd4bece48f742b73164c31",
+          "quoteStart": 0,
+          "quoteEnd": 16
+        },
+        "selection": {
+          "start": 0,
+          "end": 2,
+          "corpusVersion": "poetry:5b201c64b0dd0c4ea6cff758",
+          "textHash": "4b69da47bfed60487010688d5b5e4fdbecdb486969bd4bece48f742b73164c31"
+        }
+      },
+      "sourceQuote": "故人西辭黃鶴樓，煙花三月下揚州。",
+      "clickedText": "故人",
+      "terms": [],
+      "focus": "",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-538fe3b8897d9acc06eb3d0107e94dbb-0",
+            "corpusVersion": "poetry:dc969c593559a6f0c83e251b",
+            "textHash": "baf8dd35b2c95f78d4d977d4442493ec3bc875299cbcdd257081bb2ccf8c3973",
+            "start": 0,
+            "end": 12,
+            "quote": "海上生明月，天涯共此時。"
+          },
+          {
+            "sourceId": "poetry-af50b45951c7b660f40a903de6ee0d61-0",
+            "corpusVersion": "poetry:c92e6b654702ca11e5968cc1",
+            "textHash": "ab4122ab6d7077f6186ceb62e5479b4140f3fca44787900fe4ad42fe2c3625f4",
+            "start": 109,
+            "end": 121,
+            "quote": "但愿人长久，千里共婵娟。"
+          },
+          {
+            "sourceId": "poetry-a3fa8416d6e6bbb099a42673dc183775-0",
+            "corpusVersion": "poetry:e18a8aec2f68083d4febed86",
+            "textHash": "ec150a3a27c3e0babc72ebade3727dab0a6f2acb6a578fba2c05eaf2aea96ebd",
+            "start": 51,
+            "end": 67,
+            "quote": "共看明月應垂淚，一夜鄉心五處同。"
+          }
+        ]
+      ]
+    }
+  ]
+}
