@@ -1,0 +1,977 @@
+{
+  "schemaVersion": 1,
+  "decision": "reject-public-release-retain-641f99b",
+  "identities": {
+    "published": {
+      "commit": "641f99bd64d2a1fc8ee71a936ff4dd47b051d4e5",
+      "tree": "3ac3d90d8dbd09c42e5957073c9e339c536f29c8",
+      "runtimeSha256": "cb855e278c717e847f80693c6e199a72bcbd3085b69be44e05a0f6f508f0528a",
+      "runtimeChanged": false
+    },
+    "integration": {
+      "commit": "fe31647a8cb7c9df965b7c1978b9d5c1b8e523b0",
+      "tree": "cb05badefdb1d192564d8619e16f8f852401f112",
+      "runtimeSha256": "82ec5ee2065555cb492c9daa3eb1728cf6999908e0e14c8ae86f43bd5be8f247",
+      "runtimeChanged": false
+    },
+    "equivalentRuntimeCommit": "614d74b0ec19788dc532137a5f80c3b48609ed02",
+    "sharedDependencyLockSha256": "11aecbec303eba47e625df666fa1272e1cf01d2d39ff7490d378de87ecb1a784",
+    "corpusChanged": false,
+    "node": "v22.22.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "frozenProtocol": {
+    "sha256": "a3d5a69fa104b9fb7f8f597a6e152cf8398f71b8f70f776176a5f878ba77beae",
+    "text": "# Published versus merged Flow cold retrieval\n\nUse published 641f99bd64d2a1fc8ee71a936ff4dd47b051d4e5 and integration fe31647a8cb7c9df965b7c1978b9d5c1b8e523b0, whose Flow runtime equals merged 614d74b0ec19788dc532137a5f80c3b48609ed02. Follow the frozen 2026-12-01 tool and fixtures. The wrapper locks both tree IDs, the harness, the main timed fixtures and the shared dependency lock. Both arms use local Node 22.22.0 and the same installed dependencies. The corpus bytes agree by Git. No OS cache flush; no external provider and no browser. All worker fetches are blocked or intercepted with fixed fixtures.\n\nUse the first frozen chronological ID in each suite × scope cell, exactly H-C01, H-P01, L-C01 and L-P01. Twenty adjacent serial AB/BA pairs per cell give 160 fresh child processes, alternating which arm runs first on odd/even rounds. Keep all receipts. Do not exclude outliers, replace failed slots, or rerun a completed stable failure. Qualification requires three successive 10-second host intervals before beginning, each with 1-minute load no higher than the logical CPU count and aggregate idle CPU at least 30%. Sample the same thresholds throughout the run; if missed, preserve the entire unqualified run and record why it cannot grant clearance. Concurrent tests/builds/rendering must finish before the run.\n\nThe primary metric is per-cell nearest-rank P95 cold wall elapsed from scope resolution through actual generation-window assembly, including lazy indexing. All four cells must satisfy candidate P95 ≤ baseline P95 + max(5 ms, 10% of baseline P95). Report raw samples, P50, P95, maximum, paired differences, CPU P95 and child process elapsed P95. The latter two are diagnostics. Do not substitute CPU for cold wall timing. Also report integrated poetry scope warm pool P95, with the previous 15% improvement target and per-cell warm values.\n\nVerify source IDs, corpus versions, source SHA-256 and exact UTF-16 bounds against each arm's checkout. Each arm must have stable ordered pool and window hashes from cold to warm, same source corpus and all prior direct/historical evidence retained. Cross-arm ordering may deliberately change because this comparison includes original-quote recall improvements. Require zero loss in semantic evidence, historical direct evidence, service evidence, verified delivery and same-poem scope preservation. Report literal gains independently. The previous speed-only gate expected identical cross-arm rankings; retain that same gate only when reporting the isolated speed-only artifact. This benchmark does not validate production Node 24 or first visible browser latency.\n\nStatic preflight `node /tmp/infidao-release-cold-641f99b-fe31647/paired.mjs --check`. Proceed after explicit coordinator signal with `node /tmp/infidao-release-cold-641f99b-fe31647/paired.mjs --authorized`. Preserve stdout, stderr and host log in this scratch directory. Use a fresh output directory if host preflight or stability fails and a subsequent attempt is authorized.\n",
+    "runner": {
+      "path": "scripts/run-flow-recall-baseline.ts",
+      "sha256": "e08a7f232d171064acfbca8b87be6ba19ae20c11c643f3c1b8d5b0301f3a6cac"
+    },
+    "wrapper": {
+      "sha256": "4eadd476137e9771a0ba77174a82df25a2d07f0a43a936bde888fd27bc678b49",
+      "source": "import assert from 'node:assert/strict';\nimport { spawn, execFileSync } from 'node:child_process';\nimport { createHash } from 'node:crypto';\nimport { appendFileSync, createWriteStream, readFileSync, writeFileSync } from 'node:fs';\nimport { cpus, loadavg } from 'node:os';\nimport { resolve } from 'node:path';\nimport { setTimeout as wait } from 'node:timers/promises';\n\nconst base = '/tmp/infidao-public-baseline-641f99b';\nconst candidate = '/tmp/infidao-public-release-fe31647';\nconst out = '/tmp/infidao-release-cold-641f99b-fe31647';\nconst inputs = {\n  'scripts/run-flow-recall-baseline.ts': 'e08a7f232d171064acfbca8b87be6ba19ae20c11c643f3c1b8d5b0301f3a6cac',\n  'docs/qa/flow-blind/2026-12-01-flow-recall-holdout-v1.json': 'fd86133ea91ebe77d096419a1eec56563a1bee636f190452d0ae00605c50c415',\n  'docs/qa/flow-blind/2026-12-01-flow-literal-queries-v1.json': 'd714e77f3587f2849f665a3789ae1a0638ad7aad294f9bcf592abe1628d3e125',\n  'package-lock.json': '11aecbec303eba47e625df666fa1272e1cf01d2d39ff7490d378de87ecb1a784',\n};\nconst identities = {\n  base: { root: base, commit: '641f99bd64d2a1fc8ee71a936ff4dd47b051d4e5', tree: '3ac3d90d8dbd09c42e5957073c9e339c536f29c8' },\n  candidate: { root: candidate, commit: 'fe31647a8cb7c9df965b7c1978b9d5c1b8e523b0', tree: 'cb05badefdb1d192564d8619e16f8f852401f112' },\n};\nconst sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');\nassert.equal(process.version, 'v22.22.0');\nfor (const { root, commit, tree } of Object.values(identities)) {\n  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();\n  assert.equal(git('rev-parse', 'HEAD'), commit);\n  assert.equal(git('rev-parse', 'HEAD^{tree}'), tree);\n  assert.equal(git('status', '--porcelain'), '');\n  assert.equal(sha(resolve(root, 'package-lock.json')), inputs['package-lock.json']);\n}\nfor (const [file, expected] of Object.entries(inputs)) assert.equal(sha(resolve(candidate, file)), expected);\nif (process.argv.includes('--check')) {\n  console.log(JSON.stringify({ identities, inputs, node: process.version, load: loadavg() }, null, 2));\n  process.exit(0);\n}\nassert.ok(process.argv.includes('--authorized'), 'Wait for explicit timing authorization');\nconst hostLog = resolve(out, 'host.jsonl');\nwriteFileSync(hostLog, '', { flag: 'wx', mode: 0o600 });\nconst hostSample = value => appendFileSync(hostLog, JSON.stringify({ at: new Date().toISOString(), ...value }) + '\\n');\nconst stat = () => cpus().reduce(({ idle, total }, { times }) =>\n  ({ idle: idle + times.idle, total: total + Object.values(times).reduce((a, b) => a + b, 0) }), { idle: 0, total: 0 });\nconst sampleDuration = 10000;\nconst minimumIdle = 30, maximumLoad1 = cpus().length;\nlet previous = stat(), valid = true;\nconst sample = phase => {\n  const next = stat(), load = loadavg();\n  const idle = 100 * (next.idle - previous.idle) / (next.total - previous.total);\n  previous = next;\n  const stable = Number.isFinite(idle) && idle >= minimumIdle && load[0] <= maximumLoad1;\n  hostSample({ phase, idle, load, stable });\n  valid &&= stable;\n  return stable;\n};\nfor (let i = 0; i < 3; i++) {\n  await wait(sampleDuration);\n  assert.ok(sample('preflight'), 'Host preflight failed, no timing started');\n}\nconst output = createWriteStream(resolve(out, 'raw.json'), { flags: 'wx', mode: 0o600 });\nconst errors = createWriteStream(resolve(out, 'stderr.log'), { flags: 'wx', mode: 0o600 });\nconst child = spawn(process.execPath, ['./node_modules/tsx/dist/cli.mjs', 'scripts/run-flow-recall-baseline.ts',\n  '--base', base, '--candidate', candidate, '--cold', '20', '--warm', '20'],\n  { cwd: candidate, stdio: ['ignore', 'pipe', 'pipe'] });\nchild.stdout.pipe(output);\nchild.stderr.pipe(errors);\nconst timer = setInterval(() => sample('running'), sampleDuration);\nconst status = await new Promise((done, reject) => {\n  child.once('error', reject);\n  child.once('close', (code, signal) => done({ code, signal }));\n});\nclearInterval(timer);\nsample('finish');\nhostSample({ phase: 'complete', valid, status });\nassert.equal(status.code, 0, 'Frozen harness failed');\nassert.ok(valid, 'Host unstable during the run; preserve raw evidence without granting cold clearance');\n"
+    },
+    "fixtureSha256": {
+      "heldOut": "fd86133ea91ebe77d096419a1eec56563a1bee636f190452d0ae00605c50c415",
+      "literal": "d714e77f3587f2849f665a3789ae1a0638ad7aad294f9bcf592abe1628d3e125",
+      "direct": "9a18c21a78192c9e7cec3b15e4eb652ff825fa2212a8f95e50966d0aa61d9fb1",
+      "points": "941b54fee7ce367d68a4edb5f3d4c770db5d886f696a1b2f72c6eb21aefcc22f",
+      "contexts": "7a271b7ad04e28915917f296795543fca620b91fe395a8b57964964298454ac6",
+      "plans": "7627ba9492cc273ee995afcaf25a3ba6ca3be39ddf8bb0da6de3da161d4c71a7",
+      "judgments": "02af8e4c1bf7c98e5f7602f9f48b74e18471700f657051fc71ba6d44aa00b736"
+    },
+    "providerSends": 0,
+    "freshProcesses": 160,
+    "pairsPerPoint": 20,
+    "warmRoundsPerArm": 20
+  },
+  "host": {
+    "logicalCpus": 10,
+    "minimumRequiredIdle": 30,
+    "maximumAllowedLoad1": 10,
+    "minimumObservedIdle": 41.58925686591276,
+    "maximumObservedLoad1": 8.091796875,
+    "qualified": true,
+    "logSha256": "c679310f37fdffa6dad3a1f9049aca91b3c474f80b1ea0f7ddabc951f543dcfb",
+    "log": [
+      {
+        "at": "2026-12-02T13:33:14.504Z",
+        "phase": "preflight",
+        "idle": 68.97557052377601,
+        "load": [
+          6.62109375,
+          16.298828125,
+          22.64404296875
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:33:24.507Z",
+        "phase": "preflight",
+        "idle": 69.6442926045016,
+        "load": [
+          6.37158203125,
+          15.92626953125,
+          22.4375
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:33:34.508Z",
+        "phase": "preflight",
+        "idle": 70.9833098733159,
+        "load": [
+          5.77294921875,
+          15.4833984375,
+          22.2041015625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:33:44.513Z",
+        "phase": "running",
+        "idle": 56.95744038635678,
+        "load": [
+          5.740234375,
+          15.15478515625,
+          22.00830078125
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:33:54.514Z",
+        "phase": "running",
+        "idle": 58.89694041867955,
+        "load": [
+          5.55859375,
+          14.8037109375,
+          21.80322265625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:34:04.515Z",
+        "phase": "running",
+        "idle": 53.468237189167425,
+        "load": [
+          5.3857421875,
+          14.46337890625,
+          21.6005859375
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:34:14.516Z",
+        "phase": "running",
+        "idle": 60.75707238497936,
+        "load": [
+          5.251953125,
+          14.13525390625,
+          21.400390625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:34:24.518Z",
+        "phase": "running",
+        "idle": 47.21466706960814,
+        "load": [
+          8.091796875,
+          14.47119140625,
+          21.435546875
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:34:34.520Z",
+        "phase": "running",
+        "idle": 41.66582737435794,
+        "load": [
+          7.9423828125,
+          14.22509765625,
+          21.2666015625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:34:44.520Z",
+        "phase": "running",
+        "idle": 53.18484176577303,
+        "load": [
+          7.24951171875,
+          13.87109375,
+          21.05810546875
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:34:54.522Z",
+        "phase": "running",
+        "idle": 50.58977719528178,
+        "load": [
+          7.05078125,
+          13.611328125,
+          20.8818359375
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:35:04.523Z",
+        "phase": "running",
+        "idle": 41.58925686591276,
+        "load": [
+          6.8212890625,
+          13.34423828125,
+          20.70166015625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:35:14.526Z",
+        "phase": "running",
+        "idle": 63.64458739571816,
+        "load": [
+          6.77490234375,
+          13.11865234375,
+          20.53515625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:35:24.528Z",
+        "phase": "running",
+        "idle": 49.59169271095877,
+        "load": [
+          6.63232421875,
+          12.9833984375,
+          20.44384765625
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:35:34.529Z",
+        "phase": "running",
+        "idle": 59.26411290322581,
+        "load": [
+          6.07373046875,
+          12.654296875,
+          20.2392578125
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:35:39.589Z",
+        "phase": "finish",
+        "idle": 63.32669322709163,
+        "load": [
+          6.35009765625,
+          12.49951171875,
+          20.095703125
+        ],
+        "stable": true
+      },
+      {
+        "at": "2026-12-02T13:35:39.589Z",
+        "phase": "complete",
+        "valid": true,
+        "status": {
+          "code": 0,
+          "signal": null
+        }
+      }
+    ]
+  },
+  "gates": {
+    "cold": false,
+    "warmPoetryPool": true,
+    "historicalSafety": true,
+    "release": false
+  },
+  "cold": [
+    {
+      "id": "H-C01",
+      "suite": "holdout",
+      "pack": "core",
+      "base": {
+        "p50": 286.57045800000003,
+        "p95": 354.88345799999996,
+        "max": 372.77508400000005
+      },
+      "candidate": {
+        "p50": 275.579833,
+        "p95": 386.46933299999995,
+        "max": 819.1281250000001
+      },
+      "limit": 390.37180379999995,
+      "passed": true,
+      "pairedDelta": {
+        "p50": -0.8157080000000292,
+        "p95": 95.90704099999999,
+        "max": 446.353041
+      },
+      "cpu": {
+        "base": {
+          "p50": 392.837,
+          "p95": 448.794,
+          "max": 472.545
+        },
+        "candidate": {
+          "p50": 375.12,
+          "p95": 489.575,
+          "max": 584.822
+        }
+      },
+      "process": {
+        "base": {
+          "p50": 474.1443750000035,
+          "p95": 651.9593749999985,
+          "max": 665.779834
+        },
+        "candidate": {
+          "p50": 458.1174170000013,
+          "p95": 854.5449170000065,
+          "max": 1123.041541999999
+        }
+      },
+      "poolAndWindowHash": {
+        "base": "03d2e835d65c9b410e057fd32dcc7fbda5b32189500cf8c094fc33471a8efc29",
+        "candidate": "03d2e835d65c9b410e057fd32dcc7fbda5b32189500cf8c094fc33471a8efc29"
+      },
+      "stages": {
+        "published": {
+          "scope": {
+            "count": 20,
+            "p50": 0.09370799999999235,
+            "p95": 0.11558400000001257
+          },
+          "pool": {
+            "count": 20,
+            "p50": 285.945333,
+            "p95": 354.1346669999999
+          },
+          "window": {
+            "count": 20,
+            "p50": 0.5222499999999854,
+            "p95": 0.6517910000000029
+          },
+          "total": {
+            "count": 20,
+            "p50": 286.57045800000003,
+            "p95": 354.88345799999996
+          }
+        },
+        "integration": {
+          "scope": {
+            "count": 20,
+            "p50": 0.08941599999999994,
+            "p95": 0.11191700000000537
+          },
+          "pool": {
+            "count": 20,
+            "p50": 275.00075,
+            "p95": 385.723375
+          },
+          "window": {
+            "count": 20,
+            "p50": 0.5034580000000233,
+            "p95": 0.6840419999999767
+          },
+          "total": {
+            "count": 20,
+            "p50": 275.579833,
+            "p95": 386.46933299999995
+          }
+        }
+      }
+    },
+    {
+      "id": "H-P01",
+      "suite": "holdout",
+      "pack": "poetry",
+      "base": {
+        "p50": 363.69108399999993,
+        "p95": 488.95395800000006,
+        "max": 958.0445420000001
+      },
+      "candidate": {
+        "p50": 314.90695800000003,
+        "p95": 444.86737500000004,
+        "max": 538.814708
+      },
+      "limit": 537.8493538,
+      "passed": true,
+      "pairedDelta": {
+        "p50": -51.56650000000002,
+        "p95": 33.51525000000004,
+        "max": 176.75654100000003
+      },
+      "cpu": {
+        "base": {
+          "p50": 472.287,
+          "p95": 583.767,
+          "max": 741.768
+        },
+        "candidate": {
+          "p50": 421.033,
+          "p95": 563.953,
+          "max": 569.858
+        }
+      },
+      "process": {
+        "base": {
+          "p50": 549.9757910000044,
+          "p95": 1058.0019580000007,
+          "max": 1284.3683330000058
+        },
+        "candidate": {
+          "p50": 499.9737920000043,
+          "p95": 661.6012919999994,
+          "max": 728.7511249999952
+        }
+      },
+      "poolAndWindowHash": {
+        "base": "3dfa9988b592243bc6db368b745488a7f01f69470041ca06684d151e315a78ca",
+        "candidate": "3dfa9988b592243bc6db368b745488a7f01f69470041ca06684d151e315a78ca"
+      },
+      "stages": {
+        "published": {
+          "scope": {
+            "count": 20,
+            "p50": 14.290959000000015,
+            "p95": 27.019040999999987
+          },
+          "pool": {
+            "count": 20,
+            "p50": 346.371375,
+            "p95": 471.522167
+          },
+          "window": {
+            "count": 20,
+            "p50": 1.8970419999999422,
+            "p95": 3.1177920000000086
+          },
+          "total": {
+            "count": 20,
+            "p50": 363.69108399999993,
+            "p95": 488.95395800000006
+          }
+        },
+        "integration": {
+          "scope": {
+            "count": 20,
+            "p50": 13.955916000000002,
+            "p95": 18.891916999999978
+          },
+          "pool": {
+            "count": 20,
+            "p50": 298.68725,
+            "p95": 420.698625
+          },
+          "window": {
+            "count": 20,
+            "p50": 1.825125000000071,
+            "p95": 2.090915999999993
+          },
+          "total": {
+            "count": 20,
+            "p50": 314.90695800000003,
+            "p95": 444.86737500000004
+          }
+        }
+      }
+    },
+    {
+      "id": "L-C01",
+      "suite": "literal",
+      "pack": "core",
+      "base": {
+        "p50": 280.57554200000004,
+        "p95": 330.62079200000005,
+        "max": 379.77270799999997
+      },
+      "candidate": {
+        "p50": 284.59450000000004,
+        "p95": 426.89991699999996,
+        "max": 429.19237499999997
+      },
+      "limit": 363.6828712000001,
+      "passed": false,
+      "pairedDelta": {
+        "p50": 7.761124999999993,
+        "p95": 109.19025099999993,
+        "max": 141.088417
+      },
+      "cpu": {
+        "base": {
+          "p50": 382.05,
+          "p95": 445.63,
+          "max": 485.135
+        },
+        "candidate": {
+          "p50": 383.486,
+          "p95": 501.457,
+          "max": 520.471
+        }
+      },
+      "process": {
+        "base": {
+          "p50": 472.8735000000015,
+          "p95": 591.375,
+          "max": 636.424208000004
+        },
+        "candidate": {
+          "p50": 465.80808400000024,
+          "p95": 667.4883750000008,
+          "max": 695.4574169999978
+        }
+      },
+      "poolAndWindowHash": {
+        "base": "6cfb4d4a56882bf21368ccbb89e8366dc485b27efd6677ae9520d8d65e116e85",
+        "candidate": "78e68c2133fd3ce920576fa61f890c74d587f16aa392b8f6ee26775daadd5617"
+      },
+      "stages": {
+        "published": {
+          "scope": {
+            "count": 20,
+            "p50": 0.08695799999998144,
+            "p95": 0.11045799999999417
+          },
+          "pool": {
+            "count": 20,
+            "p50": 280.122583,
+            "p95": 330.044083
+          },
+          "window": {
+            "count": 20,
+            "p50": 0.38204200000001265,
+            "p95": 0.4809579999999869
+          },
+          "total": {
+            "count": 20,
+            "p50": 280.57554200000004,
+            "p95": 330.62079200000005
+          }
+        },
+        "integration": {
+          "scope": {
+            "count": 20,
+            "p50": 0.08866700000001515,
+            "p95": 0.11445800000001327
+          },
+          "pool": {
+            "count": 20,
+            "p50": 283.908541,
+            "p95": 426.168459
+          },
+          "window": {
+            "count": 20,
+            "p50": 0.5445409999999811,
+            "p95": 0.6402909999999338
+          },
+          "total": {
+            "count": 20,
+            "p50": 284.59450000000004,
+            "p95": 426.89991699999996
+          }
+        }
+      }
+    },
+    {
+      "id": "L-P01",
+      "suite": "literal",
+      "pack": "poetry",
+      "base": {
+        "p50": 353.43874999999997,
+        "p95": 1056.4266659999998,
+        "max": 1460.510875
+      },
+      "candidate": {
+        "p50": 329.18370799999997,
+        "p95": 408.54054199999996,
+        "max": 450.40774999999996
+      },
+      "limit": 1162.0693325999998,
+      "passed": true,
+      "pairedDelta": {
+        "p50": -31.16775100000001,
+        "p95": 21.073126000000002,
+        "max": 42.40620799999999
+      },
+      "cpu": {
+        "base": {
+          "p50": 463.533,
+          "p95": 781.958,
+          "max": 794.328
+        },
+        "candidate": {
+          "p50": 434.08,
+          "p95": 496.086,
+          "max": 543.005
+        }
+      },
+      "process": {
+        "base": {
+          "p50": 533.9698749999952,
+          "p95": 1335.4512090000062,
+          "max": 1691.5826659999948
+        },
+        "candidate": {
+          "p50": 521.890333000003,
+          "p95": 648.7612920000029,
+          "max": 667.7295000000013
+        }
+      },
+      "poolAndWindowHash": {
+        "base": "2218d61fcc5babf8b04f8698b77ae068052c01e3e3f3a10e811b4fa29b4cb249",
+        "candidate": "f758b5ac8a5acbc04c3834c277b707bbf9461b9b9afcab1992d0fbc9acffd127"
+      },
+      "stages": {
+        "published": {
+          "scope": {
+            "count": 20,
+            "p50": 14.464541999999994,
+            "p95": 20.714458999999977
+          },
+          "pool": {
+            "count": 20,
+            "p50": 338.67929200000003,
+            "p95": 1040.132458
+          },
+          "window": {
+            "count": 20,
+            "p50": 0.5470000000000255,
+            "p95": 1.00649999999996
+          },
+          "total": {
+            "count": 20,
+            "p50": 353.43874999999997,
+            "p95": 1056.4266659999998
+          }
+        },
+        "integration": {
+          "scope": {
+            "count": 20,
+            "p50": 15.634332999999998,
+            "p95": 18.49354199999999
+          },
+          "pool": {
+            "count": 20,
+            "p50": 312.670875,
+            "p95": 391.587625
+          },
+          "window": {
+            "count": 20,
+            "p50": 0.5587500000000318,
+            "p95": 0.9164580000000342
+          },
+          "total": {
+            "count": 20,
+            "p50": 329.18370799999997,
+            "p95": 408.54054199999996
+          }
+        }
+      }
+    }
+  ],
+  "warmPoetryPoolP95Ms": {
+    "base": 90.80604099999982,
+    "candidate": 15.603208999999879
+  },
+  "historical": {
+    "sourceWindowsChecked": {
+      "base": {
+        "holdout": {
+          "checked": 178,
+          "exact": 178,
+          "byPack": {
+            "core": {
+              "checked": 115,
+              "exact": 115
+            },
+            "poetry": {
+              "checked": 63,
+              "exact": 63
+            }
+          }
+        },
+        "literal": {
+          "checked": 167,
+          "exact": 167,
+          "byPack": {
+            "core": {
+              "checked": 77,
+              "exact": 77
+            },
+            "poetry": {
+              "checked": 90,
+              "exact": 90
+            }
+          }
+        },
+        "fixedPlans": {
+          "checked": 187,
+          "exact": 187,
+          "byPack": {
+            "core": {
+              "checked": 139,
+              "exact": 139
+            },
+            "poetry": {
+              "checked": 48,
+              "exact": 48
+            }
+          }
+        },
+        "fixedPoints": {
+          "checked": 216,
+          "exact": 216,
+          "byPack": {
+            "core": {
+              "checked": 187,
+              "exact": 187
+            },
+            "poetry": {
+              "checked": 29,
+              "exact": 29
+            }
+          }
+        },
+        "sixByThree": {
+          "checked": 216,
+          "exact": 216,
+          "byPack": {
+            "core": {
+              "checked": 146,
+              "exact": 146
+            },
+            "poetry": {
+              "checked": 70,
+              "exact": 70
+            }
+          }
+        }
+      },
+      "candidate": {
+        "holdout": {
+          "checked": 178,
+          "exact": 178,
+          "byPack": {
+            "core": {
+              "checked": 115,
+              "exact": 115
+            },
+            "poetry": {
+              "checked": 63,
+              "exact": 63
+            }
+          }
+        },
+        "literal": {
+          "checked": 288,
+          "exact": 288,
+          "byPack": {
+            "core": {
+              "checked": 201,
+              "exact": 201
+            },
+            "poetry": {
+              "checked": 87,
+              "exact": 87
+            }
+          }
+        },
+        "fixedPlans": {
+          "checked": 187,
+          "exact": 187,
+          "byPack": {
+            "core": {
+              "checked": 139,
+              "exact": 139
+            },
+            "poetry": {
+              "checked": 48,
+              "exact": 48
+            }
+          }
+        },
+        "fixedPoints": {
+          "checked": 216,
+          "exact": 216,
+          "byPack": {
+            "core": {
+              "checked": 190,
+              "exact": 190
+            },
+            "poetry": {
+              "checked": 26,
+              "exact": 26
+            }
+          }
+        },
+        "sixByThree": {
+          "checked": 216,
+          "exact": 216,
+          "byPack": {
+            "core": {
+              "checked": 146,
+              "exact": 146
+            },
+            "poetry": {
+              "checked": 70,
+              "exact": 70
+            }
+          }
+        }
+      }
+    },
+    "serviceCases": {
+      "historical": 3,
+      "derived": 3
+    },
+    "comparison": {
+      "holdoutTop12": {
+        "core": {
+          "hitAt40": 0,
+          "macroAt40": 0,
+          "hitAt12": 0,
+          "macroAt12": 0,
+          "reachesGain": false,
+          "holds": true
+        },
+        "poetry": {
+          "hitAt40": 0,
+          "macroAt40": 0,
+          "hitAt12": 0,
+          "macroAt12": 0,
+          "reachesGain": false,
+          "holds": true
+        }
+      },
+      "literal": {
+        "core": {
+          "hitAt40": 13,
+          "hitAt12": 14,
+          "macroAt40": 0.9285714285714286,
+          "macroAt12": 1
+        },
+        "poetry": {
+          "hitAt40": 4,
+          "hitAt12": 7,
+          "macroAt40": 0.4,
+          "macroAt12": 0.7
+        }
+      },
+      "lostSemanticEvidence": [],
+      "lostUniqueD": [],
+      "lostServiceEvidence": [],
+      "lostServiceDeliveries": [],
+      "samePoemHolds": true,
+      "changedOutputs": [
+        {
+          "suite": "literal",
+          "id": "L-C01"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C02"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C03"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C04"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C05"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C06"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C07"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C08"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C09"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C10"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C11"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C12"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C13"
+        },
+        {
+          "suite": "literal",
+          "id": "L-C14"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P01"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P02"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P03"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P05"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P06"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P07"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P08"
+        },
+        {
+          "suite": "literal",
+          "id": "L-P09"
+        },
+        {
+          "suite": "fixedPoints",
+          "id": "P1"
+        },
+        {
+          "suite": "fixedPoints",
+          "id": "P2"
+        },
+        {
+          "suite": "fixedPoints",
+          "id": "P3"
+        },
+        {
+          "suite": "sixByThree",
+          "id": "word-empathy-poetry/1"
+        },
+        {
+          "suite": "sixByThree",
+          "id": "word-empathy-poetry/2"
+        },
+        {
+          "suite": "sixByThree",
+          "id": "word-empathy-poetry/3"
+        },
+        {
+          "suite": "sixByThree",
+          "id": "word-practice-poetry/1"
+        },
+        {
+          "suite": "sixByThree",
+          "id": "word-practice-poetry/3"
+        },
+        {
+          "suite": "serviceOnRetrieval",
+          "id": "P1"
+        },
+        {
+          "suite": "serviceOnRetrieval",
+          "id": "P2"
+        },
+        {
+          "suite": "serviceOnRetrieval",
+          "id": "P3"
+        }
+      ],
+      "qualityGate": false,
+      "literalGate": true
+    }
+  },
+  "archive": {
+    "file": "2026-12-02-flow-public-release-cold.json.gz",
+    "format": "gzip-original-runner-json",
+    "sha256": "42fedd71f59e7c1d4feceb65d9ee1c935a1edc92441c236e7f7e02029b7e88a4",
+    "bytes": 1099187,
+    "uncompressedSha256": "92c39c8863567cbf7251a658f3e60c45e66bf2bb1bbc880de33cf6c9b4580182",
+    "uncompressedBytes": 5788418,
+    "scoringSummarySha256": "6fdf8e5e3e061eae8c9c21d64bfd6d4c716b4c8ae155090b88286f1bfdc51c39"
+  }
+}
