@@ -48,6 +48,22 @@ describe("rankLexicalCandidates", () => {
       for (const limit of [0, 1, 5, 36]) expect(rank(query, limit)).toEqual(rankLexicalCandidates(rows, query, limit));
     }
   });
+  it("preserves pair boundaries and rankings for repeated glyphs and spaces", () => {
+    const rows = [
+      { ...corpus[0]!, id: "a-repeat", text: "甲甲甲𠮷乙 𠮷乙 𠮷乙" },
+      { ...corpus[0]!, id: "b-repeat", text: "甲甲𠮷乙𠮷乙 甲甲" },
+      { ...corpus[0]!, id: "c-repeat", text: "甲 甲 𠮷 乙 𠮷乙" },
+      { ...corpus[0]!, id: "d-repeat", text: "甲𠮷𠮷乙甲𠮷𠮷乙" },
+    ];
+    const rank = buildLexicalIndex(rows);
+
+    for (const query of ["甲甲", "𠮷乙", "𠮷𠮷乙", "甲甲 𠮷乙", "甲 甲 𠮷 乙", "甲𠮷𠮷乙"]) {
+      for (const limit of [1, rows.length]) {
+        expect(rank(query, limit)).toEqual(rankLexicalCandidates(rows, query, limit));
+      }
+    }
+  });
+
   it("rewards exact source and text matches", () => {
     const results = rankLexicalCandidates(corpus, "大学 明德", 5);
 

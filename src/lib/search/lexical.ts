@@ -206,11 +206,16 @@ export function buildLexicalIndex(corpus: PassageRecord[]) {
   const texts = corpus.map(row => normalize(`${row.source} ${row.workTitle} ${row.chapter} ${row.text}`));
   const postings = new Map<string, number[]>();
   texts.forEach((text, index) => {
-    const chars = Array.from(text);
-    const pairs = new Set(chars.slice(0, -1).map((char, i) => char + chars[i + 1]));
-    for (const pair of pairs) {
-      const rows = postings.get(pair);
-      if (rows) rows.push(index); else postings.set(pair, [index]);
+    let previous = "";
+    for (const character of text) {
+      if (previous) {
+        const pair = previous + character;
+        const rows = postings.get(pair);
+        // Input rows are visited in order, so the last posting also deduplicates this row.
+        if (!rows) postings.set(pair, [index]);
+        else if (rows[rows.length - 1] !== index) rows.push(index);
+      }
+      previous = character;
     }
   });
   return (query: string, limit: number): LexicalCandidate[] => {
