@@ -1,0 +1,1141 @@
+{
+  "schema": "flow-planner-punctuation-probe-archive-v1",
+  "mode": "post-hoc isolated service retrieval replay",
+  "candidateCommit": "e3e3f8875a61e885c862f8e478e53721d44d2607",
+  "inputs": {
+    "mainPairedEvidenceSha256": "362a96c2d20f79b0744f11355faf7883c18134def15499390876a7a7e5ddfb15",
+    "originalPunctuationProbeSha256": "61e7df40ebbcb4fa2e23398b3455a81fae9b827f55ff78985f0164301a4a5f58",
+    "punctuationProbeScriptSha256": "0ac1f47f5b298212abfc91e6eb5149e21885817537487c79fb5210c9a8b5d6c1",
+    "pairedResultsSha256": "0a95f3430be99bb5eb40eb0eb4252c3b2d2c648254780da4738f9aae17b281eb",
+    "capturedAblationSha256": "9b9fe675068107edd33851276bd1926eaa7c0509c83dac8e999af41a249447a8",
+    "fixtureSha256": "2cd2071bc872226af089d23a7afa6fbb0951d32e41c30d9d98b9269fa841fd98",
+    "diagnosticSha256": "064f6e21338193fa648a10ac8580f9dfbf71c652e1aedfe8b196eca0ee26eb80"
+  },
+  "readWithMainEvidence": {
+    "sourceRanges": "Use the main evidence sources table and its range tuple encoding. Every source index is zero-based.",
+    "before": "For each recorded ID read points[].runs.candidate.top40 and top12 in the main evidence. beforeSha256 marks the expanded ordered list.",
+    "after": "When sameAsBefore is true, reuse the original ordered list. Otherwise ordered is the complete modified ranking in forward rank order.",
+    "digest": "Expand range tuples to sourceId, corpusVersion, textHash, start, end, and selectedStart when present, in this key order. Hash the UTF-8 JSON.stringify of the ordered list with SHA-256.",
+    "frozenRecall": "Gold alternative indices refer to the main evidence point gold list. A sameAfter row reuses the before hit, loss stage and ranks."
+  },
+  "method": {
+    "authority": "Use the original active marked pack. Match the entire offered cue in a single canonical passage while dropping only punctuation and whitespace and applying the existing one-character map. Keep the canonical slice, hash and UTF-16 half-open coordinates.",
+    "substitution": "Use the first sentence clause split at 。！？；.!?;… of the original model cue, trim enclosing punctuation/space, keep internal commas, and substitute at the original cue ordinal. Preserve other planner fields and existing accepted cues.",
+    "fallback": "Check the promoted source identity against the complete range before evaluation. Revert an unconfirmed replacement to its original cue. If other clauses were confirmed, replay with only those replacements and recheck protection.",
+    "scoring": "A completely covered canonical gold range counts at its stage. Frozen gold was loaded only after all observations were finalized. Native generation, review, delivery and browser were outside the probe."
+  },
+  "limitations": [
+    "Only the 12 historical points whose allowlisted captured plan, accepted cues, retrieval context and ordered observations strict-replayed are included.",
+    "The other four captured plans were not usable as strict replays. Their original provider response shape and exact rejection reasons remain unavailable.",
+    "This post-hoc fixed-corpus retrieval result does not supply a new blind or holdout run, a delivered reading, a browser measurement, or a shipping threshold result."
+  ],
+  "counts": {
+    "productionRequests": 0,
+    "externalNetworkAttempts": 0,
+    "interceptedPlannerFixtures": 17,
+    "strictReplays": 12,
+    "experimentalReplays": 4,
+    "fallbackReplays": 1,
+    "generationOrReviewFixtures": 0,
+    "blockedLocalLoaderIpc": 1
+  },
+  "included": [
+    "V3-C01",
+    "V3-C03",
+    "V3-C04",
+    "V3-C05",
+    "V3-C06",
+    "V3-C07",
+    "V3-C08",
+    "V3-P02",
+    "V3-P05",
+    "V3-P06",
+    "V3-P07",
+    "V3-P08"
+  ],
+  "excludedForUnreproducedCapturedShape": [
+    {
+      "id": "V3-C02",
+      "pack": "core",
+      "acceptedCuesMatch": false,
+      "firstPoolDifference": 0,
+      "firstWindowDifference": 0
+    },
+    {
+      "id": "V3-P01",
+      "pack": "poetry",
+      "acceptedCuesMatch": false,
+      "firstPoolDifference": 0,
+      "firstWindowDifference": 0
+    },
+    {
+      "id": "V3-P03",
+      "pack": "poetry",
+      "acceptedCuesMatch": false,
+      "firstPoolDifference": 6,
+      "firstWindowDifference": 6
+    },
+    {
+      "id": "V3-P04",
+      "pack": "poetry",
+      "acceptedCuesMatch": false,
+      "firstPoolDifference": 0,
+      "firstWindowDifference": 0
+    }
+  ],
+  "summary": {
+    "all": {
+      "n": 12,
+      "top40": {
+        "before": 6,
+        "after": 7
+      },
+      "top12": {
+        "before": 6,
+        "after": 7
+      },
+      "gainedTop12": [
+        "V3-P07"
+      ],
+      "groupsRegressed": []
+    },
+    "core": {
+      "n": 7,
+      "top40": {
+        "before": 5,
+        "after": 5
+      },
+      "top12": {
+        "before": 5,
+        "after": 5
+      },
+      "gainedTop12": [],
+      "groupsRegressed": []
+    },
+    "poetry": {
+      "n": 5,
+      "top40": {
+        "before": 1,
+        "after": 2
+      },
+      "top12": {
+        "before": 1,
+        "after": 2
+      },
+      "gainedTop12": [
+        "V3-P07"
+      ],
+      "groupsRegressed": []
+    },
+    "proposed": 5,
+    "admitted": 4,
+    "newlyCoveredCompleteQuotesInTop12": [
+      {
+        "id": "V3-P07",
+        "ordinal": 1,
+        "sourceId": "poetry-1c4baf192a1a2e77c03cd6f3e85eb28e-0",
+        "corpusVersion": "poetry:701da1f1c3b2352c9d3ded0c",
+        "textHash": "fce07278f17197791ff98fb3a392222eda2ef8489db74592df8b789eea8febb6",
+        "start": 22,
+        "end": 42,
+        "quote": "老骥伏枥，志在千里。\n烈士暮年，壮心不已",
+        "top12Rank": 6,
+        "frozenGroupPreviouslyMissed": true,
+        "frozenGroupNowHits": true
+      }
+    ]
+  },
+  "points": [
+    {
+      "id": "V3-C01",
+      "pack": "core",
+      "layer": "open",
+      "after": {
+        "top40": {
+          "beforeSha256": "ba6467543874ab028e92dca50404408db92c23dc52940ba37ef162dafede7646",
+          "afterSha256": "ba6467543874ab028e92dca50404408db92c23dc52940ba37ef162dafede7646",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "f75ec1af1db7e9ac7d52c6eaf7631b7ef78d5d2816cf9349b83bd444f57f4017",
+          "afterSha256": "f75ec1af1db7e9ac7d52c6eaf7631b7ef78d5d2816cf9349b83bd444f57f4017",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [
+        {
+          "ordinal": 1,
+          "original": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "昔我往矣，杨柳依依；今我来思，雨雪霏霏"
+          },
+          "replacement": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "昔我往矣，杨柳依依"
+          },
+          "completeCanonicalMatch": {
+            "range": [0,0,19],
+            "quote": "昔我往矣，杨柳依依。今我来思，雨雪霏霏"
+          },
+          "confirmation": {
+            "passedFirstReplay": true,
+            "final": true,
+            "promoted": {
+              "range": [0,0,9],
+              "quote": "昔我往矣，杨柳依依"
+            }
+          },
+          "ranks": {
+            "before": {
+              "sourceTop40": 1,
+              "sourceTop12": 1,
+              "completeQuoteTop40": 1,
+              "completeQuoteTop12": 1
+            },
+            "after": {
+              "sourceTop40": 1,
+              "sourceTop12": 1,
+              "completeQuoteTop40": 1,
+              "completeQuoteTop12": 1
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 1,
+                  "top12": 1,
+                  "sameSourceAt40": 1,
+                  "sameIdentityAt12": 1
+                },
+                {
+                  "index": 1,
+                  "top40": 2,
+                  "top12": 2,
+                  "sameSourceAt40": 2,
+                  "sameIdentityAt12": 2
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-C03",
+      "pack": "core",
+      "layer": "open",
+      "after": {
+        "top40": {
+          "beforeSha256": "9f1f14f17f5b4120e20c12f4d119198708e8b664606b5284bfe0231defccecf2",
+          "afterSha256": "9f1f14f17f5b4120e20c12f4d119198708e8b664606b5284bfe0231defccecf2",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "04ea273bdc437f210622104c14c53c267d10e35b1e9249710b94d988bc4cc730",
+          "afterSha256": "04ea273bdc437f210622104c14c53c267d10e35b1e9249710b94d988bc4cc730",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [
+        {
+          "ordinal": 1,
+          "original": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "二人同心，其利断金；同心之言，其臭如兰。"
+          },
+          "replacement": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "二人同心，其利断金"
+          },
+          "completeCanonicalMatch": {
+            "range": [116,0,19],
+            "quote": "二人同心，其利断金。同心之言，其臭如兰"
+          },
+          "confirmation": {
+            "passedFirstReplay": true,
+            "final": true,
+            "promoted": {
+              "range": [116,0,9],
+              "quote": "二人同心，其利断金"
+            }
+          },
+          "ranks": {
+            "before": {
+              "sourceTop40": 1,
+              "sourceTop12": 1,
+              "completeQuoteTop40": 1,
+              "completeQuoteTop12": 1
+            },
+            "after": {
+              "sourceTop40": 1,
+              "sourceTop12": 1,
+              "completeQuoteTop40": 1,
+              "completeQuoteTop12": 1
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 1,
+                  "top12": 1,
+                  "sameSourceAt40": 1,
+                  "sameIdentityAt12": 1
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-C04",
+      "pack": "core",
+      "layer": "open",
+      "after": {
+        "top40": {
+          "beforeSha256": "59d6be7103872207438e01cb48c01c1ffcc79ce1f7b2404ea2fa6732462ce70b",
+          "afterSha256": "59d6be7103872207438e01cb48c01c1ffcc79ce1f7b2404ea2fa6732462ce70b",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "f7fc81449ebe66bd3fe04bb5aab5c74486c7b52b8e96934a426501724f441bf9",
+          "afterSha256": "f7fc81449ebe66bd3fe04bb5aab5c74486c7b52b8e96934a426501724f441bf9",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [
+        {
+          "ordinal": 1,
+          "original": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "满招损，谦受益。"
+          },
+          "replacement": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "满招损，谦受益"
+          },
+          "completeCanonicalMatch": {
+            "range": [192,25,32],
+            "quote": "满招损，谦受益"
+          },
+          "confirmation": {
+            "passedFirstReplay": true,
+            "final": true,
+            "promoted": {
+              "range": [192,25,32],
+              "quote": "满招损，谦受益"
+            }
+          },
+          "ranks": {
+            "before": {
+              "sourceTop40": 1,
+              "sourceTop12": 1,
+              "completeQuoteTop40": 1,
+              "completeQuoteTop12": 1
+            },
+            "after": {
+              "sourceTop40": 1,
+              "sourceTop12": 1,
+              "completeQuoteTop40": 1,
+              "completeQuoteTop12": 1
+            }
+          }
+        },
+        {
+          "ordinal": 2,
+          "original": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "谦尊而光，卑而不可逾。"
+          },
+          "replacement": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "谦尊而光，卑而不可逾"
+          },
+          "completeCanonicalMatch": {
+            "range": [193,56,67],
+            "quote": "谦，尊而光，卑而不可逾"
+          },
+          "confirmation": {
+            "passedFirstReplay": false,
+            "final": false,
+            "reason": "first_clause_not_promoted"
+          },
+          "ranks": {
+            "before": {
+              "sourceTop40": 4,
+              "sourceTop12": 4,
+              "completeQuoteTop40": 4,
+              "completeQuoteTop12": 4
+            },
+            "after": {
+              "sourceTop40": 4,
+              "sourceTop12": 4,
+              "completeQuoteTop40": 4,
+              "completeQuoteTop12": 4
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 1,
+                  "top12": 1,
+                  "sameSourceAt40": 1,
+                  "sameIdentityAt12": 1
+                },
+                {
+                  "index": 1,
+                  "top40": 4,
+                  "top12": 4,
+                  "sameSourceAt40": 4,
+                  "sameIdentityAt12": 4
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-C05",
+      "pack": "core",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "90a16916f65c6b8fe46921e579dde2743d24b98ba5b87622f23f8110595a5bcf",
+          "afterSha256": "90a16916f65c6b8fe46921e579dde2743d24b98ba5b87622f23f8110595a5bcf",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "ecc4b13fc71344afc6ca1325da665c41a6f477a237ea11b4f6d9bccda012216b",
+          "afterSha256": "ecc4b13fc71344afc6ca1325da665c41a6f477a237ea11b4f6d9bccda012216b",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [],
+      "skipped": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "忠告而善道之，不可则止"
+          },
+          "reason": "complete_cue_exact_under_existing_matcher"
+        }
+      ],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": false,
+          "hit12": false,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "poolMiss",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-C06",
+      "pack": "core",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "1cc01b0a465fb3d50f054fb7b058af61158e30b56e9b5be2d3022c6caae1d942",
+          "afterSha256": "1cc01b0a465fb3d50f054fb7b058af61158e30b56e9b5be2d3022c6caae1d942",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "78fadc48cee60ba075d1af931b0a1a8d382b2ada081528bcf3269f3ec542760b",
+          "afterSha256": "78fadc48cee60ba075d1af931b0a1a8d382b2ada081528bcf3269f3ec542760b",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "民无信不立"
+          },
+          "canonicalMatch": {
+            "range": [302,32,37],
+            "quote": "民无信不立"
+          }
+        }
+      ],
+      "replacements": [],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 6,
+                  "top12": 6,
+                  "sameSourceAt40": 6,
+                  "sameIdentityAt12": 6
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-C07",
+      "pack": "core",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "b968e0de6c3235d3cb41285f5963a85544cee34014b8611484a2365a3c2767a0",
+          "afterSha256": "b968e0de6c3235d3cb41285f5963a85544cee34014b8611484a2365a3c2767a0",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "7822fdb1974379034a1b96aab4f6b81836d8d017f5d599c308de6b80dc687d15",
+          "afterSha256": "7822fdb1974379034a1b96aab4f6b81836d8d017f5d599c308de6b80dc687d15",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 1,
+                  "top12": 1,
+                  "sameSourceAt40": 1,
+                  "sameIdentityAt12": 1
+                },
+                {
+                  "index": 1,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-C08",
+      "pack": "core",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "53ead4e1f256e080a44a2e78f7de7d6acba30e82554d340658582281b2fcf5be",
+          "afterSha256": "53ead4e1f256e080a44a2e78f7de7d6acba30e82554d340658582281b2fcf5be",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "0619b90c4abcc5a7296874612ca7d4c213c6b1188bce21ad445ca13b52ca897e",
+          "afterSha256": "0619b90c4abcc5a7296874612ca7d4c213c6b1188bce21ad445ca13b52ca897e",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "core",
+            "kind": "quote",
+            "text": "刑人不在君侧"
+          },
+          "canonicalMatch": {
+            "range": [433,12,18],
+            "quote": "刑人不在君侧"
+          }
+        }
+      ],
+      "replacements": [],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": false,
+          "hit12": false,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "poolMiss",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-P02",
+      "pack": "poetry",
+      "layer": "open",
+      "after": {
+        "top40": {
+          "beforeSha256": "97829a4f6e96610ba4782038e5ab8ba5837cfadbd83ef43f14b4f6bcd6f4a27a",
+          "afterSha256": "97829a4f6e96610ba4782038e5ab8ba5837cfadbd83ef43f14b4f6bcd6f4a27a",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "b8196b8064f6dd152bcc3ff2f88865331347d31c8d58723c7479384b9d6aebb1",
+          "afterSha256": "b8196b8064f6dd152bcc3ff2f88865331347d31c8d58723c7479384b9d6aebb1",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [],
+      "skipped": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "王孙游兮不归，春草生兮萋萋。"
+          },
+          "reason": "no_complete_match_in_original_enabled_pack"
+        },
+        {
+          "ordinal": 2,
+          "cue": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "青青河畔草，绵绵思远道。"
+          },
+          "reason": "no_complete_match_in_original_enabled_pack"
+        }
+      ],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": false,
+          "hit12": false,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "poolMiss",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-P05",
+      "pack": "poetry",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "ec83cdeb5b5a9e102c887eac19b4bdd7c2c5479ce75c478bb1b2256f3672d4d2",
+          "afterSha256": "ec83cdeb5b5a9e102c887eac19b4bdd7c2c5479ce75c478bb1b2256f3672d4d2",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "983e35b62cca46c410a509929ec7ff1847e1374cf7d383bf1fbd537f984a25e6",
+          "afterSha256": "983e35b62cca46c410a509929ec7ff1847e1374cf7d383bf1fbd537f984a25e6",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [],
+      "skipped": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "蒹葭苍苍，白露为霜。"
+          },
+          "reason": "no_complete_match_in_original_enabled_pack"
+        }
+      ],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": false,
+          "hit12": false,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "poolMiss",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-P06",
+      "pack": "poetry",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "73db2088fe8c55e5891f517ecd2a17b6be306a2d01c534a0389a48f7ffd6e85a",
+          "afterSha256": "73db2088fe8c55e5891f517ecd2a17b6be306a2d01c534a0389a48f7ffd6e85a",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "347c7d4c6273e956e17ee77ca5119d5557ded37585b504cd652aa4e0da6f4d81",
+          "afterSha256": "347c7d4c6273e956e17ee77ca5119d5557ded37585b504cd652aa4e0da6f4d81",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [],
+      "skipped": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "我徂东山，慆慆不归。"
+          },
+          "reason": "no_complete_match_in_original_enabled_pack"
+        }
+      ],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": false,
+          "hit12": false,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "poolMiss",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    },
+    {
+      "id": "V3-P07",
+      "pack": "poetry",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "f0652dc7618cb87473b9eea4f9306e2a043975a49e96ffd3aaf760d6703152e8",
+          "afterSha256": "7b31ac04f1b745a0deb12ec63b99126dc99780ec409f70d18e2e158d128a5965",
+          "ordered": [
+            [814,0,67],
+            [847,0,51],
+            [795,0,263],
+            [848,0,89],
+            [849,0,68],
+            [815,0,76],
+            [845,0,56],
+            [850,0,158],
+            [851,0,95],
+            [179,0,344],
+            [843,0,67],
+            [852,0,95],
+            [853,0,60],
+            [854,0,360],
+            [855,0,61],
+            [856,0,360],
+            [857,0,75],
+            [858,0,360],
+            [859,0,51],
+            [860,0,59],
+            [861,0,71],
+            [862,0,343],
+            [841,0,67],
+            [863,0,26],
+            [864,0,134],
+            [865,0,241],
+            [866,0,103],
+            [867,0,139],
+            [868,0,101],
+            [869,0,157],
+            [870,0,101],
+            [871,0,140],
+            [872,0,67],
+            [873,0,139],
+            [874,0,81],
+            [875,0,70],
+            [876,0,25],
+            [877,0,141],
+            [878,0,51],
+            [879,0,356]
+          ]
+        },
+        "top12": {
+          "beforeSha256": "57c6f59670f6651206aaf66dfa046ee14e9a4544068ed193bce353cb6288fa91",
+          "afterSha256": "fbab466d9abb4e5823fc15924bea163acdb8cd56ce3d214b55f335b5ff32c5ef",
+          "ordered": [
+            [814,51,67],
+            [847,0,51],
+            [795,0,263],
+            [848,0,89],
+            [849,0,67],
+            [815,0,76],
+            [845,0,56],
+            [851,0,95],
+            [843,0,67],
+            [853,0,60],
+            [854,0,360],
+            [855,0,61]
+          ]
+        }
+      },
+      "existingAccepted": [],
+      "replacements": [
+        {
+          "ordinal": 1,
+          "original": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "老驥伏櫪，志在千里；烈士暮年，壯心不已。"
+          },
+          "replacement": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "老驥伏櫪，志在千里"
+          },
+          "completeCanonicalMatch": {
+            "range": [815,22,42],
+            "quote": "老骥伏枥，志在千里。\n烈士暮年，壮心不已"
+          },
+          "confirmation": {
+            "passedFirstReplay": true,
+            "final": true,
+            "promoted": {
+              "range": [815,22,31],
+              "quote": "老骥伏枥，志在千里"
+            }
+          },
+          "ranks": {
+            "before": {
+              "sourceTop40": null,
+              "sourceTop12": null,
+              "completeQuoteTop40": null,
+              "completeQuoteTop12": null
+            },
+            "after": {
+              "sourceTop40": 6,
+              "sourceTop12": 6,
+              "completeQuoteTop40": 6,
+              "completeQuoteTop12": 6
+            }
+          }
+        }
+      ],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": false,
+          "hit12": false,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "poolMiss",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 6,
+                  "top12": 6,
+                  "sameSourceAt40": 6,
+                  "sameIdentityAt12": 6
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": []
+      }
+    },
+    {
+      "id": "V3-P08",
+      "pack": "poetry",
+      "layer": "click",
+      "after": {
+        "top40": {
+          "beforeSha256": "597285703a07b864ced76a752ab68c8432861ec5d83873b9625a63aea1a19784",
+          "afterSha256": "597285703a07b864ced76a752ab68c8432861ec5d83873b9625a63aea1a19784",
+          "sameAsBefore": true
+        },
+        "top12": {
+          "beforeSha256": "153a8bbabda75316c7fbeea2b897a56134f98720986e31e5ac9a21f5b383f441",
+          "afterSha256": "153a8bbabda75316c7fbeea2b897a56134f98720986e31e5ac9a21f5b383f441",
+          "sameAsBefore": true
+        }
+      },
+      "existingAccepted": [
+        {
+          "ordinal": 1,
+          "cue": {
+            "pack": "poetry",
+            "kind": "quote",
+            "text": "海上生明月，天涯共此时。"
+          },
+          "canonicalMatch": {
+            "range": [813,0,12],
+            "quote": "海上生明月，天涯共此時。"
+          }
+        }
+      ],
+      "replacements": [],
+      "skipped": [],
+      "pointFallbackReason": null,
+      "protection": {
+        "acceptedCuesPreserved": true,
+        "noNewPriorQuoteWindow": true,
+        "before": [],
+        "after": []
+      },
+      "frozenRecall": {
+        "before": {
+          "hit40": true,
+          "hit12": true,
+          "groups": [
+            {
+              "index": 0,
+              "outcome": "hit12",
+              "alternatives": [
+                {
+                  "index": 0,
+                  "top40": 2,
+                  "top12": 2,
+                  "sameSourceAt40": 2,
+                  "sameIdentityAt12": 2
+                },
+                {
+                  "index": 1,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                },
+                {
+                  "index": 2,
+                  "top40": null,
+                  "top12": null,
+                  "sameSourceAt40": null,
+                  "sameIdentityAt12": null
+                }
+              ]
+            }
+          ]
+        },
+        "groupsRegressed": [],
+        "sameAfter": true
+      }
+    }
+  ]
+}
