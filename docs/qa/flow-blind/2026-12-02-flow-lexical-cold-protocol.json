@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "seed": "2026-12-02-flow-lexical-cold-protocol",
+  "exclusionFiles": [
+    {
+      "file": "2026-11-17-baseline-results.json",
+      "sha256": "a7cba5133b83393791a097cbb895eb6337211c5b74ec2248a8ba44ecc92ee256"
+    },
+    {
+      "file": "2026-11-17-poetry-fusion-regression.json",
+      "sha256": "2439d934e4993267f30284e88e1f48eb2b4a01aa7375432f97ba4e59969ae515"
+    },
+    {
+      "file": "2026-11-17-queries.json",
+      "sha256": "e25a8ab39417294cd30fa67e832a6d96e0855515e9343f095bf6fb811449d8dd"
+    },
+    {
+      "file": "2026-11-25-flow-recall-turns-review.json",
+      "sha256": "aadca45779bdd6abad67612d2959075692ffe51ed1acf07e81f23d68ed62ecca"
+    },
+    {
+      "file": "2026-11-25-plan-stability-contexts.json",
+      "sha256": "7a271b7ad04e28915917f296795543fca620b91fe395a8b57964964298454ac6"
+    },
+    {
+      "file": "2026-11-25-plan-stability-plans.json",
+      "sha256": "7627ba9492cc273ee995afcaf25a3ba6ca3be39ddf8bb0da6de3da161d4c71a7"
+    },
+    {
+      "file": "2026-11-25-plan-stability-review.json",
+      "sha256": "02af8e4c1bf7c98e5f7602f9f48b74e18471700f657051fc71ba6d44aa00b736"
+    },
+    {
+      "file": "2026-11-25-recall-live-plans.json",
+      "sha256": "b55ad21a2a8241beeb80edd6ac75823caa37fa6cd7a90ba264b0b124e21aa821"
+    },
+    {
+      "file": "2026-11-25-recall-v1.json",
+      "sha256": "9a18c21a78192c9e7cec3b15e4eb652ff825fa2212a8f95e50966d0aa61d9fb1"
+    },
+    {
+      "file": "2026-11-25-verified-branch-timings.json",
+      "sha256": "8bb63f9817ed51a218b95f46452d634bb4a4787ef318c7ce70f1d5ee19696759"
+    },
+    {
+      "file": "2026-11-26-batch2-blind-deck.json",
+      "sha256": "322c3ec21cc478265aa2b688286a54e9e63c16b66b5a7d533cb17c718874430f"
+    },
+    {
+      "file": "2026-11-26-batch2-blind-grades.json",
+      "sha256": "9819d4d2092c32de219e1e9e0269d13910f1fe9bb3a68529fdc274814be76ba5"
+    },
+    {
+      "file": "2026-11-26-batch2-calibration.json",
+      "sha256": "46f03895d267410da46e8518c82bf1d2e605ef445db6dae1b925db3dfa2ba7c6"
+    },
+    {
+      "file": "2026-11-26-batch2-fixed-points.json",
+      "sha256": "941b54fee7ce367d68a4edb5f3d4c770db5d886f696a1b2f72c6eb21aefcc22f"
+    },
+    {
+      "file": "2026-11-26-batch2-results.json",
+      "sha256": "5285bbedc814783129b12548f7b64f35f17ab0386a501a542c81ec1466fff70f"
+    },
+    {
+      "file": "2026-11-26-flow-quote-evidence-v18.json",
+      "sha256": "cf3c7f88e2835105d4e0c69897c17d19938f2f6000a9e44c8b681d8814b9a72a"
+    },
+    {
+      "file": "2026-11-26-flow-quote-evidence-v19.json",
+      "sha256": "93940589220f9bcd0bb5fc209a4a5cbd035d5e33aaae0abdfe1055921fff451f"
+    },
+    {
+      "file": "2026-11-26-flow-quote-evidence-v20.json",
+      "sha256": "8fc7e9bad90fd494c017e66a3c407cb50427646a2038595268c705cb52f5f076"
+    },
+    {
+      "file": "2026-11-26-plan-pairs-review.json",
+      "sha256": "f8be477a0f2a9b6c82a93b7b3ee5d7992384af28498a4ab1495f92094857c040"
+    },
+    {
+      "file": "2026-11-26-shortlist-replay-review.json",
+      "sha256": "a68505c1de532b2fd253f15fceec3e371f6954ae83105e01ebed0b143e187c8e"
+    },
+    {
+      "file": "2026-11-28-flow-poetry-blind-packet.json",
+      "sha256": "657ec38119b62a7fbd0270244f961f0990e2e28df38012f5327f11ff0f149843"
+    },
+    {
+      "file": "2026-11-29-beta-baseline.json",
+      "sha256": "b5bef1a5d7c29dfca94690557b55d8b0c993f60f5ad7f401bd4092d277cdb424"
+    },
+    {
+      "file": "2026-12-01-flow-literal-queries-v1.json",
+      "sha256": "d714e77f3587f2849f665a3789ae1a0638ad7aad294f9bcf592abe1628d3e125"
+    },
+    {
+      "file": "2026-12-01-flow-recall-holdout-v1.json",
+      "sha256": "fd86133ea91ebe77d096419a1eec56563a1bee636f190452d0ae00605c50c415"
+    },
+    {
+      "file": "2026-12-02-flow-planner-holdout-v3.json",
+      "sha256": "2cd2071bc872226af089d23a7afa6fbb0951d32e41c30d9d98b9269fa841fd98"
+    },
+    {
+      "file": "2026-12-02-flow-punctuation-holdout-v4.json",
+      "sha256": "1c2be6f9affd5f224f12cbb1aa45825f4e211a3d3858f08a855ed6a2a65786d7"
+    },
+    {
+      "file": "2026-12-02-flow-reader-quote-v5.json",
+      "sha256": "31a19bf76a9e1fc724068f6e09e5b95b5842d00bebd3b6d427df4083e5022b12"
+    },
+    {
+      "file": "2026-12-02-flow-reader-quote-v5b.json",
+      "sha256": "15a2564b0a1ad4c6ff4677439166c8bf0b47149bf85c61f6c907039334e10eeb"
+    },
+    {
+      "file": "2026-12-02-flow-semantic-holdout-v2.json",
+      "sha256": "b4935dd629d14c349819bd35de0e0553f757441355b25ef028836bbf34bf890c"
+    }
+  ],
+  "cases": [
+    {
+      "id": "LCX-C01",
+      "pack": "core",
+      "work": "仪礼",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "众主人不出"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-yili-13-31",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "a57b06bfece237a1487336d6c33adfe3260409d36d55e47fdb53b7963bd5c090",
+            "start": 8,
+            "end": 13,
+            "quote": "众主人不出"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C02",
+      "pack": "core",
+      "work": "春秋左传",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "衛孫良夫伐嗇咎如"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-chunqiu-zuozhuan-136-9",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "9142e5d6458afe57addc3d023838c6ce8931ce30f77a8fff7c4c24df09980036",
+            "start": 4,
+            "end": 12,
+            "quote": "卫孙良夫伐啬咎如"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C03",
+      "pack": "core",
+      "work": "诗经",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "于穆清庙",
+        "於穆清廟"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shijing-267-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "fe5d0054f1001193ca93ad22d1bad66e571f739c66d46e5d3222c22a9ef021a9",
+            "start": 0,
+            "end": 4,
+            "quote": "于穆清庙"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C04",
+      "pack": "core",
+      "work": "荀子",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "愚闇愚闇堕贤良"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-xunzi-26-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "0452abca91ed006211d3b110131c694a666993b10eb5497b78a9340abf1ebb7f",
+            "start": 8,
+            "end": 15,
+            "quote": "愚闇愚闇堕贤良"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C05",
+      "pack": "core",
+      "work": "周易",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "久非其位"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouyi-32-10",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "7ea29726327a689169ed28fd0706e6513292a0beb2545e05cdb636b95da78a56",
+            "start": 5,
+            "end": 9,
+            "quote": "久非其位"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C06",
+      "pack": "core",
+      "work": "韩非子",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "东阳河外不战而毕反为",
+        "東陽河外不戰而畢反為"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-hanfeizi-7-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "2aeeb6eb9aa38f41643e665b1aa8902da1347ae476e8db653d52fec0b1e50d8b",
+            "start": 0,
+            "end": 10,
+            "quote": "东阳河外不战而毕反为"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C07",
+      "pack": "core",
+      "work": "孟子",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "柳下惠不以三公易其介"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-11-27",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "0bdced05c6fb31b53321b33c71cb220e64d9abb3f4e00140918d96bc154298e4",
+            "start": 5,
+            "end": 15,
+            "quote": "柳下惠不以三公易其介"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C08",
+      "pack": "core",
+      "work": "礼记",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "士於君所言大夫"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-liji-11-28",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "b0e2d315e9665d9a64fecfbb63207f85d863f1f234649330a2542c852d55ca5a",
+            "start": 0,
+            "end": 7,
+            "quote": "士于君所言大夫"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C09",
+      "pack": "core",
+      "work": "墨子",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "是故子墨子言曰"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mozi-25-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "596acee49e5f158c21915fad18b7ebc274b0cff7f6d00dfc9f3a507dd6fd961a",
+            "start": 1,
+            "end": 8,
+            "quote": "是故子墨子言曰"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C10",
+      "pack": "core",
+      "work": "论语",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "色斯举矣"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-10-27",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "7c5f278fa377708e922b81beef75feeb18b738588d0dc9c0e684d88bed3d0992",
+            "start": 0,
+            "end": 4,
+            "quote": "色斯举矣"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C11",
+      "pack": "core",
+      "work": "周礼",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "下士一人"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhouli-5-44",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "395a8bd9b28145d88714fcaf3c2f68bbdca7047f9085a970b04f836d3ad785cc",
+            "start": 3,
+            "end": 7,
+            "quote": "下士一人"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C12",
+      "pack": "core",
+      "work": "中庸",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "人皆曰予知"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-zhongyong-1-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "145f288550c697b5086444a0893d429124e013e656aebd129a436d784cb09f9a",
+            "start": 4,
+            "end": 9,
+            "quote": "人皆曰予知"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C13",
+      "pack": "core",
+      "work": "尚书",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "予念我先神后之劳尔先"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-16-5",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "5422d6fc6af89753539674d9adb95c1cf3ea7de0763edd1de81974dc69f81bc4",
+            "start": 0,
+            "end": 10,
+            "quote": "予念我先神后之劳尔先"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-C14",
+      "pack": "core",
+      "work": "大学",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "惟命不於常"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-daxue-1-26",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "bc7c431ba8ad7a9c9795c6fdc073a4a9255ed717a1783d09ab6f7e8eb5f9b88f",
+            "start": 7,
+            "end": 12,
+            "quote": "惟命不于常"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P01",
+      "pack": "poetry",
+      "work": "b62688d05acfd3e54fc10f49eba00eb1",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "大雪天地閉"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-b62688d05acfd3e54fc10f49eba00eb1-0",
+            "corpusVersion": "poetry:dd25e5a3801bc62bf5458091",
+            "textHash": "1b9420e0b22bc4f3b1379716452c31d7b37db8002c7b6348be8df520af66a8ec",
+            "start": 0,
+            "end": 5,
+            "quote": "大雪天地閉"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P02",
+      "pack": "poetry",
+      "work": "4c0ae1d40d8b9c77cd6cfb882780f810",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "風悲畫角"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-4c0ae1d40d8b9c77cd6cfb882780f810-0",
+            "corpusVersion": "poetry:3159d9a4388659a5ee59cd56",
+            "textHash": "c9b4cfedca1d1488cbec3c59eca725c328768c07eb2751fff992c76c248382f0",
+            "start": 0,
+            "end": 4,
+            "quote": "风悲画角"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P03",
+      "pack": "poetry",
+      "work": "7539fe988f080a5b02980191f787a17c",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "旧时月色",
+        "舊時月色"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-7539fe988f080a5b02980191f787a17c-0",
+            "corpusVersion": "poetry:9dc999a54e287afbb181b871",
+            "textHash": "3aad25205476fd3bdb6ccca270fe4c0a67b152b90c430a3d9573f9128ed93f8f",
+            "start": 0,
+            "end": 4,
+            "quote": "旧时月色"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P04",
+      "pack": "poetry",
+      "work": "9bf88f2c31791d88971667993b4d16a2",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "洛陽女兒對門居"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-9bf88f2c31791d88971667993b4d16a2-0",
+            "corpusVersion": "poetry:9336202329017c49f5dfe75c",
+            "textHash": "8df6d13f4e7ca80fdf1efa7e7f17ae650923b81fc502ff03bd7bcae8efabd6fa",
+            "start": 0,
+            "end": 7,
+            "quote": "洛陽女兒對門居"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P05",
+      "pack": "poetry",
+      "work": "58e56121714f7fd9ef2ff11e9afe5e45",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "移舟泊煙渚"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+            "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+            "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+            "start": 0,
+            "end": 5,
+            "quote": "移舟泊煙渚"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P06",
+      "pack": "poetry",
+      "work": "149d4037dbeb4fb200073230480b5aa4",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "牛渚天门险",
+        "牛渚天門險"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-149d4037dbeb4fb200073230480b5aa4-0",
+            "corpusVersion": "poetry:bd220db2328b4f1c39dcfc25",
+            "textHash": "d054a8a614a3f9ff0322232b90218005e6e8c6ee71350f7195d98c8c5f41cb70",
+            "start": 0,
+            "end": 5,
+            "quote": "牛渚天门险"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P07",
+      "pack": "poetry",
+      "work": "78526f671da2e31f51b63d609fb7f175",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "自天飞下九龙涎"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-78526f671da2e31f51b63d609fb7f175-0",
+            "corpusVersion": "poetry:593e1c6428f2b47319113167",
+            "textHash": "c4c6834498d24ec5cb02f36065e3809fc855708fa2f6b8578f632cdafa2c9cfa",
+            "start": 0,
+            "end": 7,
+            "quote": "自天飞下九龙涎"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P08",
+      "pack": "poetry",
+      "work": "20aa651d6cf87460bf63497a31ecb6b9",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "traditional",
+      "terms": [
+        "遙夜亭皋閑信步"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-20aa651d6cf87460bf63497a31ecb6b9-0",
+            "corpusVersion": "poetry:9a3962fbd6cb047215dbdb3f",
+            "textHash": "33de2f2f7e7e8f5e1bd78a4d574f6cfd65400015cfc8f9ff43a88b82c98e016e",
+            "start": 0,
+            "end": 7,
+            "quote": "遥夜亭皋闲信步"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P09",
+      "pack": "poetry",
+      "work": "74cb063d0ad4c0d67b09a4f57f49289e",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "mixed",
+      "terms": [
+        "候馆梅残",
+        "候舘梅殘"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-74cb063d0ad4c0d67b09a4f57f49289e-0",
+            "corpusVersion": "poetry:90287a0b3a95e3462938455e",
+            "textHash": "bd889c131887adbb8cb1f7e9448aabbe7df836d2adce5fed722e4a34b886e37d",
+            "start": 0,
+            "end": 4,
+            "quote": "候馆梅残"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "LCX-P10",
+      "pack": "poetry",
+      "work": "dcc9c58ee0d146bc5bcad44258463d10",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "mode": "canonical",
+      "terms": [
+        "浮雲終日行"
+      ],
+      "focus": "核对原句所在段落。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-dcc9c58ee0d146bc5bcad44258463d10-0",
+            "corpusVersion": "poetry:20f4933349d7491c7ec33dc8",
+            "textHash": "413ffb6f4cd8e7c4c4a9c37c7abd616140bb8bd82439dfe7d041d079c579ed21",
+            "start": 0,
+            "end": 5,
+            "quote": "浮雲終日行"
+          }
+        ]
+      ]
+    }
+  ]
+}
