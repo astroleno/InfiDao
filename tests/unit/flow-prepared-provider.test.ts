@@ -203,3 +203,24 @@ test('a visible paragraph, cancellation or budget denial prevents a blind foregr
     expect(f.next).toHaveBeenCalledTimes(1);
   }
 });
+
+test('warm a pinned quote during explanation exactly once, never after a change of path', async () => {
+  const warm = jest.fn(async (_batch: BrowserFlowBatch, _current: () => boolean) => {});
+  for (const cancel of [true, false]) {
+    const f = fixture(), provider = withPreparedContinuation(f.raw, Date.now, warm);
+    provider.prepareNext(input);
+    const emit = (f.next.mock.calls[0] as unknown as [unknown, { onEvent: Function }])[1].onEvent;
+    const partial = { ...batch, frames: [{ ...batch.frames[0]!, ready: false }] };
+    emit({ type: 'head', requestId: 'preparing', chain: partial });
+    if (cancel) provider.cancelPreparation();
+    await Promise.resolve();
+    if (cancel) { expect(warm).not.toHaveBeenCalled(); continue; }
+    expect(warm).toHaveBeenCalledWith(partial, expect.any(Function));
+    emit({ type: 'frame', requestId: 'preparing', chain: batch });
+    f.resolve(batch);
+    await Promise.resolve(); await Promise.resolve();
+    expect(warm).toHaveBeenCalledTimes(1);
+    provider.cancelPreparation();
+    expect(warm.mock.calls[0]![1]()).toBe(false);
+  }
+});

@@ -9,14 +9,15 @@ import { activeAdjacentPoetryPassages, activePoetryPassage } from '@/lib/content
 import { flowJson, flowModelConfig } from "./model";
 import { reviewRelations } from "./relations";
 import { linkSurfaces } from "./anchors";
-import { lexicalBreaks, selectedLexeme, planLexeme, planAnchor } from "./lexemes";
+import { classicalBreaks, lexicalBreaks, selectedLexeme, planLexeme, planAnchor } from "./lexemes";
 import { measureFlowPhase, withFlowTimings, recordFlowCounts } from './timings';
 import { reserveFlowModels } from './model-budget';
 import { compactCandidates, comparePoemExcerpts, familyDecisionGuidance, quotationKey, repeatsQuotation, planningScope, planningScopeGuidance, unreadPoemExcerpt, type CandidateRange } from './context';
 import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { SemanticEntry } from './semantic-index';
-import { framesThrough, recentReadingsFor } from './reading-history';
+import { contextForTurn, followWord, framesThrough, recentReadingsFor } from './reading-history';
 import { poemEvidenceFor } from './poem-evidence';
+import { linkedReading } from './reading-links';
 import { OPENING_QUOTE } from './opening';
 import { completeOpening, isOpeningSource, openingLink, OPENING_EDITION } from './curated-opening';
 import { applyOpenSeedQuote, resolveOpenSeedQuote } from './open-seed-quote';
@@ -95,7 +96,7 @@ function frameFrom(passage: PassageRecord, quote: string, meaning: string, ordin
   return { id, ordinal, sourceId: passage.id, corpusVersion: passage.corpusVersion, textHash: passage.textHash,
     quote, ...checkedQuote(passage, quote, quoteStart), source: passage.source, chapterLabel: passage.chapter,
     ...(passage.work ? { work: passage.work } : {}),
-    fullText: passage.text, lexicalBreaks: (passage as PassageRecord & { lexicalBreaks?: number[] }).lexicalBreaks || lexicalBreaks(passage.text),
+    fullText: passage.text, lexicalBreaks: classicalBreaks(passage.text, (passage as PassageRecord & { lexicalBreaks?: number[] }).lexicalBreaks),
     meaning, reflection: '', reflectionSpans: [], anchors: [], provenance: "model", ready: false };
 }
 
@@ -150,6 +151,7 @@ quote 必须是候选 text 的逐字连续子串（含原标点），2–80 字�
 初稿省略 knowledge；独立核验者依据原文和 readingContext 形成最终义项、主题与联系说明，避免两次生成同一说明。若预备入口，仍给 topics 与 relationType，单独说明该入口到 target 的关系，不能用本段来路关系替代。
 每个入口都要单独兑现 direction：若方向是公正、是非或维护边界，target 原义不能只有反省自己、增加实绩或争取认可。对照关系要在方向中说清，无法成立就省略该入口。单字 label 不得从完整词里拆出另一种意思（例如“回报”中的“报”须按当前词义理解）。用户被冒功而生气，不代表嫉妒他人获认可或自身不够好；短解不得补写未经提供的心理动机。
 recentReadings 是这条来路最近已读的原文与短解。新节点要增加一个有原义支持的区别、条件、代价或可行理解；不能换句经文又重说相同建议。换人物、换故事再讲同一个原则不算推进。先比较来路已讲明的主张，再挑能补充未讲条件、冲突或代价的候选；必要时在同章选另一句展开这些差别。reflection 只展开新增的理解，已经讲过的建议直接省略，不以复述来路或再给同一建议凑字数。主动点词后优先推进该词的具体问题，不在每段重复原处境。引用来路中的词须明确它属于来路，不声称新引文也含该词。
+readingContext.trail.words 是读者实际点过的词，末尾的词优先。接续时从最后读到的原句往前走，不要每次都退回最初点词处。出现 firstFocus 时，可以在新原文确有根据、能照亮最初疑问的另一面时轻轻回望一次。无关就略过，不要复述路径、代读者下结论或臆测心情。
 若给出 head，第一段必须严格保留 head.sourceId 和 head.quote。后续尽量提供不同典籍、不同观察角度。
 返回 JSON {"frames":[{"sourceId":"候选ID","quote":"原文子串","meaning":"原义","reflection":"仅说明本句新增的具体理解","relevance":0.9,"anchors":[]}]}。若确需预备关联词，anchors 每项为 {"surface":"meaning","label":"原样出现的词","sense":"此处义项","direction":"具体关联","terms":["古典检索词"],"topics":["具体主题"],"relationType":"related","target":{"sourceId":"另一个候选ID","quote":"其原文子串","meaning":"其原义"}}。`;
 
@@ -418,6 +420,55 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         return;
       }
     }
+    // An edition-specific, server-owned reading can cross to another authored passage
+    // without reserving model calls. Personal, rebased and partial readings
+    // keep their own planner. Never replace a visible head or a reviewed link.
+    const source = request.op === 'branch' && !state && !anchor && lexical && !request.selection?.surface &&
+      (!request.anchorId || request.anchorId === lexical.id) ? parentFrame :
+      request.op === 'next' && !head ? state?.chain.frames.at(-1) : undefined;
+    const from = request.op === 'branch' ? parent : state;
+    if (source?.ready && from?.chain.graph && !seed && request.seed === undefined && !from.chain.seed &&
+        from.chain.version.endsWith(':' + OPENING_EDITION) && !scope.unavailable.length && scope.packIds.length === 1 &&
+        scope.packIds[0] === 'core' && from.chain.contentScope?.fingerprint === scope.fingerprint && !reused) {
+      const prior = inheritedQuotes ?? await precedingQuotes(from, owner, store, source);
+      const link = linkedReading(source, lexical, [...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
+      if (link) {
+        const frame = frameFrom(link.target, link.quote, link.meaning, state ? source.ordinal + 1 : 1);
+        frame.provenance = 'curated';
+        frame.ready = true;
+        frame.reflection = link.reflection;
+        frame.reflectionSpans = [{ text: link.reflection }];
+        frame.textBreaks = { meaning: lexicalBreaks(frame.meaning), reflection: lexicalBreaks(frame.reflection) };
+        assertCurrent();
+        const terms = link.quote.split(/[，。！？、；：“”]/u).filter(term => term.length > 1).slice(0, 5);
+        let complete: FlowChain;
+        if (state) {
+          const cursor = state.chain.cursor;
+          state.nodes[frame.id] = frame;
+          if (!state.seen.includes(frame.sourceId)) state.seen.push(frame.sourceId);
+          const nodes = Object.keys(state.nodes);
+          while (nodes.length > 64) delete state.nodes[nodes.shift()!];
+          state.terms = terms;
+          state.chain = { ...state.chain, frames: [frame], cursor: randomUUID(), exhausted: false };
+          complete = await store.commitComplete(owner, lease, state, cursor, undefined, signal);
+        } else {
+          const word = lexical!;
+          const chain: FlowChain = { ...from.chain, chainId: randomUUID(), parentChainId: from.chain.chainId,
+            entry: { fromFrameId: source.id, anchorId: word.id, label: word.label },
+            focus: link.reflection, frames: [frame], cursor: randomUUID(), exhausted: false };
+          complete = await store.commitOpening(owner, lease, { owner, chain, updated: Date.now(), generationKey: operationKey,
+            terms, seen: [frame.sourceId], branches: {}, nodes: { [frame.id]: frame },
+            fromQuote: source.quote, trail: followWord(from, word.label), priorQuotes: prior.quotes, priorQuotesComplete: prior.complete,
+            recentReadings: inheritedReadings ?? await recentReadingsFor(from, owner, store, source),
+            readingContext: { word: word.label, surface: 'quote', source: source.source, quote: source.quote,
+              before: source.fullText.slice(Math.max(0, word.start - 60), word.start), after: source.fullText.slice(word.end, word.end + 60) },
+          }, signal, { id: from.chain.chainId, edge: source.id + ':' + word.id + ':scope:' + scope.fingerprint + ':prompt:' + FLOW_PROMPT_VERSION });
+        }
+        emit({ type: 'frame', requestId: request.requestId, chain: complete });
+        emit({ type: 'done', requestId: request.requestId, chain: clone(complete) });
+        return;
+      }
+    }
     // Completed replays return above. New work needs generation + review,
     // and one planning call only when no stored plan/anchor is available.
     const needsPlan = !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
@@ -433,7 +484,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       let poetrySelection: PoetrySelection | undefined;
       if (parent && parentFrame && !request.rebaseFrom) {
         const plan = reused?.plan || (anchor && !parentScopeChanged ? anchor : await measureFlowPhase('plan', () => request.selection ?
-          planLexeme(parentFrame!, request.selection, parent!.chain.focus, signal, scope.packIds) :
+          planLexeme(parentFrame!, request.selection, parent!.chain.focus, signal, scope.packIds, priorQuotes.slice(-5)) :
           planAnchor(parentFrame!, anchor!, parent!.chain.focus, signal, scope.packIds)));
         if (!reused && signature && version) pendingVerifiedBranch = { signature, version,
           plan: { sense: plan.sense, direction: plan.direction, terms: plan.terms } };
@@ -480,6 +531,8 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       state = { owner, terms, seen: [], nodes: head ? { [head.id]: head } : {}, branches: {}, updated: Date.now(), generationKey: operationKey, recentReadings,
         ...(pendingVerifiedBranch ? { pendingVerifiedBranch } : {}),
         ...(poetrySelection ? { poetrySelection } : {}),
+        ...(parent && request.op === 'branch' && readingContext && request.seed === undefined && !parentScopeChanged
+          ? { trail: followWord(parent, readingContext.word) } : {}),
         ...(previous ? { priorQuotesComplete: previous.complete } : request.rebaseFrom ? { priorQuotesComplete: false } : {}),
         ...(fromQuote ? { fromQuote } : {}), ...(priorQuotes.length ? { priorQuotes } : {}), ...(readingContext ? { readingContext } : {}),
         chain: { chainId: randomUUID(), version: parent?.chain.version || [FLOW_VERSION, FLOW_PROMPT_VERSION, (await flowCorpus())[0]?.corpusVersion || 'unknown', flowModelConfig().model].join(':'),
@@ -505,7 +558,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       else if (request.op === 'open' && request.chainId && origin && state.chain.parentChainId) excluded.add(origin.sourceId);
     }
     const semantics = reservation.semantics.filter(entry => entry.contentScope ? entry.contentScope === scope.fingerprint : scope.packIds.length === 1);
-    const inherited = graph ? (continuing ? recentReadings.map(reading => reading.quote) : []) : state.priorQuotes || [];
+    const inherited = graph && !continuing ? [] : [...(state.priorQuotes || []), ...recentReadings.map(reading => reading.quote)];
     const previousQuotes = [...new Set([...inherited, state.fromQuote, ...completedFrames.map(frame => frame.quote), ...(reservation.declined ?? [])]
       .filter((quote): quote is string => Boolean(quote)))];
     const { recalled, samePoem, quoteRange, seedQuote, word } = await measureFlowPhase('retrieve', async () => {
@@ -564,7 +617,14 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       if (!head && !origin && !state!.initial && state!.readingContext?.surface === 'quote' && request.op !== 'next' &&
           !request.rebaseFrom && !parentScopeChanged && !scope.unavailable.length && scope.packIds.includes('core')) {
         const avoid = graph ? [...previousQuotes, ...(state!.priorQuotes || [])] : previousQuotes;
-        return { recalled: baseline, word: await wordEvidenceFor(state!.readingContext, scope, excluded, avoid),
+        const word = await wordEvidenceFor(state!.readingContext, scope, excluded, avoid);
+        if (!word.reference && parentFrame && lexical) {
+          const link = linkedReading(parentFrame, lexical, avoid, await flowCorpus());
+          if (link && link.target.corpusVersion === scope.versions.core && !excluded.has(link.target.id)) {
+            word.reference = { sourceId: link.target.id, passage: link.target, phrase: link.quote };
+          }
+        }
+        return { recalled: baseline, word,
           samePoem: undefined, quoteRange: undefined, seedQuote: undefined };
       }
       const initialOpen = !head && !request.chainId && request.op === 'open' && !request.restartFrom && !request.rebaseFrom &&
@@ -602,14 +662,15 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     // Preserve the original plan on the chain. Only the current next step
     // narrows its focus to the last completed reading.
     const focus = continuing && recentReadings.length
-      ? state.chain.focus + '\n沿此意继续，紧接最近一段中的具体意象、做法或疑问，再多走一步。可补足条件、转换视角或提出对照。仅仅同题、同字或换句话重讲都不算接续。'
+      ? (last?.provenance === 'curated' && last.ordinal > 1 ? last.reflection : state.chain.focus) + '\n沿此意继续，紧接最近一段中的具体意象、做法或疑问，再多走一步。可补足条件、转换视角或提出对照。仅仅同题、同字或换句话重讲都不算接续。'
       : state.chain.focus;
+    const turn = contextForTurn(state, continuing, nextOrdinal);
     const { parsed, verified } = candidates.length ? await measureFlowPhase('generate', () => generateNode({
       // Keep the original seed in the public chain, but do not let it replace
       // the reader's current word as the model's question on later branches.
       seed: state!.readingContext ? '' : state!.chain.seed, focus, head: head ? { sourceId: head.sourceId, quote: head.quote } : null,
       ...(graph ? { graph: true, visitedQuotes: state!.priorQuotes || [] } : {}),
-      ...(state!.readingContext ? { readingContext: state!.readingContext } : {}),
+      ...(turn ? { readingContext: turn } : {}),
       ...(recentReadings.length ? { recentReadings } : {}),
       avoidQuote: state!.fromQuote || null,
       avoidQuotes: [...new Set(previousQuotes.flatMap(quotationSpellings))],
@@ -634,7 +695,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       assertCurrent();
       emit({ type: first ? 'head' : 'progress', requestId: request.requestId, chain: clone(state.chain) });
     };
-    const reviewed = await measureFlowPhase('review', () => reviewRelations(verified, state!.chain.seed, focus, candidates, signal, state!.readingContext, publish, recentReadings));
+    const reviewed = await measureFlowPhase('review', () => reviewRelations(verified, state!.chain.seed, focus, candidates, signal, turn, publish, recentReadings));
     const frames = reviewed.slice(0, 1);
     recordFlowCounts({ accepted: frames.length });
     if (frames.some(repeated)) throw new FlowError('RELATION_UNVERIFIED', '这次接续与已读经文重复，可以换一个词继续。', 422);

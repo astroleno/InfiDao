@@ -70,14 +70,8 @@ test.each([0,1,5,7,11,13,17,19,23,25,29])('word at %i delivers a verified passag
     expect.objectContaining({ word: OPENING_QUOTE[start], surface: 'quote' }), expect.any(Function), expect.anything());
 });
 
-test('the saved cursor continues into a normal reviewed reading without repeating the opening', async () => {
+test('the opening cursor follows the actual next sentence without waiting for a model', async () => {
   const owner = randomUUID(), chain = await open(owner), events: FlowEvent[] = [];
-  jest.mocked(flowJson).mockImplementationOnce(async (_system, input) => {
-    const { candidates } = input as { candidates: Array<{ sourceId: string; text: string }> };
-    const next = candidates.find(row => row.sourceId !== chain.frames[0]!.sourceId && row.text.length >= 10)!;
-    return { frames: [{ sourceId: next.sourceId, quote: next.text.slice(0, 10),
-      reflection: '再看这段原文的次序。', meaning: '', relevance: .95, anchors: [] }] };
-  });
   await withFlowModelBudget(budget, () => runFlow({ op: 'next', requestId: randomUUID(), chainId: chain.chainId,
     cursor: chain.cursor!, graph: true }, owner, signal, event => events.push(event)));
   const last = events.at(-1);
@@ -85,8 +79,9 @@ test('the saved cursor continues into a normal reviewed reading without repeatin
   expect(last.chain.chainId).toBe(chain.chainId);
   expect(last.chain.cursor).not.toBe(chain.cursor);
   expect(last.chain.frames[0]).toMatchObject({ ordinal: 2, ready: true });
-  expect(last.chain.frames[0]!.quote).not.toBe(OPENING_QUOTE);
-  expect(reviewRelations).toHaveBeenCalledTimes(1);
+  expect(last.chain.frames[0]!.quote).toBe('物有本末，事有终始。知所先后，则近道矣。');
+  expect(reviewRelations).not.toHaveBeenCalled();
+  expect(budget.reserveModels).not.toHaveBeenCalled();
 });
 
 test('missing or stale sources cannot pin a quotation, and ordinary words still plan', async () => {
@@ -97,7 +92,7 @@ test('missing or stale sources cannot pin a quotation, and ordinary words still 
   expect(openingLink({ ...frame, textHash: 'changed' }, word, rows)).toBeUndefined();
   jest.mocked(flowJson).mockRejectedValueOnce(new Error('planner'));
   await expect(withFlowModelBudget(budget, () => runFlow({ op: 'branch', requestId: randomUUID(), chainId: chain.chainId, fromFrameId: frame.id,
-    selection: { start: 2, end: 4, textHash: frame.textHash, corpusVersion: frame.corpusVersion } }, owner, signal, () => {})))
+    selection: { start: 10, end: 11, textHash: frame.textHash, corpusVersion: frame.corpusVersion } }, owner, signal, () => {})))
     .rejects.toThrow('planner');
   expect(budget.reserveModels).toHaveBeenCalledWith(3);
 });

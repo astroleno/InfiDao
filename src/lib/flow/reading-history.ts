@@ -1,4 +1,4 @@
-import { FlowError, type FlowFrame } from './contracts';
+import { FlowError, type FlowFrame, type FlowReadingContext } from './contracts';
 import type { FlowSessionStore, StoredChain } from './session-store';
 
 export type RecentReading = { source: string; quote: string; reflection: string };
@@ -78,4 +78,28 @@ export async function recentReadingsFor(state: StoredChain, owner: string, store
     }
   }
   return retainRecentReadings([...inherited, ...groups.flat()]);
+}
+
+
+// Keep the angle of the first question, not a growing copy of the conversation.
+// A change of seed starts its own reading. Automatic continuations never append
+// a word the reader did not choose.
+export type ReadingTrail = { words: string[]; firstFocus?: string };
+
+export function followWord(parent: StoredChain, word: string): ReadingTrail {
+  const firstFocus = parent.trail?.firstFocus ?? (parent.chain.seed && !parent.chain.parentChainId &&
+    !parent.readingContext ? bounded(parent.chain.focus, 100) : undefined);
+  const prior = parent.trail?.words ?? (parent.readingContext ? [parent.readingContext.word] : []);
+  return { words: [...prior, bounded(word, 24)].slice(-6), ...(firstFocus ? { firstFocus } : {}) };
+}
+
+export function contextForTurn(state: StoredChain, continuing: boolean, ordinal: number): FlowReadingContext | undefined {
+  const context = state.readingContext, trail = state.trail;
+  if (!context || !trail) return context;
+  // Only a quiet turn between taps can recall the starting question. Keep
+  // retrieval focused on the latest choice, and avoid repeating it every turn.
+  const count = (state.priorQuotes?.length ?? 0) + ordinal - 1;
+  const echo = continuing && count >= 3 && count % 4 === 3 && state.chain.seed && trail.firstFocus;
+  if (!echo && trail.words.length < 2) return context;
+  return { ...context, trail: { words: trail.words, ...(echo ? { firstFocus: echo } : {}) } };
 }

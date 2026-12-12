@@ -9,6 +9,7 @@ import { activePoetryPassage, poetryPassage, searchPoetry } from '@/lib/content/
 import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { FlowFrame, FlowReadingContext } from './contracts';
 import { planningScope, planningScopeGuidance, repeatsQuotation, unreadPoemExcerpt } from './context';
+import { linkedReading } from './reading-links';
 import { readingReferences, wordReference, type WordEvidence } from './word-evidence';
 
 let rawCorpusPromise: Promise<PassageRecord[]> | undefined;
@@ -178,6 +179,14 @@ export async function continuationEvidence(last: FlowFrame, scope: ContentScope,
   for (const ref of readingReferences(last.quote)) {
     const passage = await findFlowPassage(ref.sourceId);
     if (passage && usable(passage, ref.phrase)) return { reference: { ...ref, passage } };
+  }
+  // Personal readings may borrow a checked source, never its authored
+  // explanation. The reader's own question still drives generation and review.
+  if (scope.packIds.includes('core')) {
+    const link = linkedReading(last, undefined, avoid, await flowCorpus());
+    if (link && usable(link.target, link.quote)) {
+      return { reference: { sourceId: link.target.id, passage: link.target, phrase: link.quote } };
+    }
   }
   // A reviewed topic can point beyond the initial pool. Require a literal
   // phrase on both sides, not just an abstract theme in the explanation.

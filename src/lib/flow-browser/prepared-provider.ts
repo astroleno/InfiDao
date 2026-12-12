@@ -90,9 +90,22 @@ export function withPreparedContinuation(provider: RemoteFlowProvider, now = Dat
     const forward = (event: FlowEvent) => {
       if (listener?.onEvent) listener.onEvent({ ...structuredClone(event), requestId: listener.requestId || event.requestId });
     };
+    // The server pins the original quotation before the gloss is ready.
+    // Fetch its glyphs once, without rendering an unfinished explanation.
+    let warmed: string | undefined;
+    const warmCurrent = (chain: BrowserFlowBatch) => {
+      const current = () => slot === pending && keyOf(input) === key;
+      const quote = chain.frames[0]?.quote;
+      if (!warm || !quote || quote === warmed || chain.chainId !== input.chainId || !current()) return;
+      warmed = quote;
+      void warm(chain, current).catch(() => {});
+    };
     const request = provider.next({ ...input, prefetch: true }, { onEvent(event) {
       if (!['head', 'progress', 'frame'].includes(event.type)) return;
       progress = structuredClone(event);
+      if (event.type === 'head' || event.type === 'frame' || (event.type === 'progress' && !warmed)) {
+        queueMicrotask(() => warmCurrent(event.chain));
+      }
       forward(event);
     } });
     const task = Object.assign(request.then(chain => {
@@ -109,8 +122,7 @@ export function withPreparedContinuation(provider: RemoteFlowProvider, now = Dat
     // second is delivered on demand.
     void task.then(chain => {
       pending.finished = true;
-      const current = () => slot === pending && keyOf(input) === key;
-      if (warm && chain.frames.length && current()) void warm(chain, current).catch(() => {});
+      warmCurrent(chain);
     }, error => {
       // A failed background stream may have produced a partial paragraph.
       // Do not replay it to a reader arriving after the failure.

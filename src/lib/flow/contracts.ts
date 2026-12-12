@@ -2,7 +2,7 @@ import { z } from "zod";
 import { contentPackIdsSchema, type ContentScope, type WorkReference } from '@/lib/content/contracts';
 
 export const FLOW_VERSION = "flow-v1";
-export const FLOW_PROMPT_VERSION = "connected-text-v17-source-stance";
+export const FLOW_PROMPT_VERSION = "connected-text-v18-reading-trail";
 export const flowRelationTypeSchema = z.enum(['related', 'similar', 'contrast', 'elaboration', 'application', 'cause']);
 export type FlowRelationType = z.infer<typeof flowRelationTypeSchema>;
 export const flowKnowledgeSchema = z.object({
@@ -53,6 +53,7 @@ export const flowRequestSchema = z.object({
 export type FlowRequest = z.infer<typeof flowRequestSchema>;
 
 export interface FlowReadingContext {
+  trail?: { words: string[]; firstFocus?: string };
   word: string;
   surface: 'quote' | 'meaning' | 'reflection';
   source: string;

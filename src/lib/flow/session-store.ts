@@ -1,6 +1,6 @@
 import { FlowError, type FlowChain, type FlowFrame, type FlowReadingContext } from './contracts';
 import { retainSemantics, type SemanticEntry } from './semantic-index';
-import type { RecentReading } from './reading-history';
+import type { RecentReading, ReadingTrail } from './reading-history';
 import type { VerifiedBranch, VerifiedBranchDraft } from './verified-branch';
 import type { WorkReference } from '@/lib/content/contracts';
 
@@ -19,6 +19,7 @@ export type StoredChain = {
   readingContext?: FlowReadingContext;
   poetrySelection?: PoetrySelection;
   recentReadings?: RecentReading[];
+  trail?: ReadingTrail;
   pendingVerifiedBranch?: VerifiedBranchDraft;
 };
 export type OperationLease = { key: string; holder: string; version: number; expiresAt: number };
@@ -69,6 +70,17 @@ export class MemoryDocumentBackend implements AtomicDocumentBackend {
     return 'ok';
   }
   clear() { this.documents.clear(); }
+}
+
+type ParentEdge = { id: string; edge: string };
+
+function connectParent(document: SessionDocument, owner: string, parent: ParentEdge, chainId: string, now: number) {
+  const ancestor = document.chains[parent.id];
+  if (!ancestor || ancestor.owner !== owner) throw expired();
+  const mapped = ancestor.branches[parent.edge];
+  if (mapped && mapped !== chainId) throw new FlowError('BRANCH_CHANGED', '这处联系已经展开，请返回后重试。', 409);
+  ancestor.branches[parent.edge] = chainId;
+  ancestor.updated = now;
 }
 
 export function createSessionStore(backend: AtomicDocumentBackend, options: { createId: () => string; prefix?: string; leaseMs?: number } ) {
@@ -137,15 +149,16 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
           ...(input.includeVerifiedBranches && !chain ? { verifiedBranches: clone(document.verifiedBranches || []) } : {}) };
       });
     },
-    // The editorial opening has no draft. Persist the complete chain and
+    // An editorial reading has no draft. Persist the complete chain and
     // its replay result together, without a second round trip through Redis.
-    commitOpening(owner: string, lease: OperationLease, state: StoredChain, signal: AbortSignal) {
+    commitOpening(owner: string, lease: OperationLease, state: StoredChain, signal: AbortSignal, parent?: ParentEdge) {
       return mutate(owner, (document, now) => {
         const operation = document.operations[lease.key]!;
         const { chain } = state;
-        if (!lease.key.startsWith('open:') || lease.key !== state.generationKey || state.owner !== owner ||
-            chain.parentChainId || chain.seed || chain.frames.length !== 1 || !chain.frames[0]?.ready ||
+        if (!lease.key.startsWith(parent ? 'branch:' : 'open:') || lease.key !== state.generationKey || state.owner !== owner ||
+            chain.parentChainId !== (parent?.id ?? null) || chain.seed || chain.frames.length !== 1 || !chain.frames[0]?.ready ||
             chain.frames[0].provenance !== 'curated' || operation.chainId || document.chains[chain.chainId]) throw expired();
+        if (parent) connectParent(document, owner, parent, chain.chainId, now);
         document.chains[chain.chainId] = { ...state, initial: chain, updated: now };
         operation.result = chain;
         operation.chainId = chain.chainId;
@@ -154,17 +167,10 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
         return clone(chain);
       }, lease, signal);
     },
-    commitHead(owner: string, lease: OperationLease, state: StoredChain, parent?: { id: string; edge: string }) {
+    commitHead(owner: string, lease: OperationLease, state: StoredChain, parent?: ParentEdge) {
       return mutate(owner, (document, now) => {
         if (state.owner !== owner) throw expired();
-        if (parent) {
-          const ancestor = document.chains[parent.id];
-          if (!ancestor || ancestor.owner !== owner) throw expired();
-          const mapped = ancestor.branches[parent.edge];
-          if (mapped && mapped !== state.chain.chainId) throw new FlowError('BRANCH_CHANGED', '这处联系已经展开，请返回后重试。', 409);
-          ancestor.branches[parent.edge] = state.chain.chainId;
-          ancestor.updated = now;
-        }
+        if (parent) connectParent(document, owner, parent, state.chain.chainId, now);
         const existing = document.chains[state.chain.chainId];
         const saved = { ...clone(state), branches: { ...state.branches, ...existing?.branches }, updated: now };
         document.chains[state.chain.chainId] = saved;

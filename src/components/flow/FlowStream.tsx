@@ -1085,7 +1085,10 @@ export function FlowStream(props: Props) {
     const cursor = props.entries.at(-1);
     const key = cursor ? entryKey(cursor) : '';
     const gap = tail.bottom - top - panel.clientHeight * .82;
-    if (gap < panel.clientHeight * .6 && preparedAt.current !== key) {
+    // Someone actively scrolling reaches the last line much sooner than
+    // the automatic drift. Keep the same one-request limit per cursor.
+    const prepareDistance = intended.current ? 1 : .6;
+    if (gap < panel.clientHeight * prepareDistance && preparedAt.current !== key) {
       preparedAt.current = key;
       props.onPrepareNext();
     }

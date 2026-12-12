@@ -722,6 +722,10 @@
 .inlineWaiting button { flex-shrink: 0; }
 .compactWaiting { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--flow-muted); font-size: var(--flow-size-caption); line-height: 1.5; }
 .compactWaiting p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+@keyframes reveal-wait { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .compactWaiting p { animation: reveal-wait 160ms ease-out 250ms backwards; }
+}
 .compactWaiting button { flex-shrink: 0; min-width: 44px; min-height: 44px; padding-inline: 4px; }
 .notice { z-index: 8; bottom: max(20px, env(safe-area-inset-bottom)); color: var(--optical-text); }
 .notice p { margin: 0; }
