@@ -1,11 +1,6 @@
-/** Steps the reader's material down when a device keeps missing frames, so a
- * weaker GPU reads smoothly instead of stuttering at full quality.
- *   1: glass at 1x   2: glass at 0.8x   3: glass at 0.67x   4: static glass
- * Resolution is what the glass costs; its water, fire and ripple cost almost
- * nothing, so they stay until the glass must stand still. Settled central
- * lettering is native text, so a lower glass resolution softens only the
- * already defocused folds. After a temporary stall, only the lowest live
- * tier may return. Repeated failures space out the next attempt. */
+/** Automatic tiers progressively reduce backing resolution. The last tier
+ * also limits automatic motion to about 30 paints/s. Explicit quality=4
+ * keeps the native static reader for testing and accessibility. */
 export const FRAME_BUDGET = {
   tiers: 4,
   // Judged per window of active frame intervals.
@@ -20,6 +15,7 @@ export const FRAME_BUDGET = {
   // stall: it steps down two tiers, so a struggling device is not left
   // stuttering through one long window per tier.
   severeFactor: 3,
+  minPaintIntervalMs: 32,
   recoveryMs: 12_000, maxRecoveryMs: 120_000, recoverySlowRatio: .05,
 } as const;
 
@@ -54,12 +50,27 @@ export class FrameBudget {
   private changedAt = -Infinity;
   private recoveryDelay: number = FRAME_BUDGET.recoveryMs;
 
+  private lastPaint = -Infinity;
+
+  get constrained() { return !this.locked && this.tier === FRAME_BUDGET.tiers; }
+
+  get settings(): QualitySettings {
+    return this.constrained ? { static: false, maxDpr: .55 } : qualitySettings(this.tier);
+  }
+
+  /** Keep sampling real display intervals when skipping a costly redraw. */
+  deferPaint(time: number, automatic: boolean) {
+    if (automatic && this.constrained && time - this.lastPaint < FRAME_BUDGET.minPaintIntervalMs) return true;
+    this.lastPaint = time;
+    return false;
+  }
+
   constructor(override?: number) {
     this.locked = override !== undefined;
     this.tier = override ?? 0;
   }
 
-  /** Records one rendered frame. The caller excludes background and deliberate waits.
+  /** Records one display opportunity. The caller excludes background and deliberate waits.
    * Returns true when the tier changed. */
   sample(time: number, fullRate: boolean) {
     if (this.locked) return false;

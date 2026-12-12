@@ -1507,6 +1507,16 @@ describe('quality tiers reach the glass', () => {
     expect(shape.ripple).toBe(1);
   });
 
+  test('sustained load retains the glass and halves automatic redraws once frames are smooth', () => {
+    const { draw, step } = driveFrames();
+    for (let i = 0; i < 340; i++) step(90);
+    expect(draw.mock.calls.at(-1)![3]).toBe(false);
+    expect(draw.mock.calls.at(-1)![4]).toMatchObject({ maxDpr: .55, ripple: 1, echoQuiet: .12 });
+    const before = draw.mock.calls.length;
+    for (let i = 0; i < 30; i++) step(16.7);
+    expect(draw.mock.calls.length - before).toBe(15);
+  });
+
   test('going to the background with no intervening frame does not count as stutter', () => {
     let hidden = false;
     jest.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);

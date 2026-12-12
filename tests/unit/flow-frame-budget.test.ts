@@ -104,7 +104,7 @@ test('out-of-range tiers clamp to the nearest defined tier', () => {
   expect(qualitySettings(99)).toEqual(qualitySettings(FRAME_BUDGET.tiers));
 });
 
-test('only stable foreground frames can restore lightweight glass after a temporary stall', () => {
+test('stable foreground frames restore normal cadence after a temporary stall', () => {
   const budget = new FrameBudget();
   feed(budget, 0, 60_000, () => 50);
   expect(budget.tier).toBe(4);
@@ -124,4 +124,15 @@ test('a requested static reader stays static during smooth scrolling', () => {
   const budget = new FrameBudget(4);
   feed(budget, 0, 120_000, () => 16.7);
   expect(budget.tier).toBe(4);
+});
+
+test('automatic pressure limits redraws but only a pinned tier can request static text', () => {
+  const budget = new FrameBudget();
+  feed(budget, 0, 60_000, () => 50);
+  expect(budget.settings).toEqual({ static: false, maxDpr: .55 });
+  expect(budget.deferPaint(60_000, true)).toBe(false);
+  expect(budget.deferPaint(60_016, true)).toBe(true);
+  expect(budget.deferPaint(60_033, true)).toBe(false);
+  expect(budget.deferPaint(60_048, false)).toBe(false);
+  expect(new FrameBudget(4).settings).toEqual({ static: true });
 });

@@ -10,7 +10,7 @@ import { ScrollNoiseMotion, SettlingScrollNoiseMotion } from '@/lib/flow-browser
 import { OpticalEnergy } from '@/lib/flow-browser/optical-energy';
 import { ArrivalRise } from '@/lib/flow-browser/arrival-rise';
 import { IdleCadence } from '@/lib/flow-browser/idle-cadence';
-import { FrameBudget, qualitySettings, readQualityOverride } from '@/lib/flow-browser/frame-budget';
+import { FrameBudget, readQualityOverride } from '@/lib/flow-browser/frame-budget';
 import { LENS, LensMotion } from '@/lib/flow-browser/lens-motion';
 import { StreamGlass, type OpticalRun } from '@/lib/flow-browser/stream-glass';
 import { StreamSceneIndex } from '@/lib/flow-browser/stream-scene';
@@ -483,7 +483,7 @@ export function FlowStream(props: Props) {
       const nativeTop = scrollMotion.position(panel.scrollTop), activeElement = document.activeElement;
       fastManualScroll = manualScroll.sample(nativeTop, time, height);
       // The last quality tier keeps the optics still; reading motion is unchanged.
-      const quality = qualitySettings(budget.tier);
+      const quality = budget.settings;
       const staticGlass = live.current.reducedMotion || quality.static;
       const optics = glassRef.current?.dataset.optics;
       const nativeFallback = optics === 'unavailable' || optics === 'lost';
@@ -736,11 +736,18 @@ export function FlowStream(props: Props) {
       const started = probe ? performance.now() : 0;
       drawMs = 0;
       handle = 0;
-      if (pendingMeasure) remeasure(pendingMeasure);
       const p = live.current;
       const hidden = document.hidden;
-      const fullRate = fullRatePending && !hidden;
+      const fullRate = fullRatePending && !hidden && !p.reducedMotion;
+      const changed = budget.sample(time, fullRate);
+      if (changed) planner.invalidate('restore');
+      // Throttle only automatic drift. Input, reflow and word jumps still
+      // paint immediately and keep native scrolling and hit testing aligned.
+      const automatic = fullRate && !changed && !p.paused && p.autoScroll !== false &&
+        !pendingMeasure && !arrivalMotion.current && !lens.current.moving && panel.scrollTop === lastNativeTop.current;
+      if (budget.deferPaint(time, automatic)) { schedule(); return; }
       fullRatePending = false;
+      if (pendingMeasure) remeasure(pendingMeasure);
       noteNativeScroll(panel.scrollTop);
       let travel = arrivalMotion.current;
       if (travel && (travel.id !== p.arrival?.id || !canFollowWord(travel.intent) || !panel.contains(travel.target.heading))) {
@@ -799,8 +806,6 @@ export function FlowStream(props: Props) {
         window.clearTimeout(idleTimer);
         idleTimer = 0;
       }
-      // Measure a foreground render loop, not time elapsed before an idle or event-driven redraw.
-      if (budget.sample(time, fullRate)) { planner.invalidate('restore'); schedule(); }
       if (probe) {
         const cpuMs = performance.now() - started;
         probe({ time, cpuMs, totalWords: words.length, visibleWords: cachedRuns.length,
