@@ -142,3 +142,64 @@ test('taking over a preparation replays its last paragraph then forwards live pr
   await expect(demand).rejects.toMatchObject({ cancelled: true });
   expect(onEvent).toHaveBeenCalledTimes(2);
 });
+
+test('a failed background retry cannot flash a partial head on later demand', async () => {
+  const f = fixture(), onEvent = jest.fn();
+  f.provider.prepareNext(input);
+  f.reject(Object.assign(new Error('unverified'), { code: 'RELATION_UNVERIFIED' }));
+  const retry = fixture();
+  f.next.mockReturnValueOnce(retry.next());
+  await Promise.resolve(); await Promise.resolve();
+  const emit = (f.next.mock.calls[1] as unknown as [unknown, { onEvent: Function }])[1].onEvent;
+  emit({ type: 'head', requestId: 'retry', chain: { ...batch, frames: [{ ...batch.frames[0], ready: false }] } });
+  retry.reject(Object.assign(new Error('incomplete'), { code: 'MODEL_INVALID' }));
+  await Promise.resolve(); await Promise.resolve();
+  await expect(f.provider.next(input, { onEvent })).rejects.toMatchObject({ code: 'MODEL_INVALID' });
+  expect(onEvent).not.toHaveBeenCalled();
+  expect(f.next).toHaveBeenCalledTimes(2);
+});
+
+test('only warm a completed, unclaimed continuation and stop warming when ownership moves', async () => {
+  const f = fixture(), warm = jest.fn(async (_batch: BrowserFlowBatch, _current: () => boolean) => {});
+  const provider = withPreparedContinuation(f.raw, Date.now, warm);
+  provider.prepareNext(input);
+  expect(warm).not.toHaveBeenCalled();
+  f.resolve(batch);
+  await Promise.resolve(); await Promise.resolve();
+  expect(warm).toHaveBeenCalledTimes(1);
+  const current = warm.mock.calls[0]![1];
+  expect(current()).toBe(true);
+  await provider.next(input);
+  expect(current()).toBe(false);
+});
+
+test('a direct continuation before prefetch retries an unseen rejection once and keeps its interaction ID', async () => {
+  const f = fixture(), second = fixture(), onEvent = jest.fn();
+  const result = f.provider.next(input, { requestId: 'reader', onEvent });
+  f.next.mockReturnValueOnce(second.next());
+  f.reject({ code: 'RELATION_UNVERIFIED' });
+  await Promise.resolve();
+  expect(f.next).toHaveBeenCalledTimes(2);
+  const retry = (f.next.mock.calls[1] as unknown as [unknown, { onEvent: Function; requestId?: string }])[1];
+  expect(retry.requestId).toBeUndefined();
+  retry.onEvent({ type: 'frame', requestId: 'retry', chain: batch });
+  expect(onEvent).toHaveBeenCalledWith({ type: 'frame', requestId: 'reader', chain: batch });
+  second.reject({ code: 'RELATION_UNVERIFIED' });
+  await expect(result).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(f.next).toHaveBeenCalledTimes(2);
+});
+
+test('a visible paragraph, cancellation or budget denial prevents a blind foreground retry', async () => {
+  for (const reason of ['progress', 'cancel', 'budget']) {
+    const f = fixture();
+    const result = f.provider.next(input, { onEvent: jest.fn() });
+    if (reason === 'progress') {
+      const hooks = (f.next.mock.calls[0] as unknown as [unknown, { onEvent: Function }])[1];
+      hooks.onEvent({ type: 'head', requestId: 'reader', chain: batch });
+    }
+    if (reason === 'cancel') result.cancel();
+    f.reject({ code: reason === 'budget' ? 'BUDGET_REACHED' : 'RELATION_UNVERIFIED' });
+    await expect(result).rejects.toBeDefined();
+    expect(f.next).toHaveBeenCalledTimes(1);
+  }
+});

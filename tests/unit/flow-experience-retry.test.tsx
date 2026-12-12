@@ -131,6 +131,22 @@ test('native reduced-motion reveal provides only usable reading gestures', async
   expect(screen.getByText('上下滑动阅读，点词接续。')).toBeInTheDocument();
 });
 
+test('a second paragraph quietly hides the opening hint without marking a word gesture as learned', async () => {
+  media(true);
+  jest.mocked(readingStorage.hintSeen).mockResolvedValue(false);
+  const dismiss = jest.spyOn(readingStorage, 'dismissHint').mockResolvedValue({ persisted: true });
+  render(<FlowExperience />);
+  await screen.findByText('知止。', { selector: 'p' });
+  act(() => mockVisualReady('native'));
+  expect(screen.getByRole('button', { name: '知道了' })).toBeInTheDocument();
+  const record = { ...mockRecord, chain: { ...mockRecord.chain, frames: [
+    ...mockRecord.chain.frames, { ...mockChild.chain.frames[0]!, ready: true },
+  ] } };
+  await act(async () => { await mockHost.present(record, { current: () => true, navigation: 'replace' }); });
+  expect(screen.queryByRole('button', { name: '知道了' })).not.toBeInTheDocument();
+  expect(dismiss).not.toHaveBeenCalled();
+});
+
 test.each([false, true])('a verified word continuation consumes the hint before completion (late read: %s)', async late => {
   media(true);
   let resolveHint = () => {};

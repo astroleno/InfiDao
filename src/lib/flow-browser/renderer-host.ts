@@ -30,6 +30,9 @@ const { readingLines, sceneMetrics, CENTER_SCALE } = require('../../../shared/fl
   sceneMetrics: (width: number, height: number) => { pitch: number; radius: number; scrollPitch: number; fontSize: number };
   CENTER_SCALE: number;
 };
+// The wheel's synchronous atlas needs the full decoder before its first paint.
+// Import by its complete path so the stream-only bundler alias does not apply.
+require('./outline-parser').setOutlineParser(require('../../../miniprogram/flow/vendor/opentype'));
 const { WheelRenderer } = require('../../../miniprogram/flow/renderer') as { WheelRenderer: new (...args: any[]) => any };
 
 const MAX_BACKING_PIXELS = 2_500_000;

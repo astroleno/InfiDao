@@ -5,12 +5,19 @@ import { FLOW_PROMPT_VERSION, FlowError } from "./contracts";
 import type { SemanticEntry } from './semantic-index';
 import { flowJson } from "./model";
 import { z } from "zod";
-import { poetryPassage, searchPoetry } from '@/lib/content/store';
-import type { ContentPackId } from '@/lib/content/contracts';
-import { planningScope, planningScopeGuidance } from './context';
+import { activePoetryPassage, poetryPassage, searchPoetry } from '@/lib/content/store';
+import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
+import type { FlowFrame, FlowReadingContext } from './contracts';
+import { planningScope, planningScopeGuidance, repeatsQuotation, unreadPoemExcerpt } from './context';
+import { readingReferences, wordReference, type WordEvidence } from './word-evidence';
+
+let rawCorpusPromise: Promise<PassageRecord[]> | undefined;
+export function flowRawCorpus() {
+  return rawCorpusPromise ??= loadCorpus().catch(error => { rawCorpusPromise = undefined; throw error; });
+}
 
 let corpusPromise: Promise<PassageRecord[]> | undefined;
-export function flowCorpus() { return corpusPromise ??= loadCorpus().then(rows => {
+export function flowCorpus() { return corpusPromise ??= flowRawCorpus().then(rows => {
   const seen = new Set<string>();
   // Prefer stable IDs from the complete corpus over duplicate sample records.
   return rows.slice().sort((a, b) => Number(b.id.startsWith("rysxguji-")) - Number(a.id.startsWith("rysxguji-")))
@@ -20,6 +27,18 @@ export function flowCorpus() { return corpusPromise ??= loadCorpus().then(rows =
 export async function findFlowPassage(id: string, version?: string) {
   if (id.startsWith('poetry-')) return poetryPassage(id, version?.replace(/^poetry:/, ''));
   return (await candidateIndex()).byId.get(id);
+}
+
+export async function wordEvidenceFor(context: FlowReadingContext, scope: ContentScope,
+  excluded: ReadonlySet<string>, previous: string[]): Promise<WordEvidence> {
+  const reference = wordReference(context);
+  if (reference && !excluded.has(reference.sourceId) && scope.packIds.includes('core') && !repeatsQuotation(reference.phrase, previous)) {
+    const passage = await findFlowPassage(reference.sourceId);
+    if (passage && passage.corpusVersion === scope.versions.core && passage.text.includes(reference.phrase)) {
+      return { reference: { ...reference, passage } };
+    }
+  }
+  return {};
 }
 
 const { normalize } = require('../../../shared/content/text.cjs') as { normalize: (text: string) => string };
@@ -115,9 +134,68 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
 }
 
 export function checkedQuote(passage: PassageRecord | undefined, quote: string, start?: number) {
-  if (!passage || !quote.trim() || /[\uE000-\uF8FF]/u.test(quote) || !passage.text.includes(quote)) throw new FlowError("UNVERIFIED_QUOTE", "经文出处尚未核实，这条联系暂不展开。", 502);
-  const position = start ?? passage.text.indexOf(quote);
-  if (!Number.isInteger(position) || position < 0 || passage.text.slice(position, position + quote.length) !== quote ||
+  const position = start ?? passage?.text.indexOf(quote) ?? -1;
+  if (!passage || !quote.trim() || /[\uE000-\uF8FF]/u.test(quote) || position < 0) throw new FlowError("UNVERIFIED_QUOTE", "经文出处尚未核实，这条联系暂不展开。", 502);
+  if (!Number.isInteger(position) || passage.text.slice(position, position + quote.length) !== quote ||
       (passage.work && start === undefined && passage.text.indexOf(quote, position + 1) >= 0)) throw new FlowError('UNVERIFIED_QUOTE', '这句原文的位置还需核对，请换一句继续。', 502);
   return { quoteStart: position, quoteEnd: position + quote.length };
+}
+
+// One optional comparison for the next turn. Keep the original query and
+// its strongest candidates; never turn this suggestion into a pinned head.
+export async function continuationEvidence(last: FlowFrame, scope: ContentScope,
+  excluded: ReadonlySet<string>, avoid: string[]): Promise<WordEvidence> {
+  if (!last.ready || scope.unavailable.length) return {};
+  const active = (id: string) => {
+    if (!id.startsWith('poetry-')) return findFlowPassage(id);
+    if (scope.packIds.includes('poetry') && scope.versions.poetry) {
+      return activePoetryPassage(id, scope.versions.poetry).catch(() => undefined);
+    }
+    return undefined;
+  };
+  const usable = (passage: PassageRecord, phrase: string) => !excluded.has(passage.id) &&
+    (passage.work || passage.corpusVersion === scope.versions.core) && passage.text.includes(phrase) && !repeatsQuotation(phrase, avoid);
+  // These links already survived the previous independent review.
+  for (const { target } of last.anchors) {
+    if (excluded.has(target.sourceId)) continue;
+    const passage = await active(target.sourceId);
+    if (passage && usable(passage, target.quote)) {
+      return { reference: { sourceId: passage.id, passage, phrase: target.quote } };
+    }
+  }
+  if (last.work) {
+    const passage = await active(last.sourceId);
+    if (passage?.work && passage.work.workId === last.work.workId && passage.textHash === last.textHash &&
+        passage.corpusVersion === last.corpusVersion && passage.text.slice(last.quoteStart, last.quoteEnd) === last.quote) {
+      const adjacent = unreadPoemExcerpt(passage.text, [], avoid, { start: last.quoteStart, end: last.quoteEnd });
+      if (adjacent && usable(passage, adjacent.text)) {
+        return { reference: { sourceId: passage.id, passage, phrase: adjacent.text } };
+      }
+    }
+    return {};
+  }
+  if (last.corpusVersion !== scope.versions.core) return {};
+  for (const ref of readingReferences(last.quote)) {
+    const passage = await findFlowPassage(ref.sourceId);
+    if (passage && usable(passage, ref.phrase)) return { reference: { ...ref, passage } };
+  }
+  // A reviewed topic can point beyond the initial pool. Require a literal
+  // phrase on both sides, not just an abstract theme in the explanation.
+  const topics = [...new Set(last.knowledge?.topics.filter(term => /^\p{Script=Han}{2,8}$/u.test(term) && last.quote.includes(term)))];
+  // A short label such as 君子 or 天下 is too broad on its own.
+  if (!topics.length || (topics.length === 1 && topics[0]!.length === 2)) return {};
+  const { rank, byId } = await candidateIndex();
+  for (const term of topics.sort((a, b) => b.length - a.length).slice(0, 2)) {
+    for (const row of rank(term, 12)) {
+      const passage = byId.get(row.id);
+      if (!passage || row.id === last.sourceId || excluded.has(row.id) || !row.text.includes(term)) continue;
+      for (const [line] of row.text.matchAll(/[^。！？!?\n]+[。！？!?]*/gu)) {
+        if (line.length > 80 || !line.includes(term)) continue;
+        if (term.length === 2 && !topics.some(other => other !== term && line.includes(other))) continue;
+        if (!usable(passage, line)) continue;
+        return { reference: { sourceId: row.id, passage, phrase: line } };
+      }
+    }
+  }
+  return {};
 }

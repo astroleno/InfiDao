@@ -103,3 +103,25 @@ test('out-of-range tiers clamp to the nearest defined tier', () => {
   expect(qualitySettings(-1)).toEqual(qualitySettings(0));
   expect(qualitySettings(99)).toEqual(qualitySettings(FRAME_BUDGET.tiers));
 });
+
+test('only stable foreground frames can restore lightweight glass after a temporary stall', () => {
+  const budget = new FrameBudget();
+  feed(budget, 0, 60_000, () => 50);
+  expect(budget.tier).toBe(4);
+  feed(budget, 60_000, 90_000, () => 16.7, false);
+  expect(budget.tier).toBe(4);
+  feed(budget, 90_000, 98_000, () => 16.7);
+  expect(budget.tier).toBe(3);
+  feed(budget, 98_000, 106_000, () => 50);
+  expect(budget.tier).toBe(4);
+  feed(budget, 106_000, 122_000, () => 16.7);
+  expect(budget.tier).toBe(4);
+  feed(budget, 122_000, 135_000, () => 16.7);
+  expect(budget.tier).toBe(3);
+});
+
+test('a requested static reader stays static during smooth scrolling', () => {
+  const budget = new FrameBudget(4);
+  feed(budget, 0, 120_000, () => 16.7);
+  expect(budget.tier).toBe(4);
+});

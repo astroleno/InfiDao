@@ -76,6 +76,22 @@ test('horizontal gestures open and close the drawer without firing a click actio
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
+test('drawer and scrim follow a single progress value and measure width once per drag', () => {
+  const view = render(<FlowMenu {...props} />);
+  const panel = view.container.querySelector<HTMLElement>('[data-flow-menu]')!;
+  const backdrop = view.container.querySelector<HTMLElement>('[data-flow-menu-backdrop]')!;
+  const measure = jest.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ width: 300 } as DOMRect);
+  pointer(screen.getByRole('button', { name: '更多阅读选项' }), 'pointerdown', 350, 0);
+  pointer(document, 'pointermove', 275, 25);
+  expect(panel.style.transform).toBe('translateX(75%)');
+  expect(backdrop.style.opacity).toBe('0.25');
+  pointer(document, 'pointermove', 200, 45);
+  expect(panel.style.transform).toBe('translateX(50%)');
+  expect(backdrop.style.opacity).toBe('0.5');
+  expect(measure).toHaveBeenCalledTimes(1);
+  pointer(document, 'pointerup', 200, 46);
+});
+
 test('the visible exit retains a pointer shield while menu commands are inert', () => {
   const view = render(<FlowMenu {...props} open />);
   view.rerender(<FlowMenu {...props} open={false} />);

@@ -4,8 +4,8 @@
  * Resolution is what the glass costs; its water, fire and ripple cost almost
  * nothing, so they stay until the glass must stand still. Settled central
  * lettering is native text, so a lower glass resolution softens only the
- * already defocused folds. Quality only steps down within a session, so it
- * can never oscillate. */
+ * already defocused folds. After a temporary stall, only the lowest live
+ * tier may return. Repeated failures space out the next attempt. */
 export const FRAME_BUDGET = {
   tiers: 4,
   // Judged per window of active frame intervals.
@@ -20,6 +20,7 @@ export const FRAME_BUDGET = {
   // stall: it steps down two tiers, so a struggling device is not left
   // stuttering through one long window per tier.
   severeFactor: 3,
+  recoveryMs: 12_000, maxRecoveryMs: 120_000, recoverySlowRatio: .05,
 } as const;
 
 const DISPLAY_PERIOD_MS = 1000 / 60;
@@ -51,6 +52,7 @@ export class FrameBudget {
   private previous: number | undefined;
   private start: number | undefined;
   private changedAt = -Infinity;
+  private recoveryDelay: number = FRAME_BUDGET.recoveryMs;
 
   constructor(override?: number) {
     this.locked = override !== undefined;
@@ -60,14 +62,16 @@ export class FrameBudget {
   /** Records one rendered frame. The caller excludes background and deliberate waits.
    * Returns true when the tier changed. */
   sample(time: number, fullRate: boolean) {
-    if (this.locked || this.tier >= FRAME_BUDGET.tiers) return false;
+    if (this.locked) return false;
     this.start ??= time;
     const previous = this.previous;
     this.previous = fullRate ? time : undefined;
     if (previous === undefined || !fullRate) return false;
     const gap = time - previous;
     if (gap <= 0) return false;
-    if (time - this.start < FRAME_BUDGET.warmupMs || time - this.changedAt < FRAME_BUDGET.cooldownMs) return false;
+    const recovering = this.tier === FRAME_BUDGET.tiers;
+    const cooldown = recovering ? this.recoveryDelay : FRAME_BUDGET.cooldownMs;
+    if (time - this.start < FRAME_BUDGET.warmupMs || time - this.changedAt < cooldown) return false;
     this.gaps.push(gap);
     if (this.gaps.length < FRAME_BUDGET.window) return false;
     const sorted = [...this.gaps].sort((a, b) => a - b);
@@ -76,6 +80,14 @@ export class FrameBudget {
     // display keeps its own shorter period.
     const period = Math.min(sorted[Math.floor(sorted.length * .1)]!, DISPLAY_PERIOD_MS);
     const slow = sorted.filter(value => value > period * FRAME_BUDGET.slowFactor).length;
+    if (recovering) {
+      // Sample only active frames. Never add a timer to wake a parked reader.
+      if (slow / sorted.length > FRAME_BUDGET.recoverySlowRatio) return false;
+      this.tier--;
+      this.changedAt = time;
+      this.recoveryDelay = Math.min(FRAME_BUDGET.maxRecoveryMs, this.recoveryDelay * 2);
+      return true;
+    }
     if (slow / sorted.length <= FRAME_BUDGET.slowRatio) return false;
     const severe = sorted[Math.floor(sorted.length / 2)]! > DISPLAY_PERIOD_MS * FRAME_BUDGET.severeFactor;
     this.tier = Math.min(FRAME_BUDGET.tiers, this.tier + (severe ? 2 : 1));

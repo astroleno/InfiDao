@@ -41,7 +41,7 @@ test('historical Web faces keep the original native contours outside the reviewe
   });
 });
 
-test('current WenKai assets decode to the same real base and shard contours in both runtimes', () => {
+test('current Kangxi and supplemental assets decode to the same real base and shard contours in both runtimes', () => {
   jest.isolateModules(() => {
     const { createGlyphRuntime } = require('../../miniprogram/flow/glyph-core');
     const native = createGlyphRuntime();

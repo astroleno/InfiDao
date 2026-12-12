@@ -21,7 +21,9 @@ test('the release binds the verified assets, corpus manifest, and curated conten
   expect(pinned.equals(manifestBytes)).toBe(true);
   expect(manifest.version).toBe(FLOW_RELEASE.fontVersion);
   expect(manifest.schemaVersion).toBe(2);
-  expect(manifest.baseFonts.map(({ family }) => family)).toEqual(['InfiDao WenKai TC']);
+  expect(manifest.baseFonts.map(({ family }) => family)).toEqual(['RunZhiJiaKangXiZidian', 'InfiDao WenKai TC']);
+  for (const char of '知止而後有定能靜劇謂樂終') expect(manifest.baseFonts[0]!.characters).toContain(char);
+  expect(manifest.licenses.map(({ file }) => file)).toContain('Kangxi-NOTICE.txt');
   expect(manifest.baseFonts.map(({ file }) => file)).toEqual(FLOW_RELEASE.fontPreloads);
   const faces = [...manifest.baseFonts, ...manifest.shards];
   for (const asset of [...faces, ...manifest.licenses]) {
@@ -29,7 +31,7 @@ test('the release binds the verified assets, corpus manifest, and curated conten
     expect(bytes.byteLength).toBe(asset.bytes);
     expect(digest(bytes)).toBe(asset.sha256);
   }
-  expect(pinned.byteLength + manifest.baseFonts[0]!.bytes).toBeLessThanOrEqual(96 * 1024);
+  expect(pinned.byteLength + manifest.baseFonts.reduce((sum, face) => sum + face.bytes, 0)).toBeLessThanOrEqual(96 * 1024);
   expect(Math.max(...faces.map(asset => asset.bytes))).toBeLessThanOrEqual(256 * 1024);
   expect(pinned.byteLength + [...faces, ...manifest.licenses].reduce((total, asset) => total + asset.bytes, 0)).toBeLessThanOrEqual(8 * 1024 * 1024);
   expect(manifest.licenses.map(({ file }) => file)).toContain('WenKaiTC-OFL.txt');
@@ -51,7 +53,10 @@ test('classical and rare glyphs use real Unicode outlines with disjoint download
   const runtime = createGlyphRuntime();
   const baseBuffers = manifest.baseFonts.map(({ file }) => read(base + '/' + file));
   runtime.installBaseFonts(baseBuffers, manifest.baseCharacters);
-  const coverage = new Set(Array.from(manifest.baseCharacters));
+  const initial = manifest.baseFonts.flatMap(face => Array.from(face.characters));
+  expect(initial.join('')).toEqual(manifest.baseCharacters);
+  const coverage = new Set(initial);
+  expect(coverage.size).toBe(initial.length);
   for (const shard of manifest.shards) {
     for (const char of shard.characters) {
       expect(coverage.has(char)).toBe(false);
@@ -63,7 +68,7 @@ test('classical and rare glyphs use real Unicode outlines with disjoint download
     expect(manifest.baseCharacters).toContain(char);
     expect(runtime.glyphOutline(char).commands.length).toBeGreaterThan(0);
   }
-  const rare = manifest.shards.find(({ id }) => !id.startsWith('wenkai-tc-'))!;
+  const rare = manifest.shards.find(({ id }) => id.startsWith('wenkai-') && !id.startsWith('wenkai-tc-'))!;
   expect(rare).toBeDefined();
   const char = Array.from(rare.characters).find(value => /\p{Script=Han}/u.test(value))!;
   expect(runtime.glyphOutline(char).commands.length).toBeGreaterThan(0);

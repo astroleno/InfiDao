@@ -899,3 +899,92 @@ test('review rejection and cancellation publish no entry, but a completed resume
     second.owner, new AbortController().signal, event => f.events.push(event), f.store);
   expect(await f.entries()).toEqual([expect.objectContaining({ target: expect.objectContaining({ sourceId: 's2' }) })]);
 });
+
+test.each([undefined, 0])('a repeated quote must resolve inside the supplied window (first offset %s)', async start => {
+  const quote = '物有本末。';
+  const row = source('repeated', quote + '甲'.repeat(600) + '知所先后，' + quote);
+  jest.mocked(candidatesFor).mockResolvedValueOnce([row]);
+  jest.mocked(planFocus).mockResolvedValueOnce({ supported: true, focus: '先后', terms: ['知所先后', '终始'] });
+  jest.mocked(flowJson).mockResolvedValueOnce({ frames: [{ ...item(row.id, quote), quoteStart: start }] });
+  if (start === 0) jest.mocked(flowJson).mockResolvedValueOnce({ frames: [item(row.id, quote)] });
+  const events: FlowEvent[] = [];
+  await runFlow({ op: 'open', requestId: 'repeat-late', seed: '先后' }, 'owner', new AbortController().signal,
+    event => events.push(event));
+  expect(flowJson).toHaveBeenCalledTimes(start === 0 ? 2 : 1);
+  expect(reviewRelations).toHaveBeenCalledTimes(1);
+  expect(events.at(-1)).toMatchObject({ type: 'done', chain: { frames: [{ quote, quoteStart: row.text.lastIndexOf(quote) }] } });
+});
+
+test('after a declined preparation a new request can continue the same cursor with a different proposal', async () => {
+  const signal = new AbortController().signal, events: FlowEvent[] = [];
+  const emit = (event: FlowEvent) => events.push(event);
+  const batch = (i: number) => ({ frames: [{ ...item(rows[i]!.id, rows[i]!.text), anchors: [] }] });
+  jest.mocked(flowJson).mockResolvedValueOnce(batch(0)).mockResolvedValueOnce(batch(1)).mockResolvedValueOnce(batch(2));
+  await runFlow({ op: 'open', graph: true, requestId: 'root', seed: '本末' }, 'owner', signal, emit);
+  const { chainId, cursor } = (events.at(-1) as { chain: FlowChain }).chain;
+  const next = { op: 'next' as const, chainId, cursor, graph: true as const };
+  const first = events.length;
+  jest.mocked(reviewRelations).mockResolvedValueOnce([]);
+  await expect(runFlow({ ...next, requestId: 'prepare', prefetch: true }, 'owner', signal, emit))
+    .rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(events).toHaveLength(first);
+  await runFlow({ ...next, requestId: 'human' }, 'owner', signal, emit);
+  const retry = jest.mocked(flowJson).mock.calls.at(-1)![1] as { candidates: { sourceId: string }[]; recentReadings: { quote: string }[]; focus: string };
+  expect(retry.candidates.map(row => row.sourceId)).toEqual(['s3']);
+  expect(retry.recentReadings.map(row => row.quote)).toEqual([rows[0]!.text]);
+  expect(retry.focus).toContain('紧接最近一段');
+  expect(jest.mocked(reviewRelations).mock.calls.at(-1)![2]).toEqual(retry.focus);
+  expect(events.at(-1)).toMatchObject({ type: 'done', chain: { chainId, focus: '本末', exhausted: false, frames: [{ sourceId: 's3', ordinal: 2 }] } });
+  await runFlow({ ...next, requestId: 'replay' }, 'owner', signal, emit);
+  expect(flowJson).toHaveBeenCalledTimes(3);
+});
+
+test('empty first draft with unseen options leaves a retry with a different shortlist', async () => {
+  const signal = new AbortController().signal, events: FlowEvent[] = [];
+  const emit = (event: FlowEvent) => events.push(event);
+  jest.mocked(flowJson).mockResolvedValueOnce({ frames: [item('s1', rows[0]!.text)] });
+  await runFlow({ op: 'open', requestId: 'fresh', seed: '本末' }, 'owner', signal, emit);
+  const root = (events.at(-1) as { chain: FlowChain }).chain;
+  const more = Array.from({ length: 24 }, (_, i) => source('option' + i, '未读原文第' + i + '句。'));
+  jest.mocked(candidatesFor).mockResolvedValue(more);
+  jest.mocked(flowJson).mockResolvedValueOnce({ frames: [] }).mockResolvedValueOnce({ frames: [item(more[13]!.id, more[13]!.text)] });
+  const next = { op: 'next' as const, chainId: root.chainId, cursor: root.cursor };
+  await expect(runFlow({ ...next, requestId: 'empty' }, 'owner', signal, emit)).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  await runFlow({ ...next, requestId: 'retry' }, 'owner', signal, emit);
+  const [a, b] = jest.mocked(flowJson).mock.calls.slice(-2).map(([, input]) =>
+    (input as { candidates: { sourceId: string }[] }).candidates.map(candidate => candidate.sourceId));
+  expect(a!.slice(0, 6)).toEqual(b!.slice(0, 6));
+  expect(a).not.toContain(more[13]!.id);
+  expect(b).toContain(more[13]!.id);
+  expect(events.at(-1)).toMatchObject({ type: 'done', chain: { frames: [{ ordinal: 2, quote: more[13]!.text }] } });
+});
+
+test('three consecutive quotes from one work have distinct ordinals and a branch ignores later preparation', async () => {
+  const signal = new AbortController().signal, events: FlowEvent[] = [];
+  const emit = (event: FlowEvent) => events.push(event);
+  const lines = ['知止而后有定。', '定而后能静。', '静而后能安。'];
+  const same = source('same', lines.join(''));
+  jest.mocked(candidatesFor).mockResolvedValue([same, ...rows.slice(1)]);
+  const model = jest.mocked(flowJson);
+  for (const quote of lines) model.mockResolvedValueOnce({ frames: [{ ...item(same.id, quote), anchors: [] }] });
+  const latest = () => (events.at(-1) as { chain: FlowChain }).chain;
+  await runFlow({ op: 'open', graph: true, requestId: 'ordered', seed: '安' }, 'owner', signal, emit);
+  const { chainId, cursor } = latest();
+  await runFlow({ op: 'next', requestId: 'second', graph: true, chainId, cursor }, 'owner', signal, emit);
+  const middle = latest().frames[0]!;
+  await runFlow({ op: 'next', requestId: 'third', graph: true, chainId, cursor: latest().cursor, prefetch: true }, 'owner', signal, emit);
+  expect(latest().frames[0]!.ordinal).toBe(3);
+  model.mockResolvedValueOnce({ sense: '安定', direction: '如何定下先后', terms: ['本末', '先后'] })
+    .mockResolvedValueOnce({ frames: [item('s2', rows[1]!.text)] });
+  await runFlow({ op: 'branch', requestId: 'choose', chainId, fromFrameId: middle.id, graph: true, selection: {
+    start: middle.quoteStart, end: middle.quoteStart + 1, textHash: same.textHash, corpusVersion: same.corpusVersion,
+  } }, 'owner', signal, emit);
+  const input = model.mock.calls.at(-1)![1] as { visitedQuotes: string[]; recentReadings: { quote: string }[] };
+  expect(input.visitedQuotes).toEqual(lines.slice(0, 2));
+  expect(input.recentReadings.map(r => r.quote)).toEqual(lines.slice(0, 2));
+  model.mockResolvedValueOnce({ frames: [item('s3', rows[2]!.text)] });
+  await runFlow({ op: 'next', requestId: 'after', chainId: latest().chainId, cursor: latest().cursor }, 'owner', signal, emit);
+  const continuation = model.mock.calls.at(-1)![1] as { avoidQuotes: string[] };
+  expect(continuation.avoidQuotes).toEqual(expect.arrayContaining([lines[0], lines[1], rows[1]!.text]));
+  expect(continuation.avoidQuotes).not.toContain(lines[2]);
+});

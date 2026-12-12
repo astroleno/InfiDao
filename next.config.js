@@ -1,4 +1,3 @@
-const crypto = require('node:crypto')
 const path = require('node:path')
 
 const bundleAnalyzer = require('@next/bundle-analyzer')({
@@ -14,7 +13,10 @@ const nextConfig = {
   // Keep validation builds separate from a preview that is already running.
   distDir: process.env.INFIDAO_BUILD_DIR || '.next',
   turbopack: {
-    resolveAlias: { './glyph-outline': './src/lib/flow-browser/glyph-outline.js' },
+    resolveAlias: {
+      './glyph-outline': './src/lib/flow-browser/glyph-outline.js',
+      './vendor/opentype': './src/lib/flow-browser/outline-parser.js',
+    },
   },
   experimental: {
     ...(constrainedBuild ? { cpus: 1 } : {}),
@@ -48,8 +50,9 @@ const nextConfig = {
   },
 
   // Webpack configuration for custom optimizations
-  webpack: (config, { isServer, dev, webpack }) => {
+  webpack: (config, { isServer }) => {
     config.resolve.alias['./glyph-outline$'] = path.resolve(__dirname, 'src/lib/flow-browser/glyph-outline.js')
+    config.resolve.alias['./vendor/opentype$'] = path.resolve(__dirname, 'src/lib/flow-browser/outline-parser.js')
     // Resolve extensions
     config.resolve.extensions = [
       '.tsx',
@@ -66,73 +69,8 @@ const nextConfig = {
       type: 'asset/resource',
     })
 
-    // Optimize chunks for better caching
-    if (!dev && !isServer) {
-      config.optimization.splitChunks = {
-        chunks: 'all',
-        cacheGroups: {
-          default: false,
-          vendors: false,
-          framework: {
-            chunks: 'all',
-            name: 'framework',
-            test: /[\\/]node_modules[\\/](react|react-dom|scheduler|prop-types|use-subscription)[\\/]/,
-            priority: 40,
-            enforce: true,
-          },
-          lib: {
-            test(module) {
-              return (
-                module.size() > 160000 &&
-                /node_modules[/\\]/.test(module.identifier())
-              )
-            },
-            name(module) {
-              const hash = crypto
-                .createHash('sha1')
-                .update(module.identifier())
-                .digest('hex')
-                .substr(0, 8)
-              return `lib-${hash}`
-            },
-            priority: 30,
-            minChunks: 1,
-            reuseExistingChunk: true,
-          },
-          commons: {
-            name: 'commons',
-            minChunks: 2,
-            priority: 20,
-          },
-          shared: {
-            name: 'shared',
-            chunks: 'all',
-            priority: 10,
-            test: /[\\/]node_modules[\\/]/,
-            enforce: true,
-          },
-          entities: {
-            test: /[\\/]entities[\\/]/,
-            name: 'entities',
-            chunks: 'all',
-            priority: 15,
-          },
-          features: {
-            test: /[\\/]features[\\/]/,
-            name: 'features',
-            chunks: 'all',
-            priority: 20,
-          },
-          pages: {
-            test: /[\\/]pages[\\/]/,
-            name: 'pages',
-            chunks: 'all',
-            priority: 20,
-          },
-        },
-      }
-    }
-
+    // Let Next split by route. One global commons chunk also shipped the
+    // motion lab and unrelated vendor dependencies to the reading page.
     // Ignore worker files for client-side bundle
     if (!isServer) {
       config.resolve.fallback = {

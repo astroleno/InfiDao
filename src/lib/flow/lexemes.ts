@@ -7,10 +7,13 @@ const { resolveSelection } = require('../../../shared/flow/classic-text') as {
   resolveSelection: (frame: FlowFrame, selection: FlowSelection) => { id: string; text: string; start: number; end: number } | null;
 };
 
+let segmenter: Intl.Segmenter | undefined;
+
 // Build-time boundaries travel with canonical text. Phones never need their
 // own Chinese segmentation implementation, and model output cannot move links.
 export function lexicalBreaks(text: string): number[] {
-  return Array.from(new Intl.Segmenter("zh-Hans", { granularity: "word" }).segment(text),
+  segmenter ??= new Intl.Segmenter("zh-Hans", { granularity: "word" });
+  return Array.from(segmenter.segment(text),
     part => part.index + part.segment.length);
 }
 export function frameBreaks(frame: Pick<FlowFrame, "fullText" | "lexicalBreaks">) {

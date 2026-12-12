@@ -226,6 +226,9 @@ export function summarizeBeta(report) {
         [mode, eligible.filter(item => item.attempt.arrivalMode === mode).length])) };
   };
   const core = measure(cases.filter(item => item.pack === 'core'));
+  // Report checked editorial quotations separately. They skip planning and
+  // cannot supply evidence for a cold model answer in the frozen cohort.
+  const editorial = cases.filter(item => item.attempt?.sent && item.attempt.route === 'editorial');
   const poetry = measure(cases.filter(item => item.pack === 'poetry'));
   const branches = measure(cases.filter(item => item.wireOperation === 'branch'));
   const coreRestarts = measure(cases.filter(item => item.pack === 'core' && item.wireOperation === 'open/restartFrom'));
@@ -240,6 +243,9 @@ export function summarizeBeta(report) {
     coreMax: timing.max !== null && timing.max <= 9000, noServiceErrors: serviceErrors === 0 };
   return { gate: !checks.fullyAttempted || !checks.completeEvidence ? 'incomplete' : Object.values(checks).every(Boolean) ? 'pass' : 'fail',
     checks, serviceErrors, preparationServiceErrors, core, poetry, branches, coreRestarts,
+    editorial: { positions: editorial.map(item => item.id),
+      firstQuoteMs: stats(editorial.map(item => item.attempt.ms?.firstQuote)),
+      normalizedReadableMs: stats(editorial.map(item => item.attempt.ms?.normalizedReadable)) },
     cases: cases.map(({ attempt: _attempt, ...item }) => item) };
 }
 

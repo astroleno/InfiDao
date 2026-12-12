@@ -12,7 +12,9 @@ import { betaCaps, betaEvidence, betaModelCeiling, betaPaceDelay, betaPacing, be
   claimBetaOwner, handleBetaInterrupt, loadBetaCohort, loadBetaPoetry, preloadBetaSnapshot, sourceRestartFor, stageTimingKeys,
   writeBetaEvidence } from './probe-flow-beta.mjs';
 
-const origin = 'https://aitoshuu.me';
+// The two legacy hosts redirect. Pin the final reader origin so the probe
+// never forwards a signed POST (or a release check) across redirects.
+const origin = 'https://aitoshuu.art';
 const cdn = 'https://assets.aitoshuu.me';
 const reader = origin + '/InfiDao';
 const repository = fileURLToPath(new URL('../', import.meta.url));
@@ -785,7 +787,7 @@ function branchEvidence(call, slot, word, corpus, release, cold, beta) {
     start.reflection === '' && start.anchors?.length === 0 && start.reflectionSpans?.length === 0;
   let route = 'unknown';
   if (call?.status === 200 && !cold && !pure && (childOf(first?.event.chain) || relationError === 'RELATION_UNVERIFIED')) route = 'cold';
-  const reuseHeadObserved = !!(call?.status === 200 && cold && first?.event.type === 'head' && firstFrame === start &&
+  const reuseHeadObserved = !!(call?.status === 200 && cold && start?.provenance !== 'curated' && first?.event.type === 'head' && firstFrame === start &&
     childOf(head) && head.chainId !== cold.childId && pure && start.id !== cold.final.id &&
     equal(canonicalKey(start), canonicalKey(cold.final)));
   const terminal = call?.events.at(-1)?.event;
@@ -796,7 +798,11 @@ function branchEvidence(call, slot, word, corpus, release, cold, beta) {
   const failed = call?.end && !call.captureFailed && (rejected || empty);
   const matchesHead = chain => childOf(chain) && chain.chainId === head.chainId &&
     chain.frames?.[0]?.id === start.id && equal(canonicalKey(chain.frames[0]), canonicalKey(start));
-  if (reuseHeadObserved) {
+  // Do not mislabel a pre-checked editorial head as either a newly
+  // planned cold answer or reuse of a prior model answer.
+  if (pure && start.provenance === 'curated' && firstFrame === start && childOf(head) &&
+      passed && checkedCorpus && matchesHead(frame) && matchesHead(done)) route = 'editorial';
+  else if (reuseHeadObserved) {
     const completedReuse = passed && checkedCorpus && matchesHead(frame) && matchesHead(done);
     const rejectedReuse = failed && terminal?.type === 'error' && terminal.code === 'RELATION_UNVERIFIED' &&
       terminal.requestId === call.request.requestId && (!frame || matchesHead(frame)) && (!done || matchesHead(done));
@@ -1024,8 +1030,9 @@ async function tryBranch(slot, word, report, corpus, cold, beta) {
 }
 
 export function summarize(report) {
-  return Object.fromEntries(['cold', 'reuse'].map(route => {
-    const sent = report.attempts.filter(item => item.sent && item.expectedRoute === route);
+  return Object.fromEntries(['cold', 'reuse', 'editorial'].map(route => {
+    const sent = report.attempts.filter(item => item.sent &&
+      (item.route === 'editorial' ? 'editorial' : item.expectedRoute) === route);
     const confirmed = sent.filter(item => item.route === route);
     const readableEligible = confirmed.filter(item => item.relation === 'pass' && item.first && item.final &&
       equal(canonicalKey(item.first), canonicalKey(item.final)));

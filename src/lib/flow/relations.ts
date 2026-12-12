@@ -73,7 +73,7 @@ anchorIds 只保留逐项通过核对的已有入口ID，可为空；根据 surf
 返回 JSON {"frames":[{"advance":"本次新增认识或初读视角，必填","id":"已有id","relevant":true,"meaning":"原义解释","reflection":"只展开本次新认识，不复述已读建议","knowledge":{"topics":["核验后的主题"],"relation":{"type":"related","description":"核验后的具体联系"}},"anchorIds":["已有入口id"]}]}。`, {
     comparison: recentReadings.length ? '本次有已读记录：advance 必须具体说明新增的区别；reflection 只展开此区别。' : '初读：advance 写具体阅读视角。',
     seed: readingContext ? '' : seed, focus, ...(readingContext ? { readingContext } : {}), ...(recentReadings.length ? { recentReadings: retainRecentReadings(recentReadings) } : {}), frames: frames.map(frame => ({ id: frame.id, quote: frame.quote,
-      original: sourceExcerpt(frame.fullText, [], frame.quote, 480), ...(frame.work ? { work: frame.work } : {}), draft: { meaning: frame.meaning, angle: frame.reflection },
+      original: sourceExcerpt(frame.fullText, [], frame, 480), ...(frame.work ? { work: frame.work } : {}), draft: { meaning: frame.meaning, angle: frame.reflection },
       ...(frame.settled?.meaning ? { meaning: frame.meaning } : {}), ...(frame.settled?.reflection ? { reflection: frame.reflection } : {}),
       ...(frame.knowledge ? { knowledge: frame.knowledge } : {}), ...(frame.settled ? { settled: frame.settled } : {}),
       anchors: frame.anchors.map(anchor => ({ ...anchor, original: sourceExcerpt(byId.get(anchor.target.sourceId)?.text || '', [], anchor.target.quote, 480) })) })),

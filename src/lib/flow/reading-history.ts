@@ -8,14 +8,19 @@ export const MAX_RECENT_READINGS = 3;
 // Use substantial trigram coverage, so shared topic words and short phrases
 // alone do not reject a genuinely different distinction.
 export function repeatsRecentReflection(reflection: string, readings: RecentReading[]): boolean {
+  const normalize = (text: string) => text.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');
   const grams = (text: string) => {
-    const chars = Array.from(text.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, ''));
+    const chars = Array.from(text);
     return new Set(chars.slice(0, -2).map((char, i) => char + chars[i + 1] + chars[i + 2]));
   };
-  const current = grams(reflection);
-  if (current.size < 24) return false;
+  const line = normalize(reflection);
+  if (line.length < 10) return false;
+  const current = grams(line);
   return retainRecentReadings(readings).some(reading => {
-    const previous = grams(reading.reflection);
+    const prior = normalize(reading.reflection);
+    if (line === prior) return true;
+    if (current.size < 24) return false;
+    const previous = grams(prior);
     const overlap = Array.from(current).filter(gram => previous.has(gram)).length;
     return overlap >= 24 && overlap / current.size >= 0.5;
   });
@@ -38,6 +43,15 @@ export function retainRecentReadings(readings: RecentReading[]): RecentReading[]
   return Array.from(unique.values()).slice(-MAX_RECENT_READINGS);
 }
 
+// Old graph chains could reuse an ordinal when two sentences came from
+// the same source. Keep insertion order for ties, and stop at the actual ID.
+export function framesThrough(state: StoredChain, through?: Pick<FlowFrame, 'id' | 'ordinal'>) {
+  const frames = Object.values(state.nodes).sort((a, b) => a.ordinal - b.ordinal);
+  if (!through) return frames;
+  const index = frames.findIndex(frame => frame.id === through.id);
+  return index < 0 ? frames.filter(frame => frame.ordinal < through.ordinal) : frames.slice(0, index + 1);
+}
+
 // A branch from an earlier paragraph must not inherit later, unchosen advice.
 // New chains already carry the bounded ancestor summaries. Legacy chains walk
 // at most three ancestors through the same owner-bound store.
@@ -49,8 +63,7 @@ export async function recentReadingsFor(state: StoredChain, owner: string, store
   for (let depth = 0; current && depth <= MAX_RECENT_READINGS; depth++) {
     if (visited.has(current.chain.chainId)) break;
     visited.add(current.chain.chainId);
-    const frames = Object.values(current.nodes).filter(frame => frame.ready &&
-      (!cutoff || frame.ordinal <= cutoff.ordinal)).sort((a, b) => a.ordinal - b.ordinal);
+    const frames = framesThrough(current, cutoff).filter(frame => frame.ready);
     groups.unshift(frames.map(frame => ({ source: frame.source, quote: frame.quote, reflection: frame.reflection })));
     if (current.recentReadings !== undefined) { inherited = current.recentReadings; break; }
     if (groups.flat().filter(reading => reading.reflection.trim()).length >= MAX_RECENT_READINGS || !current.chain.parentChainId) break;

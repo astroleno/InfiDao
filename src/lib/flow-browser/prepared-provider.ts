@@ -11,7 +11,8 @@ const RETRYABLE = new Set(['MODEL_TIMEOUT', 'TIMEOUT', 'MODEL_UNAVAILABLE', 'MOD
 const retryable = (error: { code?: string; cancelled?: boolean } | undefined) => !!error?.code && !error.cancelled && RETRYABLE.has(error.code);
 
 /** One verified continuation, scoped to this provider and exact source cursor. */
-export function withPreparedContinuation(provider: RemoteFlowProvider, now = Date.now) {
+export function withPreparedContinuation(provider: RemoteFlowProvider, now = Date.now,
+  warm?: (batch: BrowserFlowBatch, current: () => boolean) => Promise<void>) {
   type Hooks = Parameters<RemoteFlowProvider['next']>[1];
   type Slot = { key: string; created: number; task: ReturnType<RemoteFlowProvider['next']>; consumed: boolean; finished: boolean;
     subscribe: (hooks: Hooks) => void };
@@ -53,7 +54,28 @@ export function withPreparedContinuation(provider: RemoteFlowProvider, now = Dat
         return Object.assign(result, { cancel: () => { cancelled = true; pending.subscribe(undefined); owned.cancel(); } });
       }
       cancelPreparation();
-      return provider.next(input, hooks);
+      // A tap can beat prefetch entirely. Give an unseen, declined draft
+      // the same single chance to use a different shortlist. Once any
+      // paragraph is on screen only the reader may choose to retry it.
+      const key = keyOf(input);
+      if (retried === key) return provider.next(input, hooks);
+      let cancelled = false, visible = false;
+      let owned = provider.next(input, hooks?.onEvent ? { ...hooks, onEvent(event) {
+        visible = true;
+        hooks.onEvent?.(event);
+      } } : hooks);
+      const result = owned.catch(error => {
+        if (cancelled || visible || error.cancelled || error.code !== 'RELATION_UNVERIFIED' ||
+            keyOf(input) !== key || retried === key) throw error;
+        retried = key;
+        // The new request has its own transport ID. Its events still belong
+        // to the original interaction in the reading controller.
+        owned = provider.next(input, { onEvent(event) {
+          if (!cancelled) hooks?.onEvent?.({ ...event, requestId: hooks.requestId || event.requestId });
+        } });
+        return owned;
+      });
+      return Object.assign(result, { cancel: () => { cancelled = true; owned.cancel(); } });
     },
     open(...args: Parameters<RemoteFlowProvider['open']>) { cancelPreparation(); return provider.open(...args); },
     resume(...args: Parameters<RemoteFlowProvider['resume']>) { cancelPreparation(); return provider.resume(...args); },
@@ -85,7 +107,14 @@ export function withPreparedContinuation(provider: RemoteFlowProvider, now = Dat
     // A background failure never becomes an error overlay. One retryable
     // failure is prepared once more while the reader is still reading; a
     // second is delivered on demand.
-    void task.then(() => { pending.finished = true; }, error => {
+    void task.then(chain => {
+      pending.finished = true;
+      const current = () => slot === pending && keyOf(input) === key;
+      if (warm && chain.frames.length && current()) void warm(chain, current).catch(() => {});
+    }, error => {
+      // A failed background stream may have produced a partial paragraph.
+      // Do not replay it to a reader arriving after the failure.
+      progress = undefined;
       pending.finished = true;
       if (slot !== pending) return;
       // The extra foreground hold may decline preparation while two calls

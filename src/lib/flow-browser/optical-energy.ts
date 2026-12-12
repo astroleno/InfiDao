@@ -1,7 +1,7 @@
 /** Scroll speed drives the glass material: the slow reading drift stays quiet,
  * a flick lights the dispersion and the rim, and the light settles on a long tail. */
 export const OPTICAL_ENERGY = {
-  restDispersion: .45, peakDispersion: 1,
+  restDispersion: .75, peakDispersion: 1,
   restSheen: .35,
   // CSS px. The fold smears content along the scroll direction at full energy.
   maxBlurPx: 6,

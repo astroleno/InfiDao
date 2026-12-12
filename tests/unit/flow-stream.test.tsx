@@ -1214,35 +1214,35 @@ describe('quality tiers reach the glass', () => {
     act(() => { jest.advanceTimersByTime(128); });
     expect(view.container.querySelector('[data-flow-heading]')).toHaveAttribute('data-ink-phase', 'entering');
     const entering = latest();
-    expect(entering.echoQuiet).toBe(.8);
+    expect(entering.echoQuiet).toBe(.12);
 
     act(() => { jest.advanceTimersByTime(1000); });
     const parked = latest();
-    expect(parked).toMatchObject({ echoQuiet: .98, ripple: .25, fontRevision: entering.fontRevision, sourceChanged: false });
+    expect(parked).toMatchObject({ echoQuiet: .45, ripple: .25, fontRevision: entering.fontRevision, sourceChanged: false });
     expect(parked.sourceRevision).toBeGreaterThan(entering.sourceRevision!);
     act(() => { jest.advanceTimersByTime(1000); });
     expect(latest().sourceRevision).toBe(parked.sourceRevision);
 
     view.rerender(<FlowStream {...options} paused={false} />);
     act(() => { jest.advanceTimersByTime(16); });
-    expect(latest()).toMatchObject({ echoQuiet: .8, sourceChanged: true, fontRevision: parked.fontRevision });
+    expect(latest()).toMatchObject({ echoQuiet: .12, sourceChanged: true, fontRevision: parked.fontRevision });
 
     view.rerender(<FlowStream {...options} />);
     act(() => { jest.advanceTimersByTime(16); });
-    expect(latest().echoQuiet).toBe(.98);
+    expect(latest().echoQuiet).toBe(.45);
     panel.scrollTop = 40;
     fireEvent.scroll(panel);
     act(() => { jest.advanceTimersByTime(96); });
-    expect(latest()).toMatchObject({ echoQuiet: .8, ripple: .25 });
+    expect(latest()).toMatchObject({ echoQuiet: .12, ripple: .25 });
     act(() => { jest.advanceTimersByTime(5000); });
-    expect(latest().echoQuiet).toBe(.98);
+    expect(latest().echoQuiet).toBe(.45);
 
     view.rerender(<FlowStream {...options} motionVariant="liquid-live-before" />);
     act(() => { jest.advanceTimersByTime(16); });
     expect(latest().echoQuiet).toBeUndefined();
   });
 
-  test.each([[320, 740], [390, 844]])('a still %i × %i glass keeps the prose within frame and resolves the displayed word', (width, height) => {
+  test.each([[320, 740], [390, 844], [430, 932], [600, 960]])('a still %i × %i glass keeps the prose within frame and resolves the displayed word', (width, height) => {
     sized('clientWidth', width);
     sized('clientHeight', height);
     jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(26);
@@ -1265,9 +1265,9 @@ describe('quality tiers reach the glass', () => {
     const [runs, , , , calm] = draw.mock.calls.at(-1)!;
     expect(calm?.ripple).toBe(.25);
     expect(calm?.adhesion).toBeCloseTo(.18);
-    expect(calm?.dispersion).toBeCloseTo(.18);
-    expect(calm?.zone).toBeCloseTo(Math.min(.12, 82 / height));
-    expect(calm?.flare).toBeCloseTo(.02);
+    expect(calm?.dispersion).toBeCloseTo(.6);
+    expect(calm?.zone).toBeCloseTo(Math.min(.20, 150 / height));
+    expect(calm?.flare).toBeCloseTo(.015);
     const leftProse = bendDisplayPoint(20, 18, calm!);
     const rightProse = bendDisplayPoint(width - 20, height - 18, calm!);
     expect(leftProse.x).toBeGreaterThan(8);

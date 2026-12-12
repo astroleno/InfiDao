@@ -1,7 +1,8 @@
 import { createCuratedFlowProvider, createRemoteFlowProvider, type BrowserFlowBatch } from './provider';
 import { createFlowHistory } from './history';
-import { prepareFlowFonts, type FontProgress } from './fonts';
-import { displayClassicQuote } from './classic-display';
+import { prepareFlowFonts, warmQuoteFonts, type FontProgress } from './fonts';
+import { OPENING_QUOTE } from '../flow/opening';
+import { displayClassicQuote, displayClassicText } from './classic-display';
 import { createPathId, readingStorage, type FlowPathRecord, type ReadingSnapshot } from './storage';
 import { savedSnapshot, type SavedTarget } from './library';
 import type { FlowSelection as TextSelection } from '../flow/contracts';
@@ -48,13 +49,26 @@ const { createFlowController } = require('../../../shared/flow/controller') as {
 
 export function createBrowserController(host: Host) {
   const curated = createCuratedFlowProvider();
-  const remote = withPreparedContinuation(createRemoteFlowProvider());
+  const provider = createRemoteFlowProvider();
+  const remote = withPreparedContinuation({
+    ...provider,
+    open(input, hooks) {
+      // start() has already checked history and IndexedDB. Never flash the
+      // example over an existing reading, a thought or a restart request.
+      if (input === '' && !controller.getState().record) {
+        const quote = displayClassicText(OPENING_QUOTE);
+        host.preparation?.(quote, { phase: 'manifest', loaded: 0, total: 0 });
+        void prepareFlowFonts([{ quote }]).catch(() => {});
+      }
+      return provider.open(input, hooks);
+    },
+  }, Date.now, (batch, current) => warmQuoteFonts(displayClassicQuote(batch.frames[0]!), current));
   let opening = 0;
   let preparations = 0;
   const history = createFlowHistory(id => { opening++; if (id) void controller.restore(id, { resumeIncomplete: false }); });
   const controller = createFlowController({
     ...host, defaultProvider: remote, fallbackProvider: curated,
-    branchDelayMs: 120,
+    branchDelayMs: 45,
     backgroundLimit: 1,
     providerFor: (chain: BrowserFlowBatch) => chain?.kind === 'curated' ? curated : remote,
     createId: createPathId,

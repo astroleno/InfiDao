@@ -153,6 +153,18 @@ test('requires a witnessed denominator, terminal phase metadata, complete succes
   assert.equal(summarizeBeta(report).poetry.outcomes.not_attempted, 1);
 });
 
+test('an editorial passage has its own timing and cannot pass a cold model gate', () => {
+  const report = { cohort, roots: {}, attempts: cohort.map(word => passing(word)) };
+  const first = report.attempts[0];
+  Object.assign(first, { route: 'editorial', outcome: 'unverified', ms: { firstQuote: 75, normalizedReadable: 504 } });
+  const result = summarizeBeta(report);
+  assert.equal(result.gate, 'incomplete');
+  assert.equal(result.core.outcomes.unverified, 1);
+  assert.deepEqual(result.editorial.positions, [first.position]);
+  assert.equal(result.editorial.firstQuoteMs.p50, 75);
+  assert.equal(result.editorial.normalizedReadableMs.p50, 504);
+});
+
 test('preparation service failures count once and leave the point unattempted', () => {
   const report = { cohort, roots: { C01: { serviceError: true } },
     dispatches: { C01: [{ role: 'default_open' }], C06: [{ role: 'expiration_check' }] },

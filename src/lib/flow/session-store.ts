@@ -22,11 +22,11 @@ export type StoredChain = {
   pendingVerifiedBranch?: VerifiedBranchDraft;
 };
 export type OperationLease = { key: string; holder: string; version: number; expiresAt: number };
-type Reservation = { semantics: SemanticEntry[]; verifiedBranches?: VerifiedBranch[] } & (
+type Reservation = { semantics: SemanticEntry[]; declined?: string[]; verifiedBranches?: VerifiedBranch[] } & (
   | { result: FlowChain; lease: null; chain: null }
   | { result: null; lease: OperationLease; chain: StoredChain | null }
 );
-type Operation = { version: number; holder: string; expiresAt: number; updated: number; chainId?: string; result?: FlowChain };
+type Operation = { declined?: string[]; version: number; holder: string; expiresAt: number; updated: number; chainId?: string; result?: FlowChain };
 type SessionDocument = {
   schemaVersion: 1; revision: number; chains: Record<string, StoredChain>; operations: Record<string, Operation>;
   requests: Record<string, { fingerprint: string; key: string; updated: number }>;
@@ -132,9 +132,27 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
         document.requests[requestKey] = { fingerprint: input.fingerprint, key: input.key, updated: now };
         const chain = next.chainId ? document.chains[next.chainId] : null;
         return { lease: { key: input.key, holder: next.holder, version: next.version, expiresAt: next.expiresAt }, result: null,
+          ...(next.declined ? { declined: [...next.declined] } : {}),
           chain: chain ? clone(chain) : null, semantics: clone(document.semantics || []),
           ...(input.includeVerifiedBranches && !chain ? { verifiedBranches: clone(document.verifiedBranches || []) } : {}) };
       });
+    },
+    // The editorial opening has no draft. Persist the complete chain and
+    // its replay result together, without a second round trip through Redis.
+    commitOpening(owner: string, lease: OperationLease, state: StoredChain, signal: AbortSignal) {
+      return mutate(owner, (document, now) => {
+        const operation = document.operations[lease.key]!;
+        const { chain } = state;
+        if (!lease.key.startsWith('open:') || lease.key !== state.generationKey || state.owner !== owner ||
+            chain.parentChainId || chain.seed || chain.frames.length !== 1 || !chain.frames[0]?.ready ||
+            chain.frames[0].provenance !== 'curated' || operation.chainId || document.chains[chain.chainId]) throw expired();
+        document.chains[chain.chainId] = { ...state, initial: chain, updated: now };
+        operation.result = chain;
+        operation.chainId = chain.chainId;
+        operation.expiresAt = 0;
+        operation.updated = now;
+        return clone(chain);
+      }, lease, signal);
     },
     commitHead(owner: string, lease: OperationLease, state: StoredChain, parent?: { id: string; edge: string }) {
       return mutate(owner, (document, now) => {
@@ -195,6 +213,7 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
         delete saved.pendingVerifiedBranch;
         document.chains[state.chain.chainId] = saved;
         const operation = document.operations[lease.key]!;
+        delete operation.declined;
         operation.result = clone(state.chain); operation.chainId = state.chain.chainId;
         operation.expiresAt = 0; operation.updated = now;
         return clone(saved.chain);
@@ -207,10 +226,13 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
         return { ...lease, expiresAt: operation.expiresAt };
       }, lease);
     },
-    async release(owner: string, lease: OperationLease) {
+    async release(owner: string, lease: OperationLease, declined?: string[]) {
       try {
         return await mutate(owner, (document, now) => {
           const operation = document.operations[lease.key]!;
+          // One retry can try another passage, without mistaking a rejected
+          // draft for something the reader has actually seen.
+          if (declined && lease.key.startsWith('next:')) operation.declined = declined.slice(0, 2);
           operation.expiresAt = 0; operation.updated = now;
           return true;
         }, lease);

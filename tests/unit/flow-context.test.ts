@@ -84,3 +84,12 @@ test('locates the actual unread copy when an identical window also appeared in a
   const { start, end } = result.windows[0]!;
   expect(text.slice(start, end)).toBe(result.input[0]!.text);
 });
+
+test('the pinned head and independent review both center the verified occurrence of repeated prose', () => {
+  const quote = '物有本末。', text = '首段' + quote + '中'.repeat(900) + '末段' + quote;
+  const head = { sourceId: 'repeat', quote, quoteStart: text.lastIndexOf(quote) };
+  const original = sourceExcerpt(text, [], head, 480);
+  expect(original).toContain('末段' + quote);
+  expect(original).not.toContain('首段');
+  expect(compactCandidates([row(head.sourceId, '大学', text)], [], head).input[0]!.text).toEqual(original);
+});

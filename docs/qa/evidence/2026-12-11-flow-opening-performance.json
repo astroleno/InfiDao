@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-11",
+  "node": "v22.22.0",
+  "base": "f191906 with existing workspace icon changes",
+  "mode": "local, memory sessions, simulated model responses, new owner for each pair, three warm-ups then 21 alternating pairs",
+  "case": "core, graph, empty seed, first 静 at [11, 12), same Xunzi quote",
+  "versions": {
+    "base": {
+      "firstLoadKB": 410,
+      "js": {
+        "chunks": 8,
+        "bytes": 1346174,
+        "gzipBytes": 412594
+      },
+      "opening": {
+        "quote": "知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。",
+        "firstEvent": "head",
+        "modelCallsAtFirstEvent": 0,
+        "calls": [
+          {
+            "stage": "generate",
+            "inputChars": 3059,
+            "candidates": 12
+          },
+          {
+            "stage": "review",
+            "inputChars": 270
+          }
+        ],
+        "firstQuoteMs": [1.04, 2.27, 0.65, 1.07, 0.71, 0.55, 0.53, 0.83, 2.54, 0.52, 1.36, 0.61, 0.78, 0.79, 0.8, 0.48, 0.91, 1.01, 0.59, 0.39, 1.05],
+        "completeMs": [8.67, 16.55, 7.29, 6.16, 5.24, 4.98, 8.06, 6.27, 25.16, 5.36, 32.86, 7.12, 7.08, 13.71, 4.91, 5.69, 4.88, 16.72, 6.22, 2.81, 18.68]
+      },
+      "branch": {
+        "quote": "心未尝不动也；然而有所谓静；不以梦剧乱知谓之静。",
+        "firstEvent": "frame",
+        "modelCallsAtFirstEvent": 3,
+        "calls": [
+          {
+            "stage": "plan",
+            "inputChars": 306
+          },
+          {
+            "stage": "generate",
+            "inputChars": 4530,
+            "candidates": 12
+          },
+          {
+            "stage": "review",
+            "inputChars": 928
+          }
+        ],
+        "firstQuoteMs": [9.99, 17.74, 9.52, 62.62, 8.84, 147.48, 7.83, 15.98, 136.36, 10.99, 8.63, 8.68, 12.38, 19.54, 9.95, 6.52, 104.31, 23.15, 13.17, 6.21, 15.47],
+        "completeMs": [12.16, 18.34, 9.95, 63.84, 9.07, 147.79, 8.04, 19.22, 136.89, 11.2, 9.26, 9.13, 12.63, 19.74, 10.16, 6.81, 108.18, 23.51, 13.41, 6.41, 15.66]
+      }
+    },
+    "trial": {
+      "firstLoadKB": 246,
+      "js": {
+        "chunks": 8,
+        "bytes": 770052,
+        "gzipBytes": 247773
+      },
+      "opening": {
+        "quote": "知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。",
+        "firstEvent": "frame",
+        "modelCallsAtFirstEvent": 0,
+        "calls": [],
+        "firstQuoteMs": [0.96, 18.09, 0.82, 1.19, 0.71, 42.58, 0.83, 0.94, 0.83, 1.91, 1.54, 1.14, 1.37, 1.66, 1.09, 1.45, 0.72, 0.71, 1.27, 0.85, 0.72],
+        "completeMs": [1.2, 19.72, 1.03, 1.43, 0.91, 62.2, 0.99, 1.11, 0.98, 3.94, 1.8, 1.42, 1.63, 2.07, 1.33, 1.64, 0.87, 0.86, 1.39, 1.02, 0.84]
+      },
+      "branch": {
+        "quote": "心未尝不动也；然而有所谓静；不以梦剧乱知谓之静。",
+        "firstEvent": "head",
+        "modelCallsAtFirstEvent": 0,
+        "calls": [
+          {
+            "stage": "generate",
+            "inputChars": 1049,
+            "candidates": 1
+          },
+          {
+            "stage": "review",
+            "inputChars": 960
+          }
+        ],
+        "firstQuoteMs": [3.78, 2.85, 2.78, 3.13, 2.92, 48.11, 2.02, 2.63, 2.29, 3.97, 2.62, 2.32, 3.98, 11.74, 3.37, 2.49, 2.49, 2.45, 4.19, 3.41, 4.16],
+        "completeMs": [18.93, 11.08, 6.39, 6.56, 7, 57.19, 5.28, 6.07, 6.68, 7.47, 5.53, 8.17, 7.82, 17.36, 9.88, 6.37, 9.5, 9.85, 10.83, 7.34, 18.48]
+      }
+    }
+  }
+}

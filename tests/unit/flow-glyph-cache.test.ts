@@ -127,6 +127,19 @@ test('new rows use native coverage composition without full-row pixel readback',
   cache.destroy();
 });
 
+test('ink changes reuse a one-pixel reader separate from the glyph upload canvas', () => {
+  const { cache, draw } = harness();
+  draw();
+  draw([{ ...run, color: 'rgba(0, 0, 0, .5)' }]);
+  draw();
+  const readers = spy.mock.calls.flatMap((args, i) => args[1]?.willReadFrequently ? [spy.mock.contexts[i]] : []);
+  expect(readers).toHaveLength(1);
+  expect(readers[0]).not.toBe(spy.mock.contexts[0]);
+  expect(readers[0]).toMatchObject({ width: 1, height: 1 });
+  expect(context.getImageData).toHaveBeenCalledTimes(2);
+  cache.destroy();
+});
+
 test('unchanged contact bytes do not upload again, and changed rows upload only their range', () => {
   const { gl, cache, draw } = harness();
   draw();

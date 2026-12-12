@@ -1,6 +1,15 @@
 # Web reading fonts
 
-Classical passages in the Web reader use LXGW WenKai TC Regular. The derived WOFF faces use the InfiDao family names. The font release includes narrow rare subsets from LXGW WenKai Regular, Noto Serif CJK TC Regular, and Hanazono Mincho B. Each subset contains its original Unicode code points, and every license ships beside the fonts in the versioned release.
+The reader uses 润植家康熙字典美化体 for covered characters. The traditional corpus and selection offsets stay unchanged. Uncovered characters use the verified LXGW WenKai TC, WenKai, Noto and Hanazono subsets. The base faces and manifest share a 96 KiB preload budget.
+
+## Rebuild the current release
+
+Use FontTools 4.60.0 and run from the repository root. The builder verifies the original CoScroll font and the archived traditional release `2e2027423af09dd440a3`. Only the six traditional outlines documented in [NOTICE.txt](../NOTICE.txt) are assigned additional code points.
+
+```sh
+python scripts/build-web-flow-kangxi.py ../CoScroll/public/fonts/润植家康熙字典美化体.ttf
+npm run build:flow-release
+```
 
 ## Source files
 
@@ -12,7 +21,7 @@ The build checks the complete input SHA-256 digests. [Pinned source hashes](../.
 - Hanazono Mincho B 2017-09-04. Extract `HanaMinB.ttf` from the archive. [Archive](https://sourceforge.net/projects/hanazono-font/files/hanazono-20170904.zip/download)
 - The Web display projection derives from OpenCC 1.4.2 and uses its `s2t.json` configuration. The compiler checks every bundled classical passage against OpenCC before writing the reduced tables. [OpenCC](https://github.com/BYVoid/OpenCC/tree/ver.1.4.2) · [Apache-2.0 license](../../../shared/content/OpenCC-LICENSE)
 
-## Regenerate the release
+## Regenerate the archived traditional inputs
 
 Use Node 22 or later and a Python environment with FontTools 4.68.0. Run from the repository root. Set `FONT_INPUTS` to the directory containing the four pinned source files and `FONT_BUILD` to a writable scratch directory.
 

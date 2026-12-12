@@ -580,7 +580,7 @@ export function FlowExperience() {
   const loadingQuote = currentFrame ? displayClassicQuote(currentFrame) : preparingQuote;
   const handoff = useLoadingHandoff(loadingQuote, reducedMotion);
   const loadingActive = !handoff.ready && !flowError;
-  const showHint = hint && handoff.revealed && !loadingOverlayVisible && !loading && !pending && !flowError &&
+  const showHint = hint && entries.length === 1 && handoff.revealed && !loadingOverlayVisible && !loading && !pending && !flowError &&
     !seedOpen && !libraryOpen && !keepsakeSource && !sourceOpen && !storageWarning && !feedback;
   const readingOrigins = records.flatMap(record => {
     const origin = record.parentEntry, parentPathId = record.parentPathId;

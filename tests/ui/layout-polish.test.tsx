@@ -113,13 +113,21 @@ describe("legacy layout polish", () => {
     expect(viewport).not.toHaveProperty("maximumScale");
     expect(metadata.title).toBe("六经注我 - 以此刻一念进入经典");
     expect(metadata.description).toBe("输入一念，读经典如何回应当下处境，再沿注语继续深入原文");
-    expect(metadata.icons).toMatchObject({
-      icon: "/favicon.svg",
-    });
+    const icons = {
+      icon: [
+        { url: "/InfiDao/icons/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+        { url: "/InfiDao/icons/favicon.svg", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: [{ url: "/InfiDao/icons/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+    };
+    expect(metadata.icons).toMatchObject(icons);
+    for (const { url } of [...icons.icon, ...icons.apple]) {
+      expect(readFileSync(join(process.cwd(), "public", url)).length).toBeGreaterThan(0);
+    }
     expect(layoutSource).not.toContain("/manifest.json");
     expect(layoutSource).not.toContain("/analytics.js");
     expect(layoutSource).not.toContain("/sw.js");
-    expect(layoutSource).not.toContain("/favicon.ico");
+    expect(layoutSource).not.toMatch(/['"]\/favicon\.(?:ico|svg)['"]/);
     expect(layoutSource).not.toContain("/og-image.png");
   });
 

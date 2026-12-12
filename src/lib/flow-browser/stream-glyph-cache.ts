@@ -193,6 +193,7 @@ export class StreamGlyphCache {
   private gradientData = new Uint8Array(129 * 64 * 4);
   private raster = document.createElement('canvas');
   private context = this.raster.getContext('2d');
+  private colorContext?: CanvasRenderingContext2D;
   private pageSize: number;
   private maxAttributes: number;
   private revision = '';
@@ -369,8 +370,18 @@ export class StreamGlyphCache {
   private color(value: string) {
     let color = this.colors.get(value);
     if (!color) {
-      const context = this.context!;
-      this.raster.width = 1; this.raster.height = 1;
+      // Keep CSS color readback off the canvas used for atlas uploads.
+      // A new ink color must never resize or read the current glyph row.
+      if (!this.colorContext) {
+        const pixel = document.createElement('canvas');
+        pixel.width = pixel.height = 1;
+        const parser = pixel.getContext('2d', { willReadFrequently: true });
+        if (!parser) throw new Error('Glyph color parser unavailable');
+        this.colorContext = parser;
+      }
+      const context = this.colorContext;
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = '#000';
       context.fillStyle = value; context.fillRect(0, 0, 1, 1);
       color = Array.from(context.getImageData(0, 0, 1, 1).data, channel => channel / 255);
       this.colors.set(value, color);

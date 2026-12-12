@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { PassageRecord } from '@/types';
 import { contentCatalog, contentRoot, readPoetryManifest, verifyPoetryFiles } from './registry';
-import { openContentDatabase, type ContentDatabase } from './sqlite';
+import { openContentDatabase, type ContentDatabase, type SQLiteRow } from './sqlite';
 import type { PoetryManifest, PoetryWork } from './contracts';
 
 const { normalize, compact, pairs, queryTokens, vector, topics, similarCompactOriginal, concreteTask } = require('../../../shared/content/text.cjs') as {
@@ -103,6 +103,66 @@ export interface PoetryCandidate { passage: PassageRecord; score: number; matche
 type RankedPoetryCandidate = PoetryCandidate & { compactText: string; exactAuthor: boolean; exactTitle: boolean; exactText: boolean };
 const ftsTerm = (text: string) => '"' + text.replace(/"/g, '""') + '"';
 
+const bodyMatchStatements = new WeakMap<ContentDatabase, ReturnType<ContentDatabase['prepare']>>();
+
+// The body index supplies a superset. Read every returned source through the
+// caller's canonical matcher, or abstain if the bounded lookup overflowed.
+export async function poetryBodyMatches(key: string | readonly string[], version: string | undefined): Promise<PassageRecord[] | undefined> {
+  const manifest = await activePoetryManifest();
+  if (manifest.version !== version) return;
+  const alternatives = typeof key === 'string' ? [key] : key;
+  if (!alternatives.length || alternatives.length > 8) return;
+  const predicates = alternatives.map(term => pairs(term).map(ftsTerm).join(' AND ')).filter(Boolean);
+  if (!predicates.length) return;
+  const match = 'body : (' + predicates.map(predicate => '(' + predicate + ')').join(' OR ') + ')';
+  const limit = 64;
+  // Defer decompression until all shards fit the bound. Broad motifs can
+  // overflow even when the first few shards contain good-looking matches.
+  const batches: { db: ContentDatabase; rows: SQLiteRow[] }[] = [];
+  let count = 0;
+  for (let i = 0; i < manifest.shards.length; i++) {
+    const db = database(manifest, i);
+    let statement = bodyMatchStatements.get(db);
+    if (!statement) {
+      statement = db.prepare('SELECT p.rowid,p.json FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? LIMIT ?');
+      bodyMatchStatements.set(db, statement);
+    }
+    const rows = statement.all(match, limit - count + 1);
+    count += rows.length;
+    if (count > limit) return;
+    if (rows.length) batches.push({ db, rows });
+  }
+  return batches.flatMap(({ db, rows }) => {
+    const decoded = searchIndexes.get(db)?.decoded;
+    return rows.map(row => {
+      const cached = decoded?.get(row.rowid as number);
+      return cached ? structuredClone(cached.passage) : unpackJSON(row.json as Uint8Array) as PassageRecord;
+    });
+  });
+}
+
+// The installed shards are immutable. Cache only source-derived data, scoped
+// by the open database so a replacement pack cannot inherit another rowid.
+const ROWS_PER_SHARD = 48;
+function decodeSearchRow(row: SQLiteRow) {
+  const passage = unpackJSON(row.json as Uint8Array) as PassageRecord;
+  const bytes = decode(row.vector as Uint8Array);
+  if (!bytes || bytes.byteLength !== 256) throw new Error('Content embedding has invalid dimensions');
+  const embedding = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const haystack = normalize(passage.source + passage.chapter + passage.text);
+  return { passage, embedding, haystack, imagery: passage.imagery || topics(haystack),
+    title: compact(passage.workTitle), author: compact(passage.work?.author || ''), compactText: compact(passage.text) };
+}
+
+function prepareSearch(db: ContentDatabase) {
+  return {
+    broad: db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search,8.0,5.0,1.0,2.0) LIMIT ?'),
+    precise: db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search) LIMIT 3'),
+    decoded: new Map<number, ReturnType<typeof decodeSearchRow>>(),
+  };
+}
+const searchIndexes = new WeakMap<ContentDatabase, ReturnType<typeof prepareSearch>>();
+
 export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = []): Promise<PoetryCandidate[]> {
   // Seasonal or travel words do not turn a concrete operational question into
   // a poetry request. Explicit requests for poetic expression remain valid.
@@ -123,29 +183,30 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
   const candidates: RankedPoetryCandidate[] = [];
   for (let i = 0; i < manifest.shards.length; i++) {
     const db = database(manifest, i);
-    const rows = db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search,8.0,5.0,1.0,2.0) LIMIT ?').all(match, Math.max(4, Math.min(12, limit)));
+    let index = searchIndexes.get(db);
+    if (!index) { index = prepareSearch(db); searchIndexes.set(db, index); }
+    const rows = index.broad.all(match, Math.max(4, Math.min(12, limit)));
     // A long literal quotation must survive broad topic matches before ranking.
-    if (preciseMatch) rows.push(...db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search) LIMIT 3').all(preciseMatch));
+    if (preciseMatch) rows.push(...index.precise.all(preciseMatch));
     const seenRows = new Set<number>(), seenPassages = new Set<string>();
     for (const row of rows) {
       const rowId = row.rowid as number;
       if (seenRows.has(rowId)) continue;
       seenRows.add(rowId);
-      const passage = unpackJSON(row.json as Uint8Array) as PassageRecord;
+      const cached = index.decoded.get(rowId);
+      const data = cached || decodeSearchRow(row);
+      if (cached) index.decoded.delete(rowId);
+      else if (index.decoded.size >= ROWS_PER_SHARD) index.decoded.delete(index.decoded.keys().next().value!);
+      index.decoded.set(rowId, data);
+      const { passage, haystack, imagery, embedding, title, author, compactText } = data;
       if (seenPassages.has(passage.id)) continue;
       seenPassages.add(passage.id);
-      const haystack = normalize(passage.source + passage.chapter + passage.text);
-      const imagery = passage.imagery || topics(haystack);
       const matchedTerms = terms.filter(t => haystack.includes(t) || imagery.includes(t));
       const coverage = matchedTerms.length / Math.max(1, terms.length);
-      const bytes = decode(row.vector as Uint8Array);
-      if (!bytes || bytes.byteLength !== 256) throw new Error('Content embedding has invalid dimensions');
-      const embedding = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
       let similarity = 0; for (let j = 0; j < 64; j++) similarity += qVector[j]! * embedding[j]!;
-      const title = compact(passage.workTitle), compactText = compact(passage.text);
       const exactText = (compactQuery.length >= 4 && compactText.includes(compactQuery)) ||
         literalKeys.some(term => compactText.includes(term));
-      const exactTitle = title === compactQuery, exactAuthor = compact(passage.work?.author || '') === compactQuery;
+      const exactTitle = title === compactQuery, exactAuthor = author === compactQuery;
       const exact = compactQuery.includes(title) || exactText;
       const intentMatches = intent.filter(t => imagery.includes(t)).length;
       const sceneScore = intentMatches ? .45 + .25 * intentMatches / intent.length + .10 / Math.sqrt(imagery.length) + .05 * Math.max(0,similarity) + .05 * Math.min(1,120/passage.text.length) : 0;
@@ -164,7 +225,7 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
     if (workIds.has(passage.workId) || acceptedTexts.some(previous => similarCompactOriginal(previous, compactText))) continue;
     workIds.add(passage.workId);
     acceptedTexts.push(compactText);
-    results.push({ passage, score: exactAuthor || exactTitle || exactText ? .999 : score, matchedTerms });
+    results.push({ passage: structuredClone(passage), score: exactAuthor || exactTitle || exactText ? .999 : score, matchedTerms });
     if (results.length >= Math.min(40, limit)) break;
   }
   return results;

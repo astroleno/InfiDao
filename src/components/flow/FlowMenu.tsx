@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { animateValue, useMotionValue, useReducedMotion } from 'framer-motion';
 import { useFlowDialog } from './useFlowDialog';
 import styles from './flow.module.css';
 
@@ -23,7 +23,7 @@ type Props = {
     onSource: () => void; onBookmark: () => void; onNotes: () => void; onKeepsake?: (() => void) | undefined;
   } | undefined;
 };
-type Drag = { id: number; x: number; y: number; progress: number; lastX: number; at: number; velocity: number; dragging: boolean; frozen: boolean };
+type Drag = { id: number; x: number; y: number; progress: number; lastX: number; at: number; velocity: number; dragging: boolean; frozen: boolean; width?: number };
 const RELEASE_VELOCITY_WINDOW_MS = 80;
 
 export function FlowMenu(props: Props) {
@@ -45,10 +45,21 @@ export function FlowMenu(props: Props) {
   const openRef = useRef(open);
   openRef.current = open;
   const progress = useMotionValue(open ? 1 : 0);
-  const x = useTransform(progress, value => ((1 - value) * 100) + '%');
+  const scrim = useRef<HTMLDivElement>(null);
   const animation = useRef<{ stop: () => void } | null>(null);
   const id = useId();
   const panel = useFlowDialog(() => close(instant.current), open, undefined, trigger.current);
+
+  // Only two compositor properties change. Share one value across drags
+  // and spring frames without mounting a motion component for each layer.
+  useLayoutEffect(() => {
+    const draw = (value: number) => {
+      if (scrim.current) scrim.current.style.opacity = String(value);
+      if (panel.current) panel.current.style.transform = `translateX(${(1 - value) * 100}%)`;
+    };
+    draw(progress.get());
+    return progress.on('change', draw);
+  }, [panel, progress]);
 
   function changeOpen(next: boolean) {
     if (live.current.open === undefined) setInternalOpen(next);
@@ -58,12 +69,13 @@ export function FlowMenu(props: Props) {
     animation.current?.stop();
     animation.current = null;
     if (next) setPresent(true);
-    if (immediately || reduced) {
+    if (immediately || reduced || progress.get() === Number(next)) {
       progress.set(next ? 1 : 0);
       if (!next) setPresent(false);
       return;
     }
-    animation.current = animate(progress, next ? 1 : 0, {
+    animation.current = animateValue({
+      keyframes: [progress.get(), next ? 1 : 0], onUpdate: value => progress.set(value),
       type: 'spring', stiffness: 520, damping: 46, mass: 1, velocity: velocity ?? progress.getVelocity(),
       onComplete: () => { animation.current = null; if (!next && !openRef.current && !gesture.current?.dragging) setPresent(false); },
     });
@@ -118,7 +130,7 @@ export function FlowMenu(props: Props) {
         if (event.target instanceof Element) event.target.setPointerCapture?.(event.pointerId);
       }
       if (event.cancelable) event.preventDefault();
-      const width = panel.current?.getBoundingClientRect().width || Math.min(300, Math.max(44, (root.current?.clientWidth || 348) - 48));
+      const width = start.width ??= panel.current?.getBoundingClientRect().width || Math.min(300, Math.max(44, (root.current?.clientWidth || 348) - 48));
       start.velocity = -(event.clientX - start.lastX) / Math.max(1, event.timeStamp - start.at) * 1000 / width;
       start.lastX = event.clientX;
       start.at = event.timeStamp;
@@ -187,9 +199,9 @@ export function FlowMenu(props: Props) {
       onKeyDown={event => { if (!open && ['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); instant.current = true; changeOpen(true); } }}>
       <span aria-hidden="true" />
     </button>
-    <motion.div hidden={!visible} className={styles.readingMenuScrim} style={{ opacity: progress, pointerEvents: visible ? 'auto' : 'none' }} data-flow-menu-backdrop aria-hidden="true" onClick={() => close()} />
-    <motion.section ref={panel} id={id} className={styles.readingMenuPanel} role="dialog" aria-modal={open ? true : undefined} aria-hidden={!open || undefined}
-      aria-label="阅读选项" data-flow-menu hidden={!visible} style={{ x, pointerEvents: open ? 'auto' : 'none' }}>
+    <div ref={scrim} hidden={!visible} className={styles.readingMenuScrim} style={{ pointerEvents: visible ? 'auto' : 'none' }} data-flow-menu-backdrop aria-hidden="true" onClick={() => close()} />
+    <section ref={panel} id={id} className={styles.readingMenuPanel} role="dialog" aria-modal={open ? true : undefined} aria-hidden={!open || undefined}
+      aria-label="阅读选项" data-flow-menu hidden={!visible} style={{ pointerEvents: open ? 'auto' : 'none' }}>
       <div className={styles.readingMenuHeading}><h2>阅读选项</h2><button type="button" className={styles.readingMenuClose} aria-label="关闭阅读选项" onClick={event => close(event.detail === 0)}>×</button></div>
       {origin && <div className={styles.readingMenuOrigin}>
         <p className={styles.muted}>{origin.label}</p>
@@ -216,6 +228,6 @@ export function FlowMenu(props: Props) {
       </div>}
       {motionCandidate && <button className={styles.textButton} type="button" aria-pressed={motionCandidate.enabled}
         onClick={() => act(motionCandidate.onToggle)}>水膜动效{motionCandidate.enabled ? ' · 已开启' : ' · 已关闭'}</button>}
-    </motion.section>
+    </section>
   </div>;
 }

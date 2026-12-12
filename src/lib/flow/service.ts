@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { z } from "zod";
 import { createSessionStore, MemoryDocumentBackend, type StoredChain, type FlowSessionStore, type PoetrySelection } from "./session-store";
 import type { PassageRecord } from "@/types";
-import { candidatesFor, checkedQuote, flowCorpus, planFocus, findFlowPassage } from "./candidates";
+import { candidatesFor, continuationEvidence, checkedQuote, flowCorpus, planFocus, findFlowPassage, wordEvidenceFor } from "./candidates";
 import { resolveContentScope } from '@/lib/content/scope';
 import { activeAdjacentPoetryPassages, activePoetryPassage } from '@/lib/content/store';
 import { flowJson, flowModelConfig } from "./model";
@@ -15,7 +15,11 @@ import { reserveFlowModels } from './model-budget';
 import { compactCandidates, comparePoemExcerpts, familyDecisionGuidance, quotationKey, repeatsQuotation, planningScope, planningScopeGuidance, unreadPoemExcerpt, type CandidateRange } from './context';
 import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { SemanticEntry } from './semantic-index';
-import { recentReadingsFor } from './reading-history';
+import { framesThrough, recentReadingsFor } from './reading-history';
+import { poemEvidenceFor } from './poem-evidence';
+import { OPENING_QUOTE } from './opening';
+import { completeOpening, isOpeningSource, openingLink, OPENING_EDITION } from './curated-opening';
+import { applyOpenSeedQuote, resolveOpenSeedQuote } from './open-seed-quote';
 import { verifiedBranchSignature, type VerifiedBranch, type VerifiedBranchDraft } from './verified-branch';
 async function lookupPassage(id: string, version?: string) {
   return id.startsWith('poetry-') ? findFlowPassage(id, version) : (await flowCorpus()).find(row => row.id === id);
@@ -32,7 +36,7 @@ function quotationSpellings(text: string) {
   return [text, text.replace(/缗蛮(?=黄鸟)/gu, '绵蛮'), text.replace(/绵蛮(?=黄鸟)/gu, '缗蛮')];
 }
 
-async function precedingQuotes(parent: StoredChain, owner: string, store: FlowSessionStore) {
+async function precedingQuotes(parent: StoredChain, owner: string, store: FlowSessionStore, through?: FlowFrame) {
   let current = parent;
   const seen = new Set<string>(), quotes: string[] = [];
   let complete = false;
@@ -42,8 +46,10 @@ async function precedingQuotes(parent: StoredChain, owner: string, store: FlowSe
   for (let depth = 0; depth < 128; depth++) {
     if (seen.has(current.chain.chainId)) break;
     seen.add(current.chain.chainId);
-    const nodes = Object.values(current.nodes);
-    if (current.priorQuotesComplete === false || nodes.length >= 64 || (current.priorQuotes?.length ?? 0) >= 64) retainedAll = false;
+    // The server may already have prepared the next paragraph. A graph
+    // branch inherits only the path through the word the reader chose.
+    const nodes = framesThrough(current, through);
+    if (current.priorQuotesComplete === false || Object.keys(current.nodes).length >= 64 || (current.priorQuotes?.length ?? 0) >= 64) retainedAll = false;
     quotes.unshift(...(current.fromQuote ? [current.fromQuote] : []), ...nodes.map(frame => frame.quote));
     if (current.priorQuotes) {
       quotes.unshift(...current.priorQuotes);
@@ -51,8 +57,10 @@ async function precedingQuotes(parent: StoredChain, owner: string, store: FlowSe
       break;
     }
     if (!current.chain.parentChainId) { complete = true; break; }
+    const entry = current.chain.entry;
     try { current = await store.getChain(owner, current.chain.parentChainId); }
     catch (error) { if (error instanceof FlowError && error.code === 'CHAIN_EXPIRED') break; throw error; }
+    through = through && entry ? current.nodes[entry.fromFrameId] : undefined;
   }
   // Match the existing 64-node retention bound; never turn path depth into
   // an unbounded generation prompt or a new storage schema.
@@ -155,15 +163,20 @@ function explainsHead(batch: GeneratedBatch, head: unknown) {
   throw error;
 }
 
-async function generateNode(input: Record<string, unknown>, signal: AbortSignal, check: (batch: GeneratedBatch) => void = () => {}): Promise<GeneratedBatch> {
+async function generateNode(input: Record<string, unknown>, signal: AbortSignal, verify: (batch: GeneratedBatch) => FlowFrame[], previousQuotes: string[]) {
   const prompt = NODE_PROMPT + '\n' + familyDecisionGuidance(typeof input.seed === 'string' && !input.readingContext ? input.seed : '') + '\n默认只输出最相关的一个主选。有head时frames最多1项，仅解释head并保持引文不变。没有head且主选联系存在原义歧义时，才提供至多一个有实质区别的备选（frames最多2项），主选在前；备选的anchors=[]，省略knowledge，只写简短原义和具体联系。它们是同一次核验的候选，最终只交付一个节点，不为备选凑数。' +
     '\nreadingContext是本次主动选择的词及其语境，focus是它要继续理解的问题；seed仅为来路，不得覆盖新方向。以原义明确的相近观点或有理由的对照回应当前词，不能只搜索同字。候选text是完整原文中的局部片段。avoidQuote和avoidQuotes是本次不能直接复写的经句（含已核实的异写）；主选不能返回相同、截短或扩长的引文，也不能换出处、标点或异写重复。经典汇编可能重收同一句，另一个sourceId不代表新内容。' +
     (input.graph ? '\ngraph=true：这是可循环的阅读图。visitedQuotes是更早读过的节点，不是排除清单；若当前词与旧经句有明确语义联系，可以重访该句，reflection必须说明本次具体联系。预备anchor也可以指向更早经句，包括来路中的经句，也允许同一个sourceId内另一条不同的经句，但不能指向本节点本身。不要为了循环而牵强连线，也不必为了新颖刻意避开相关旧句。' : '') +
     '\n长度是硬性要求：quote和target.quote各为2–80字，meaning、reflection、sense及target.meaning各不超过100字，direction不超过80字。候选原文可能很长，只选完整可读的短句，不抄整段。';
   try {
     const draft = explainsHead(parseGeneratedBatch(await flowJson(prompt, input, signal)), input.head);
-    check(draft);
-    return draft;
+    const verified = verify(draft);
+    if (draft.frames.length && !verified.length) {
+      const error = new FlowError('MODEL_INVALID', '这条联系还不完整，可以换个入口。', 502);
+      error.cause = [{ path: ['frames', 0, 'quote'], code: draft.frames.some(frame => repeatsQuotation(frame.quote, previousQuotes)) ? 'repeats_read_quote' : 'unverified_quote' }];
+      throw error;
+    }
+    return { parsed: draft, verified };
   }
   catch (error) {
     signal.throwIfAborted();
@@ -177,8 +190,9 @@ async function generateNode(input: Record<string, unknown>, signal: AbortSignal,
     }
     // One correction may replace an invalid model response. Never truncate a
     // quote in code, relax source checks, or retry network/semantic rejection.
-    return parseGeneratedBatch(await flowJson(prompt + '\n上次输出没有通过格式、长度或核验（validationIssues 列出原因；repeats_read_quote 表示选了已读经句）。请重新选择符合上述限制的原文短句并返回完整JSON。',
+    const parsed = parseGeneratedBatch(await flowJson(prompt + '\n上次输出没有通过格式、长度或核验（validationIssues 列出原因；repeats_read_quote 表示选了已读经句）。请重新选择符合上述限制的原文短句并返回完整JSON。',
       { ...input, validationIssues: error.cause || 'JSON结构不完整' }, signal));
+    return { parsed, verified: verify(parsed) };
   }
 }
 
@@ -251,6 +265,7 @@ type RetrievalObserver = (snapshot: Readonly<{
   semantics: readonly Readonly<SemanticEntry>[];
   recalled: readonly Readonly<CandidateRange>[];
   compact: readonly Readonly<CandidateRange>[];
+  seedQuote?: NonNullable<ReturnType<typeof applyOpenSeedQuote>['seedQuote']>;
 }>) => void;
 
 export async function runFlow(request: FlowRequest, owner: string, signal: AbortSignal, emit: (event: FlowEvent) => void,
@@ -306,6 +321,19 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
   // Explicit historical resumes retain their original complete generation key.
   if (!(request.op === 'open' && request.chainId)) operationKey += ':prompt:' + FLOW_PROMPT_VERSION;
   if (graph && request.op !== 'open') operationKey += ':graph';
+  // Only the edition we authored can use its cross-references. A personal
+  // thought, changed scope, explanation or later reading keeps full planning.
+  let editorialTarget: PassageRecord | undefined;
+  if (!anchor && lexical && parentFrame && parent?.chain.version.endsWith(':' + OPENING_EDITION) &&
+      !parent.chain.parentChainId && !parent.chain.seed && request.seed === undefined && !request.selection?.surface &&
+      request.op === 'branch' && !parentScopeChanged && !scope.unavailable.length && scope.packIds.length === 1) {
+    const rows = await flowCorpus();
+    const link = openingLink(parentFrame, lexical, rows);
+    if (link) {
+      anchor = link.anchor;
+      editorialTarget = link.target;
+    }
+  }
   const mayReuse = request.op === 'branch' && request.seed === undefined && !request.rebaseFrom && !request.selection?.surface && !anchor && lexical &&
     (!request.anchorId || request.anchorId === lexical.id) &&
     parentFrame?.ready === true && lexical.start >= parentFrame.quoteStart && lexical.end <= parentFrame.quoteEnd &&
@@ -324,6 +352,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
   }, 10_000);
   const aborted = () => { void store.release(owner, lease).catch(() => {}); };
   signal.addEventListener('abort', aborted, { once: true });
+  let declined: string[] | undefined;
   try {
     assertCurrent();
     let state = reservation.chain || resumed;
@@ -334,7 +363,8 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     if (state && !state.priorQuotes && state.chain.parentChainId) {
       try {
         const ancestor = await store.getChain(owner, state.chain.parentChainId);
-        const previous = await precedingQuotes(ancestor, owner, store);
+        const entry = state.chain.entry;
+        const previous = await precedingQuotes(ancestor, owner, store, graph && entry ? ancestor.nodes[entry.fromFrameId] : undefined);
         state.priorQuotes = previous.quotes;
         state.priorQuotesComplete = state.priorQuotesComplete !== false && previous.complete;
       } catch (error) {
@@ -354,7 +384,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     let signature: string | undefined, version: string | undefined;
     let reused: VerifiedBranch | undefined;
     if (!state && mayReuse && parent && parentFrame && lexical) {
-      inheritedQuotes = await precedingQuotes(parent, owner, store);
+      inheritedQuotes = await precedingQuotes(parent, owner, store, graph ? parentFrame : undefined);
       if (inheritedQuotes.complete) version = verifiedBranchVersion();
       const passage = version && await lookupPassage(parentFrame.sourceId).catch(() => undefined);
       if (version && passage && passage.corpusVersion === parentFrame.corpusVersion && passage.textHash === parentFrame.textHash &&
@@ -371,6 +401,23 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         }
       }
     }
+    // A fresh, unseeded web visit has a fixed editorial opening. Keep a
+    // normal, owner-scoped remote chain so next, history and branching work.
+    if (graph && request.op === 'open' && !request.chainId && !request.restartFrom && !seed && !parent && !state) {
+      const source = (await flowCorpus()).find(isOpeningSource);
+      if (source) {
+        assertCurrent();
+        const frame = completeOpening(frameFrom(source, OPENING_QUOTE, '', 1));
+        const chain: FlowChain = { chainId: randomUUID(), version: [FLOW_VERSION, FLOW_PROMPT_VERSION, source.corpusVersion, OPENING_EDITION].join(':'),
+          seed: '', seedOrigin: 'example', focus: '辨明方向，再安顿当下', parentChainId: null, entry: null,
+          frames: [frame], cursor: randomUUID(), exhausted: false, kind: 'remote', contentScope: scope, graph: true };
+        const complete = await store.commitOpening(owner, lease, { owner, generationKey: operationKey, updated: Date.now(), chain,
+          terms: ['知止而后有定', '物有本末', '存其心'], seen: [source.id], nodes: { [frame.id]: frame }, branches: {}, recentReadings: [] }, signal);
+        emit({ type: 'frame', requestId: request.requestId, chain: complete });
+        emit({ type: 'done', requestId: request.requestId, chain: clone(complete) });
+        return;
+      }
+    }
     // Completed replays return above. New work needs generation + review,
     // and one planning call only when no stored plan/anchor is available.
     const needsPlan = !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
@@ -379,7 +426,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     await reserveFlowModels(needsPlan ? 3 : 2, request.prefetch ? 3 : undefined);
     assertCurrent();
     if (!state) {
-      const previous = inheritedQuotes ?? (parent ? await precedingQuotes(parent, owner, store) : undefined);
+      const previous = inheritedQuotes ?? (parent ? await precedingQuotes(parent, owner, store, graph ? parentFrame : undefined) : undefined);
       const priorQuotes = previous?.quotes ?? [];
       let pendingVerifiedBranch: VerifiedBranchDraft | undefined;
       let focus: string, terms: string[], fromQuote: string | undefined, readingContext: FlowReadingContext | undefined;
@@ -400,11 +447,12 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         readingContext = { word: (lexical || anchor!).label, surface: surface || 'quote', source: parentFrame.source,
           quote: parentFrame.quote, before: text.slice(Math.max(0, start - 60), start), after: text.slice(end, end + 60) };
         if (anchor && !parentScopeChanged && (!anchor.target.sourceId.startsWith('poetry-') || scope.packIds.includes('poetry')) && !repeatsQuotation(anchor.target.quote, graph ? [parentFrame.quote] : priorQuotes)) {
-          const passage = await lookupPassage(anchor.target.sourceId);
+          const passage = editorialTarget ?? await lookupPassage(anchor.target.sourceId);
           checkedQuote(passage, anchor.target.quote);
           // Show the verified quotation immediately. Whether it needs a gloss
           // is decided by the same generation/review, before any prose is shown.
           head = frameFrom(passage!, anchor.target.quote, '', 1);
+          if (editorialTarget) head.provenance = 'curated';
         }
         if (!head && lexical && !request.selection?.surface && scope.packIds.includes('poetry')) {
           const { start, end, label } = lexical;
@@ -419,7 +467,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         const plan = seed ? await measureFlowPhase('plan', () => planFocus(seed, signal, scope.packIds)) : { focus: '辨明方向，再安顿当下', terms: ['知止而后有定', '物有本末', '存其心'] };
         focus = plan.focus; terms = plan.terms;
         if (!seed) {
-          const quote = '知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。';
+          const quote = OPENING_QUOTE;
           const passage = (await flowCorpus()).find(row => row.source === '大学' && row.text.includes(quote));
           if (passage) {
             head = frameFrom(passage, quote, '', 1);
@@ -444,9 +492,12 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     assertCurrent();
     const recentReadings = await recentReadingsFor(state, owner, store);
     if (head) emit({ type: 'head', requestId: request.requestId, chain: clone(state.chain) });
-    // The graph may return to an old passage, including another quotation in
-    // the same chapter. Only the current quotation/automatic batch is excluded;
-    // exact canonical identity is reused by the persistent client graph.
+    // Explicit graph branches may deliberately revisit earlier quotations.
+    // Passive continuation should not bounce back to the last few readings.
+    const continuing = request.op === 'next';
+    const completedFrames = Object.values(state.nodes).filter(frame => frame.ready);
+    const nextOrdinal = completedFrames.reduce((last, frame) => Math.max(last, frame.ordinal), 0) + 1;
+    const last = continuing && !head ? state.chain.frames.at(-1) : undefined;
     const excluded = new Set<string>(graph ? [] : state.seen);
     const origin = state.poetrySelection;
     if (!graph) {
@@ -454,11 +505,24 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       else if (request.op === 'open' && request.chainId && origin && state.chain.parentChainId) excluded.add(origin.sourceId);
     }
     const semantics = reservation.semantics.filter(entry => entry.contentScope ? entry.contentScope === scope.fingerprint : scope.packIds.length === 1);
-    const previousQuotes = [...(graph ? [] : state.priorQuotes || []), state.fromQuote, ...Object.values(state.nodes).filter(frame => frame.ready !== false).map(frame => frame.quote)]
-      .filter((quote): quote is string => Boolean(quote));
-    const { recalled, samePoem } = await measureFlowPhase('retrieve', async () => {
+    const inherited = graph ? (continuing ? recentReadings.map(reading => reading.quote) : []) : state.priorQuotes || [];
+    const previousQuotes = [...new Set([...inherited, state.fromQuote, ...completedFrames.map(frame => frame.quote), ...(reservation.declined ?? [])]
+      .filter((quote): quote is string => Boolean(quote)))];
+    const { recalled, samePoem, quoteRange, seedQuote, word } = await measureFlowPhase('retrieve', async () => {
       const terms = state!.terms;
-      const baseline = await candidatesFor(terms, state!.chain.focus, excluded, head?.sourceId, semantics, scope.packIds);
+      // The model can only explain the checked head. In the first curated
+      // branch its full source is already known, so skip speculative ranking.
+      const baseline = editorialTarget && head?.sourceId === editorialTarget.id
+        ? [editorialTarget]
+        : await candidatesFor(terms, state!.chain.focus, excluded, head?.sourceId, semantics, scope.packIds);
+      if (last?.ready) {
+        // On the provider's one retry, retain the six strongest results and
+        // give previously hidden sources a chance to supply the other slots.
+        const recalled = reservation.declined && baseline.length > 12
+          ? [...baseline.slice(0, 6), ...baseline.slice(12), ...baseline.slice(6, 12)] : baseline;
+        const word = await continuationEvidence(last, scope, excluded, previousQuotes);
+        return { recalled, word, samePoem: undefined, quoteRange: undefined, seedQuote: undefined };
+      }
       const version = scope.versions.poetry;
       if (!head && origin && request.op !== 'next' && !state!.initial && !request.rebaseFrom && version && scope.packIds.includes('poetry')) {
         const passage = await activePoetryPassage(origin.sourceId, version).catch(() => undefined);
@@ -482,60 +546,75 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
               }
             }
           }
+          const word = !parentScopeChanged && !scope.unavailable.length ? await poemEvidenceFor({
+            word: origin.word.label, quote: state!.fromQuote!, offset: origin.word.start - origin.quoteStart, workId: origin.work.workId,
+          }, state!.chain.focus, terms, version, excluded, avoid) : undefined;
           if (excerpt) {
             const samePoem = { sourceId: candidate.id, excerpt, avoid };
             const recalled = [candidate, ...baseline.filter(row => row.id !== candidate.id)].slice(0, 40);
-            return { recalled, samePoem };
+            return { recalled, samePoem, quoteRange: undefined, seedQuote: undefined, word };
+          }
+          if (word?.reference) {
+            return { recalled: baseline, samePoem: undefined, quoteRange: undefined, seedQuote: undefined, word };
           }
         }
       }
-      return { recalled: baseline, samePoem: undefined };
+      // Only the first delivery of a word can use a comparison. A pinned
+      // quotation, a same-poem continuation and subsequent turns take priority.
+      if (!head && !origin && !state!.initial && state!.readingContext?.surface === 'quote' && request.op !== 'next' &&
+          !request.rebaseFrom && !parentScopeChanged && !scope.unavailable.length && scope.packIds.includes('core')) {
+        const avoid = graph ? [...previousQuotes, ...(state!.priorQuotes || [])] : previousQuotes;
+        return { recalled: baseline, word: await wordEvidenceFor(state!.readingContext, scope, excluded, avoid),
+          samePoem: undefined, quoteRange: undefined, seedQuote: undefined };
+      }
+      const initialOpen = !head && !request.chainId && request.op === 'open' && !request.restartFrom && !request.rebaseFrom &&
+        !state!.initial && !state!.chain.parentChainId && !state!.readingContext;
+      const resolution = initialOpen && state!.chain.seed && process.env.FLOW_READER_QUOTATIONS === '1'
+        ? await resolveOpenSeedQuote(state!.chain.seed, scope) : undefined;
+      return { ...applyOpenSeedQuote(baseline, resolution, excluded, previousQuotes), samePoem: undefined, word: undefined };
     });
-    const compact = compactCandidates(recalled, state.terms, head, previousQuotes, samePoem), candidates = compact.passages;
+    const compact = compactCandidates(recalled, state.terms, head, previousQuotes, samePoem, quoteRange, word), candidates = compact.passages;
+    const windows = compact.windows;
     if (onRetrieval) onRetrieval({
       op: request.op, terms: [...state.terms], focus: state.chain.focus, exclude: [...excluded],
       ...(head ? { force: { sourceId: head.sourceId, quote: head.quote } } : {}),
       previousQuotes: [...previousQuotes], scope: clone(scope), semantics: semantics.map(entry => ({ ...entry })),
-      recalled: recalled.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length })),
-      compact: compact.windows,
+      recalled: compact.recalled.map(row => ({ sourceId: row.id, corpusVersion: row.corpusVersion, textHash: row.textHash, start: 0, end: row.text.length })),
+      compact: windows,
+      ...(seedQuote ? { seedQuote } : {}),
     });
     recordFlowCounts({ candidateCount: candidates.length, candidateChars: compact.input.reduce((total, row) => total + row.text.length, 0) });
     if (!candidates.length && recalled.length && previousQuotes.length) throw new FlowError('RELATION_UNVERIFIED', '当前方向还没有找到合适的联系，可以换个词继续。', 422);
     const repeated = (frame: FlowFrame) => repeatsQuotation(frame.quote, previousQuotes);
-    const verify = (draft: GeneratedBatch) => verifyGenerated({ frames: draft.frames.slice(0, head ? 1 : 2).filter(item => {
-      if (head && item.sourceId === head.sourceId) return true;
-      if (samePoem?.sourceId === item.sourceId) {
-        const { excerpt, avoid } = samePoem;
-        if (repeatsQuotation(item.quote, avoid)) return false;
-        if (item.quoteStart !== undefined) {
-          const offset = item.quoteStart - excerpt.start;
-          return offset >= 0 && excerpt.text.slice(offset, offset + item.quote.length) === item.quote;
-        }
-      }
-      return compact.input.some(row => row.sourceId === item.sourceId && row.text.includes(item.quote));
+    // Resolve repeated prose in the exact window shown to the model. Poetry
+    // still needs an explicit position when the line occurs more than once.
+    const verify = (draft: GeneratedBatch) => verifyGenerated({ frames: draft.frames.slice(0, head ? 1 : 2).flatMap(item => {
+      if (head && item.sourceId === head.sourceId) return [item];
+      if (samePoem?.sourceId === item.sourceId && repeatsQuotation(item.quote, samePoem.avoid)) return [];
+      const index = compact.input.findIndex(row => row.sourceId === item.sourceId);
+      const candidate = compact.input[index], range = windows[index];
+      if (!candidate || !range) return [];
+      const offset = item.quoteStart === undefined ? candidate.text.indexOf(item.quote) : item.quoteStart - range.start;
+      if (offset < 0 || candidate.text.slice(offset, offset + item.quote.length) !== item.quote) return [];
+      return [candidate.work || item.quoteStart !== undefined ? item : { ...item, quoteStart: range.start + offset }];
     }) },
-      candidates, state!.seen.length + 1, head, previousQuotes, !!graph).filter(frame => !repeated(frame));
-    // A draft whose every proposal is rejected (a passage already read, or a
-    // quote that is not in its source) gets the single bounded correction
-    // instead of ending the reading. Verification itself is never relaxed.
-    const correctable = (draft: GeneratedBatch) => {
-      if (!draft.frames.length || verify(draft).length) return;
-      const error = new FlowError('MODEL_INVALID', '这条联系还不完整，可以换个入口。', 502);
-      error.cause = [{ path: ['frames', 0, 'quote'], code: draft.frames.some(frame => repeatsQuotation(frame.quote, previousQuotes)) ? 'repeats_read_quote' : 'unverified_quote' }];
-      throw error;
-    };
-    const parsed = candidates.length ? await measureFlowPhase('generate', () => generateNode({
+      candidates, nextOrdinal, head, previousQuotes, !!graph).filter(frame => !repeated(frame));
+    // Preserve the original plan on the chain. Only the current next step
+    // narrows its focus to the last completed reading.
+    const focus = continuing && recentReadings.length
+      ? state.chain.focus + '\n沿此意继续，紧接最近一段中的具体意象、做法或疑问，再多走一步。可补足条件、转换视角或提出对照。仅仅同题、同字或换句话重讲都不算接续。'
+      : state.chain.focus;
+    const { parsed, verified } = candidates.length ? await measureFlowPhase('generate', () => generateNode({
       // Keep the original seed in the public chain, but do not let it replace
       // the reader's current word as the model's question on later branches.
-      seed: state!.readingContext ? '' : state!.chain.seed, focus: state!.chain.focus, head: head ? { sourceId: head.sourceId, quote: head.quote } : null,
+      seed: state!.readingContext ? '' : state!.chain.seed, focus, head: head ? { sourceId: head.sourceId, quote: head.quote } : null,
       ...(graph ? { graph: true, visitedQuotes: state!.priorQuotes || [] } : {}),
       ...(state!.readingContext ? { readingContext: state!.readingContext } : {}),
       ...(recentReadings.length ? { recentReadings } : {}),
       avoidQuote: state!.fromQuote || null,
       avoidQuotes: [...new Set(previousQuotes.flatMap(quotationSpellings))],
       candidates: compact.input,
-    }, signal, correctable)) : { frames: [] };
-    const verified = verify(parsed);
+    }, signal, verify, previousQuotes)) : { parsed: { frames: [] }, verified: [] };
     recordFlowCounts({ proposed: parsed.frames.length, verified: verified.length });
     if (!verified.length && parsed.frames.length) throw new FlowError('RELATION_UNVERIFIED',
       parsed.frames.some(frame => repeatsQuotation(frame.quote, previousQuotes)) ? '这次接续与已读经文重复，可以换一个词继续。' : '这次生成的联系未通过核验，可以换个词，或重试。', 422);
@@ -545,6 +624,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       if (head && partial.id !== head.id) return;
       if (repeated(partial)) throw new FlowError('RELATION_UNVERIFIED', '这次接续与已读经文重复，可以换一个词继续。', 422);
       checkedQuote(candidates.find(row => row.id === partial.sourceId), partial.quote, partial.quoteStart);
+      partial.ordinal = nextOrdinal;
       partial.textBreaks = { meaning: lexicalBreaks(partial.meaning), reflection: lexicalBreaks(partial.reflection) };
       const first = !head;
       head = partial;
@@ -554,7 +634,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       assertCurrent();
       emit({ type: first ? 'head' : 'progress', requestId: request.requestId, chain: clone(state.chain) });
     };
-    const reviewed = await measureFlowPhase('review', () => reviewRelations(verified, state!.chain.seed, state!.chain.focus, candidates, signal, state!.readingContext, publish, recentReadings));
+    const reviewed = await measureFlowPhase('review', () => reviewRelations(verified, state!.chain.seed, focus, candidates, signal, state!.readingContext, publish, recentReadings));
     const frames = reviewed.slice(0, 1);
     recordFlowCounts({ accepted: frames.length });
     if (frames.some(repeated)) throw new FlowError('RELATION_UNVERIFIED', '这次接续与已读经文重复，可以换一个词继续。', 422);
@@ -565,13 +645,20 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
           throw new FlowError('FRAME_CHANGED', '已读的段落发生变化，已保留原来的阅读。', 409);
         }
       }
-      frame.ordinal = state!.seen.length + index + 1;
+      frame.ordinal = nextOrdinal + index;
       // Relationship review may rewrite the reflection. Ship boundaries only
       // for the final, verified text which is also saved in the server session.
       frame.textBreaks = { meaning: lexicalBreaks(frame.meaning), reflection: lexicalBreaks(frame.reflection) };
     });
     assertCurrent();
-    if (!frames.length && !state.seen.length) {
+    // A rejected proposal is not evidence that the chain is exhausted.
+    // Keep this cursor available for the provider's bounded retry.
+    const alternatives = continuing && !reservation.declined && recalled.length > candidates.length;
+    if (!frames.length && (!state.seen.length || verified.length || alternatives)) {
+      if (continuing && !head) {
+        declined = verified.map(frame => frame.quote);
+        throw new FlowError('RELATION_UNVERIFIED', '还没找到能接上这一段的原文，可以重试或点词继续。', 422);
+      }
       if (candidates.length) throw new FlowError('RELATION_UNVERIFIED', '这次生成的联系未通过核验，可以换个词，或重试。', 422);
       throw new FlowError('NO_BRANCH', '暂未检索到合适的经文，可以回到原句或换个词。', 422);
     }
@@ -594,7 +681,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     emit({ type: 'done', requestId: request.requestId, chain: clone(complete) });
   } finally {
     clearInterval(renew); signal.removeEventListener('abort', aborted);
-    await store.release(owner, lease).catch(() => {});
+    await store.release(owner, lease, declined).catch(() => {});
   }
 }
 

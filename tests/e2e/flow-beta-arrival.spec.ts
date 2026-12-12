@@ -89,7 +89,11 @@ async function reader(page: Page, { short = false, reduce = true, early = false 
   if (early) await page.clock.runFor(48);
   await expect(page.locator('[data-phase][data-has-quote][aria-hidden="false"]')).toHaveCount(0);
   if (!early) {
+    // Automatic arrival requires both the letters and the entire page to
+    // have landed. Tapping while either moves intentionally offers 去读.
     await expect(source).toHaveAttribute('data-ink-phase', 'settled');
+    await expect(source).toHaveAttribute('data-entry-phase', 'settled');
+    await expect(panel).not.toHaveAttribute('data-flow-rising', '');
     await panel.click({ position: { x: 30, y: 310 } });
     await expect(page.locator('[data-flow-stream]')).toHaveAttribute('data-paused', 'true');
   }
@@ -127,6 +131,31 @@ async function reader(page: Page, { short = false, reduce = true, early = false 
   };
   return { panel, rootArticle, source, word, child, go, choose, checkRequest, top, path, release, branchServed, trackPositions, runtimeErrors };
 }
+
+test('a dragged reading menu settles, closes and returns keyboard focus without moving the passage', async ({ page }) => {
+  const view = await reader(page, { reduce: false });
+  const trigger = page.getByRole('button', { name: '更多阅读选项' });
+  const menu = page.locator('[data-flow-menu]');
+  const scrim = page.locator('[data-flow-menu-backdrop]');
+  const before = await view.top();
+  const rect = (await trigger.boundingBox())!;
+  const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 150, y, { steps: 6 });
+  await expect(scrim).toHaveCSS('opacity', '0.5');
+  await page.mouse.move(x - 230, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(menu).toHaveAttribute('aria-modal', 'true');
+  await expect(scrim).toHaveCSS('opacity', '1');
+  await expect(menu).toBeInViewport({ ratio: .99 });
+  await page.getByRole('button', { name: '关闭阅读选项' }).click();
+  await expect(menu).toBeHidden();
+  await expect(scrim).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect.poll(view.top).toBe(before);
+  expect(view.runtimeErrors).toEqual([]);
+});
 
 test('untouched point-word action arrives smoothly and browser back restores the source', async ({ page }, info) => {
   await page.clock.install();

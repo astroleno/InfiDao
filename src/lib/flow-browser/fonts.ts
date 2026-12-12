@@ -12,6 +12,26 @@ const { installFont, hasGlyph, installBaseFonts } = require('./glyph-outline') a
   installBaseFonts: (data: ArrayBuffer[], characters: string) => void;
 };
 
+// Head, progress, completion and history often prepare the same quotation.
+// Build coverage once per immutable manifest, keeping shard order intact.
+const coverage = new WeakMap<FontManifest, { supported: Set<string>; shards: Map<string, FontShard[]> }>();
+function manifestCoverage(manifest: FontManifest) {
+  const existing = coverage.get(manifest);
+  if (existing) return existing;
+  const base = new Set(manifest.baseCharacters || '');
+  const supported = new Set(base), shards = new Map<string, FontShard[]>();
+  for (const shard of manifest.shards) for (const char of shard.characters) {
+    if (base.has(char)) continue;
+    supported.add(char);
+    const group = shards.get(char);
+    if (group) group.push(shard);
+    else shards.set(char, [shard]);
+  }
+  const index = { supported, shards };
+  coverage.set(manifest, index);
+  return index;
+}
+
 const manifests = new Map<string, Promise<{ manifest: FontManifest; baseUrl: string }>>();
 const loadedFaces = new Map<string, Promise<void>>();
 const installedFaces = new Set<string>();
@@ -143,6 +163,20 @@ function prepareBaseFonts(manifest: FontManifest, baseUrl: string): Promise<stri
   return loadedBases.get(key)!;
 }
 
+// Only fetch verified bytes for the next quotation. Keep a slot free for
+// foreground requests and leave the visible paragraph's font stack alone.
+export async function warmQuoteFonts(quote: string, current: () => boolean, baseUrl = preferredBase) {
+  if (!quote || document.hidden || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const loaded = await loadManifest(baseUrl);
+  const { shards } = manifestCoverage(loaded.manifest);
+  const requested = new Set<FontShard>();
+  for (const char of quote) for (const shard of shards.get(char) ?? []) requested.add(shard);
+  for (const shard of requested) {
+    if (document.hidden || !current() || activeDownloads >= 2) return;
+    await loadFontAsset(shard, loaded.baseUrl);
+  }
+}
+
 export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?: string }>, baseUrl = preferredBase, onProgress?: (progress: FontProgress) => void): Promise<FontReady> {
   const report = (progress: FontProgress) => { try { onProgress?.(progress); } catch { /* An observer cannot make a verified font unusable. */ } };
   report({ phase: 'manifest', loaded: 0, total: 0 });
@@ -153,15 +187,15 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
   // A manifest fallback also chooses the origin for its shards. Do not send
   // every shard back to a CDN which has already failed this preparation.
   baseUrl = loaded.baseUrl;
-  const supported = new Set([...Array.from(manifest.baseCharacters || ''), ...manifest.shards.flatMap(shard => Array.from(shard.characters))]);
+  const { supported, shards } = manifestCoverage(manifest);
   // A saved authority revision may contain a character outside the release.
   // Browser text and Canvas 2D both keep it in the platform serif stack.
   const needsOutline = (char: string) => !lineControl.test(char) && (manifest.schemaVersion !== 2 || supported.has(char));
   if (Array.from(text).some(char => needsOutline(char) && !supported.has(char) && !hasGlyph(char))) throw new Error('FONT_UNCOVERED');
 
-  const baseCoverage = new Set(Array.from(manifest.baseCharacters || ''));
-  const extraCharacters = new Set(Array.from(text).filter(char => !baseCoverage.has(char)));
-  const needed = manifest.shards.filter(shard => Array.from(shard.characters).some(char => extraCharacters.has(char)));
+  const required = new Set<FontShard>();
+  for (const char of text) for (const shard of shards.get(char) ?? []) required.add(shard);
+  const needed = manifest.shards.filter(shard => required.has(shard));
   const assets = [...manifest.baseFonts || [], ...needed];
   let loadedAssets = 0;
   report({ phase: 'fonts', loaded: 0, total: assets.length });
@@ -190,8 +224,9 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
   // used by the current quotation or by an expanded source paragraph.
   const available = [...(manifest.baseFonts || []).map(font => font.family),
     ...manifest.shards.map(shard => `InfiDao-${shard.id}-${shard.sha256}`)].filter(name => installedFaces.has(name));
-  document.documentElement.style.setProperty('--flow-classic-family',
-    [...available.map(name => `"${name}"`), ...systemSerif].join(', '));
+  const value = [...available.map(name => `"${name}"`), ...systemSerif].join(', ');
+  const style = document.documentElement.style;
+  if (style.getPropertyValue('--flow-classic-family') !== value) style.setProperty('--flow-classic-family', value);
   report({ phase: 'ready', loaded: assets.length, total: assets.length });
   return { version: manifest.version, family, families, characters: text };
 }

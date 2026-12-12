@@ -43,6 +43,20 @@ describe('font asset readiness', () => {
     }
   });
 
+  test('a verified continuation can warm the bytes without installing faces or changing the current font', async () => {
+    const { warmQuoteFonts } = require('@/lib/flow-browser/fonts') as typeof import('@/lib/flow-browser/fonts');
+    const before = document.documentElement.style.getPropertyValue('--flow-classic-family');
+    await warmQuoteFonts('甲', () => false, '/test-fonts');
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/test-fonts/manifest.json']);
+    await warmQuoteFonts('甲', () => true, '/test-fonts');
+    expect(faceMock).not.toHaveBeenCalled();
+    expect(document.documentElement.style.getPropertyValue('--flow-classic-family')).toBe(before);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/test-fonts/manifest.json', '/test-fonts/one.ttf']);
+    await prepare([{ quote: '甲' }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(faceMock).toHaveBeenCalledTimes(1);
+  });
+
   test('concurrent callers both wait for the shard face to finish loading', async () => {
     let release!: () => void;
     let started!: () => void;

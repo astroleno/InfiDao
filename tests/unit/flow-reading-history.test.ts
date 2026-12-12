@@ -62,3 +62,16 @@ test('near-copied advice is rejected while a new distinction on the same topic r
   expect(repeatsRecentReflection('职责与亲近发生冲突时，还能区分以职权徇私和退出职位后的个人担当；放弃权位本身就是代价，不能把退出说成毫无损失的两全。', recent)).toBe(false);
   expect(repeatsRecentReflection('职责与亲近', recent)).toBe(false);
 });
+
+test('legacy passages sharing an ordinal cannot leak a later paragraph across a branch', async () => {
+  const selected = frame('selected', 2);
+  const legacy = state('older', [frame('first', 1), selected, frame('later', 2)]);
+  const recent = await recentReadingsFor(legacy, 'owner', store(), selected);
+  expect(recent.map(reading => reading.quote)).toEqual(['原句first', '原句selected']);
+});
+
+test('short identical conclusions count as repetition even with different punctuation', () => {
+  const recent = [{ source: '大学', quote: '物有本末。', reflection: '先把眼前的事情分出轻重缓急。' }];
+  expect(repeatsRecentReflection('先把眼前的事情，分出轻重缓急！', recent)).toBe(true);
+  expect(repeatsRecentReflection('先把眼前的事情交给谁来做？', recent)).toBe(false);
+});

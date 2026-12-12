@@ -19,7 +19,7 @@ export function streamBendSettings(width: number, height: number, variant: Strea
     caustics: variant === 'liquid' ? 0 : .24,
     contacts: variant !== 'liquid' && variant !== 'liquid-caustic',
     perlin: variant === 'liquid-flow' || variant === 'liquid-live-before' || variant === 'liquid-live',
-    ...(variant === 'liquid-live' ? { ripple: 1, echoQuiet: .8 } : {}) };
+    ...(variant === 'liquid-live' ? { ripple: 1, echoQuiet: .12 } : {}) };
 }
 
 export function streamProjection(input: Parameters<typeof ribbonProjection>[0], variant: StreamMotionVariant = 'current') {

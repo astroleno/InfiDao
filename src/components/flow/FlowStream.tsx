@@ -31,7 +31,7 @@ import styles from './flow.module.css';
 // passage. The same buttons keep their identity and keyboard focus.
 const RetainedLinkedText = memo(LinkedText);
 const VISUAL_READY_TIMEOUT_MS = 1400;
-const PARKED_ECHO_QUIET = .98;
+const PARKED_ECHO_QUIET = .45;
 const WORD_ARRIVAL_MS = 260;
 const WORD_ARRIVAL_READING_EDGE = 8;
 
@@ -585,7 +585,7 @@ export function FlowStream(props: Props) {
       lensWasActive = lensActive;
       lastLens = lensStrength;
       const bend: BendSettings = { ...streamBendSettings(width, height, variant, scrollTop),
-        dispersion: energy.dispersion * (calmGlass ? .4 : 1), sheen: energy.sheen, blur: energy.blur,
+        dispersion: energy.dispersion * (calmGlass ? .8 : 1), sheen: energy.sheen, blur: energy.blur,
         ...(quality.maxDpr !== undefined ? { maxDpr: quality.maxDpr } : {}),
         ...(lensActive ? { lens: [lens.current.x / width, 1 - lens.current.y / height, LENS.radius, lensStrength] as [number, number, number, number] } : {}) };
       const wideReadingBand = calmGlass && width <= 600;
@@ -595,13 +595,16 @@ export function FlowStream(props: Props) {
         if (bend.ripple !== undefined) bend.ripple *= .25;
       }
       if (wideReadingBand || clearArrival) {
-        // The moving fold magnifies its rim horizontally. Keep resting prose
-        // inside the mobile gutters and leave a narrow optical edge.
-        const edge = clearArrival ? WORD_ARRIVAL_READING_EDGE : 82;
-        const zoneScale = Math.min(1, .12 / bend.zone, edge / height / bend.zone);
+        // Keep the existing landing band for word jumps and short screens.
+        // A longer resting fold needs a more distant camera to keep prose
+        // inside the gutters. Picking uses the same projection as the glass.
+        const compact = height <= 600 || !!target || clearArrival;
+        const edge = clearArrival ? WORD_ARRIVAL_READING_EDGE : compact ? 82 : 150;
+        const zoneScale = Math.min(1, (compact ? .12 : .20) / bend.zone, edge / height / bend.zone);
+        if (!compact) bend.perspective = Math.max(bend.perspective, 5 * width / height);
         bend.zone *= zoneScale;
         bend.rounding *= zoneScale;
-        if (bend.flare !== undefined) bend.flare *= .04;
+        if (bend.flare !== undefined) bend.flare *= compact ? .04 : .03;
       }
       const zone = bend.zone * height;
       const fold = canvasOwnsGlyphs ? zone : 0;
