@@ -1,0 +1,496 @@
+{
+  "cases": [
+    {
+      "id": "C01",
+      "op": "open",
+      "seed": "两个学生问要不要马上去做，老师却推了一个，拦了另一个。他这么答，跟两个孩子的脾气有关系吗？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-11-20",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "60fb4e930d300a9522235a4ebe50b8e246bab303dfb08179d426587cc8ecd358",
+            "start": 54,
+            "end": 70,
+            "quote": "求也退，故进之；由也兼人，故退之"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "op": "open",
+      "seed": "朋友总说自己天分不够，可他连第一节课都没去上。怎么区分真走不动和自己先把路堵死了？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-6-12",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "a9809add3bb7013d83c439614bbfcad49cb735498c515b1abf2a31c1167e8145",
+            "start": 28,
+            "end": 41,
+            "quote": "力不足者，中道而废，今女画"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C03",
+      "op": "open",
+      "seed": "为什么有些树平时看起来跟别的树没区别，非要等到最冷的日子才知道它能撑多久？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-9-21",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "99d28f25f7c7ccc07c20332e44850d753d6a19f894f6d6aefeefcbe59cf6651b",
+            "start": 64,
+            "end": 75,
+            "quote": "岁寒然后知松柏之后凋也"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C04",
+      "op": "open",
+      "seed": "如果早上能把人生最要紧的道理想明白，哪怕只剩这一天也值了。古书里真有人这么说过吗？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-4-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "79f14e6ef7fa90467cd66ea5363734a78b7be2b704db1f1d0bc822a70910c449",
+            "start": 4,
+            "end": 12,
+            "quote": "朝闻道，夕死可矣"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C05",
+      "op": "open",
+      "seed": "奖金池缩水了，大家吵得厉害。我想读读比起总数太小，古人为什么更担心分配不公平。",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-16-4",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "e48c6ede543e9206e397d780dae48757d298892e378e7b5fe8d99356e40870aa",
+            "start": 30,
+            "end": 45,
+            "quote": "不患寡而患不均，不患贫而患不安"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C06",
+      "op": "open",
+      "seed": "比别人年长、职位高、家里有靠山，这些能拿来当交朋友的资本吗？我想找专门谈朋友看中对方什么的古文。",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-8-27",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "e3989a8168e761a5ac6607e10b7b558fc0be76aa7dd007515b9c28254ea6c9bc",
+            "start": 16,
+            "end": 39,
+            "quote": "不挟长，不挟贵，不挟兄弟而友。友也者，友其德也"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C07",
+      "op": "open",
+      "seed": "看见小孩快跌进井里，我心里一紧就想冲过去，哪顾得上跟他爸妈套近乎。古人也用这事说过人的本性吗？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-2-32",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "5234625e86079ce6332e025a23672488a7be840cab81ca4ee99e8eb0970183c4",
+            "start": 70,
+            "end": 87,
+            "quote": "乍见孺子将入於井，皆有怵惕恻隐之心"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C08",
+      "op": "open",
+      "seed": "收入高了别被收买，落魄了别改立场，有人威胁也别低头。古人怎么把这三种考验放在一起说？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-5-5",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "61a8ca0dda172063e2dc59daed50df8fc7b08d900523484660254711a5d189b0",
+            "start": 116,
+            "end": 133,
+            "quote": "富贵不能淫，贫贱不能移，威武不能屈"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C09",
+      "op": "open",
+      "seed": "一个再普通的人也能守住自己的志向，反而是一支大军可能保不住主将。想读读这个对照。",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-9-20",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "74021d24bcd0ce5577db31b85e7fe6c52c9065d2c8195aa3beafd5af2a048e1a",
+            "start": 4,
+            "end": 18,
+            "quote": "三军可夺帅也，匹夫不可夺志也"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C10",
+      "op": "open",
+      "seed": "有人站在河岸上感叹，时间就这么一直流走，白天晚上都不停。那个特别短的句子怎么说？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-9-13",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "85b485d118d0a3a05c8325387888b05519e6dcbb07c04befc962e53001b7d9dc",
+            "start": 7,
+            "end": 17,
+            "quote": "逝者如斯夫，不舍昼夜"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C11",
+      "op": "open",
+      "seed": "同样提醒家里得防贼，儿子说了就被夸聪明，隔壁老人反倒成了嫌疑人。这是哪一段？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-hanfeizi-18-14",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "cafe69f412215da1320dcc125d8d7eebba5592db47a94aecdea7f1edc8f700de",
+            "start": 343,
+            "end": 355,
+            "quote": "其家甚智其子而疑邻人之父"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C12",
+      "op": "open",
+      "seed": "假消息听一个人说我肯定不信，转发的人多了我却开始动摇。听说有个猛兽跑到闹市的例子。",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-hanfeizi-45-8",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "8e310c816cae90dd2c9e60e6c8ad802e5acd284ca57a44050555d98fb941a075",
+            "start": 40,
+            "end": 56,
+            "quote": "三人言市有虎王信之乎王曰寡人信之"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P01",
+      "op": "open",
+      "seed": "大家刚把酒倒进发亮的杯子，还没来得及喝，马背上的乐声就催起来了。想看边地宴席里这种急促感。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-eacfae18feb25257bd38f8bd3f084153-0",
+            "corpusVersion": "poetry:9aca6a64b256702f0d64e306",
+            "textHash": "6400204a5c2562da7fb9a22dcea2ce67b7c84a49935b2d263867837f763f3b97",
+            "start": 0,
+            "end": 16,
+            "quote": "葡萄美酒夜光杯，欲飲琵琶馬上催。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "op": "open",
+      "seed": "我逛山涧，最喜欢脚边不起眼的草，上面密密的树里倒有黄鸟在叫。诗里也有这种一低一高的画面吗？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+            "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+            "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+            "start": 0,
+            "end": 16,
+            "quote": "獨憐幽草澗邊生，上有黃鸝深樹鳴。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P03",
+      "op": "open",
+      "seed": "想把对一个人的惦记写得长一点，直到蚕再也吐不出丝，点着的蜡烛也完全烧光。哪首诗把它们放在一起？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-c8e2775bf8bb5cdd65def55a66e6e134-0",
+            "corpusVersion": "poetry:5013979766d59e9bfc0ef7a9",
+            "textHash": "c5f335d9fcad6f54a7f3a7b4cc61e227077e0818980c0941808014045e423b24",
+            "start": 17,
+            "end": 33,
+            "quote": "春蠶到死絲方盡，蠟炬成灰淚始乾。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P04",
+      "op": "open",
+      "seed": "想一个人待在竹林深处，弹一会儿琴，再放开嗓子长长地呼一声。没人来找也很好。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-a5483fb1f0bc9c3ee397a9e525061ee4-0",
+            "corpusVersion": "poetry:f6bd73c17df2a7132c73a98f",
+            "textHash": "65c24a22279a9043ecab89dc1b9f225523181b1b03e98430c089c20ad0512105",
+            "start": 0,
+            "end": 12,
+            "quote": "獨坐幽篁裏，彈琴復長嘯。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P05",
+      "op": "open",
+      "seed": "山里一个人影都看不见，却忽然听见有人说话。想找那种听到声音反而觉得更空的诗。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-7b15e52647b446e98c7771d55d26fd01-0",
+            "corpusVersion": "poetry:5a5749591376a5a153f16bc8",
+            "textHash": "7e7633678fbafc77fa8ad00261ea3a916f224521f3c8476bf76be41078c20fd4",
+            "start": 0,
+            "end": 12,
+            "quote": "空山不見人，但聞人語響。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P06",
+      "op": "open",
+      "seed": "昔日大户人家的屋檐下住的燕子，如今飞进了普通人家。诗人怎么用它写一座城的变迁？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-c19c99070bbed8eeaef909262d9d95b0-0",
+            "corpusVersion": "poetry:4011e5dc83a10b6bb9e9a762",
+            "textHash": "0a19dbacc8343132d3be5340168619b965ac4090ad582c19b433cb796b142ed0",
+            "start": 17,
+            "end": 33,
+            "quote": "舊時王謝堂前燕，飛入尋常百姓家。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P07",
+      "op": "open",
+      "seed": "山顶还没爬到，心里已经在想，站上去看周围的山都变矮了会多痛快。想读这股劲儿。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-9887bd1ffb94a0dfeedd9ce4b026392d-0",
+            "corpusVersion": "poetry:939b94193246bce75503bb83",
+            "textHash": "e8b2b66d278883839d5e47c240a9cbfcd5f64022b995b62f092c74c6f4619519",
+            "start": 39,
+            "end": 51,
+            "quote": "會當凌絕頂，一覽衆山小。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P08",
+      "op": "open",
+      "seed": "我跟一个素未谋面的人聊了一晚，我俩都是在外面碰了壁的人。以前认不认识还重要吗？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-b497c750762c7d78cabcf14d448b12fa-198",
+            "corpusVersion": "poetry:9abfc8fe739f161113a4617c",
+            "textHash": "e21a71b8e4f11f7f2908fc3b4299c013aa622985919dd9835b1b4c7ad708b33f",
+            "start": 136,
+            "end": 152,
+            "quote": "同是天涯淪落人，相逢何必曾相識。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P09",
+      "op": "open",
+      "seed": "终于收到老家收复的消息，高兴得大白天就想唱歌喝酒，趁着好时光赶紧带家人回去。想读诗里的这股兴奋劲。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-da5d322b36dbd1e77db6989ad6cd78df-0",
+            "corpusVersion": "poetry:5e2422de1b4622ae85d83ca7",
+            "textHash": "40b6bd963c26eee58fac0747db74a80c0374b14a21a2b862fdbb454dd1c73a54",
+            "start": 34,
+            "end": 50,
+            "quote": "白日放歌須縱酒，青春作伴好還鄉。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P10",
+      "op": "open",
+      "seed": "池子里的嫩叶刚伸出一个小尖，已经有只小虫先停上去了。想看那一瞬间是怎么写的。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-42071b48475e1d40f64f78d33308f083-0",
+            "corpusVersion": "poetry:d43beb2ff98faac7898a587b",
+            "textHash": "7eb33a2b295eff3f878306e07e7673cc2b5bf1db52d973c3b0613e810caf2cbf",
+            "start": 17,
+            "end": 33,
+            "quote": "小荷纔露尖尖角，早有蜻蜓立上頭。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P11",
+      "op": "open",
+      "seed": "朋友要回洛阳，有人托他跟家里的亲友说，自己还是清清白白的，还拿盛在壶里的冰比喻这颗心。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-5213f341aff7746d6a870e1eb68830ac-0",
+            "corpusVersion": "poetry:21b69be61a84e5791ea4dc46",
+            "textHash": "5621ad73de0b5153f9004426afb57e245bbf3d2bd88a3029fdea6c0478ca81ae",
+            "start": 17,
+            "end": 33,
+            "quote": "洛陽親友如相問，一片冰心在玉壺。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P12",
+      "op": "open",
+      "seed": "本来就我一个人喝酒，诗人却把天上的月亮和地上的影子也算上了。这顿酒是怎么凑齐三位的？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-e8cb6a0ca813208c83e2badbe8d336fe-0",
+            "corpusVersion": "poetry:9b6e6e257018c2da45f907e2",
+            "textHash": "4e2ebf237f4b0b5fc8695577372af7ffeea1b4ba3c1e9f44f65594240974e1ab",
+            "start": 13,
+            "end": 25,
+            "quote": "舉杯邀明月，對影成三人。"
+          }
+        ]
+      ]
+    }
+  ]
+}
