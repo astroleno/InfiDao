@@ -1,0 +1,250 @@
+{
+  "cases": [
+    {
+      "id": "C01",
+      "op": "open",
+      "seed": "去小地方听见有人认真教礼乐，老师笑说这点小事哪用得着这么大的家伙。他当时拿宰什么动物开玩笑？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-17-6",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "3363936b3e3cd71321db7f05c06161da272dab79a40a56c79570836b1a560430",
+            "start": 21,
+            "end": 27,
+            "quote": "割鸡焉用牛刀"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "op": "open",
+      "seed": "有个人说自己只是把前人的东西讲给大家，又特别相信和喜欢过去的东西，没打算标榜自己有新发明。原话怎么说？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-7-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "521027a503bcae321edb1025fa8e463e20a1f51863bcd2e76986b9a24fe8e61d",
+            "start": 4,
+            "end": 13,
+            "quote": "述而不作，信而好古"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C03",
+      "op": "open",
+      "seed": "我记得有两小句，连吃饭都挺讲究，米要舂得好，鱼肉要切得薄。想看原文怎么讲。",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-10-10",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "442c5cbeea37e43e6834e4420b4941eeb3981b806cde4319f00ac0cd5b556471",
+            "start": 0,
+            "end": 9,
+            "quote": "食不厌精，脍不厌细"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C04",
+      "op": "open",
+      "seed": "不得志的时候先把自己修养好，等有影响力了再让更多人过得好。古人怎么把这两种处境连起来说的？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-11-8",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "73a6ce7fc5bc5a71993f78fe990edc430ca6d5d122c8fb7b18b72d458a6fd150",
+            "start": 85,
+            "end": 98,
+            "quote": "穷则独善其身，达则兼善天下"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C05",
+      "op": "open",
+      "seed": "有人明明想捞到水里的东西，偏偏一个劲往树上爬。哪段古文拿这事劝国君别把方向搞反了？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-1-11",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "1b08db62af7435af14df1bdec418eafe78982bc8539c43aae8ba0f15171b659d",
+            "start": 19,
+            "end": 35,
+            "quote": "以若所为求若所欲，犹缘木而求鱼也"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C06",
+      "op": "open",
+      "seed": "我越肯开口请教，眼界越宽。反过来什么都凭自己拿主意，见识就窄了。有没有一句特别短的古训这么说？",
+      "scope": [
+        "core"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-shangshu-8-5",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "4068b775ffb36a6a2f9232e791da25591742dbe5312bb327ab6f906ba0032358",
+            "start": 213,
+            "end": 222,
+            "quote": "好问则裕，自用则小"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P01",
+      "op": "open",
+      "seed": "赶路碰见一个要回京城的人，两个都骑着马，我连写封信的纸笔都没有，只好托他跟家里说我好好的。诗里怎么写的？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-66786143653f309327ebbef276de6d3b-0",
+            "corpusVersion": "poetry:b264fac145d9978856e9cb7e",
+            "textHash": "ae11c95fd9b76219332d23a5a5cf018c88784ef70570a4b4d9f48ea59c4ab311",
+            "start": 17,
+            "end": 33,
+            "quote": "馬上相逢無紙筆，憑君傳語報平安。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "op": "open",
+      "seed": "早晨推门一看，昨晚那场雪竟然让人误以为春天到了，满树都开了白花。是哪两句诗？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-f84880bfc0d1ff45f6857826bd98a46d-0",
+            "corpusVersion": "poetry:05152b9b25d379707b05542d",
+            "textHash": "029cf52bc3e041348067f04056c583ffe95672e49560c76358bee5489a1c1d53",
+            "start": 17,
+            "end": 33,
+            "quote": "忽如一夜春風來，千樹萬樹梨花開。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P03",
+      "op": "open",
+      "seed": "难得被皇帝叫回来聊到深夜，皇帝连身子都往前凑了。可惜他只关心神鬼的事，对百姓的生活没兴趣。谁写过这种讽刺？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-3011ea538d68997be9c23ef7f63fc650-0",
+            "corpusVersion": "poetry:a64c6d9ee7678d6832e8ff9e",
+            "textHash": "4571d77f865baa49dcead7f5aaf26be5b1be88fe210c014d28c43aec8a1ffe83",
+            "start": 17,
+            "end": 33,
+            "quote": "可憐夜半虛前席，不問蒼生問鬼神。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P04",
+      "op": "open",
+      "seed": "年轻时常在有钱人家里听他表演，隔了那么多年，居然在南方花快谢光的时候又碰到了。诗人怎么写这次重逢？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-412acf21c6c0602f1525ec51acab5ede-0",
+            "corpusVersion": "poetry:180e1700c27b56cbbe8be586",
+            "textHash": "72dc9846ba782a56292d4fad537db82cea6a35ec3739d56bddb3dfaa941843d7",
+            "start": 17,
+            "end": 33,
+            "quote": "正是江南好風景，落花時節又逢君。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P05",
+      "op": "open",
+      "seed": "天快黑了，河边渡口还有最后一点太阳，村子里升起的烟只有细细的一根，直直地往上。想找这种安静的傍晚。",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-1bae96b5e14e61826a78bb9174e4aaae-0",
+            "corpusVersion": "poetry:4bda13d32d3b082165b0a1da",
+            "textHash": "5447d59ca9e477910eebdb75ae80554295fa2da2aa477303e97f4b9f48df1e61",
+            "start": 26,
+            "end": 38,
+            "quote": "渡頭餘落日，墟里上孤煙。"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P06",
+      "op": "open",
+      "seed": "古代的京城，月亮照着整座城，到处都能听到家里人拿木棒捶布的声音。是哪首写秋天的诗？",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-0dab1320efc21adddfa49542db706b61-0",
+            "corpusVersion": "poetry:36843994d9cbacfd42fd6143",
+            "textHash": "0506775eeba7857d980ebb464647457d3639850f3fe3559f0bf1b292b6eac15d",
+            "start": 0,
+            "end": 12,
+            "quote": "長安一片月，萬戶擣衣聲。"
+          }
+        ]
+      ]
+    }
+  ]
+}
