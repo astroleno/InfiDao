@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { randomUUID } from 'node:crypto';
 import { FlowError } from './contracts';
 import { MemoryDocumentBackend, type AtomicDocumentBackend } from './session-store';
@@ -50,20 +51,40 @@ export function createFlowBudget(backend: AtomicDocumentBackend, key: string, li
     entry.updated = now; document.counters[id] = entry; return entry;
   }
   return {
-    async acquire(owner: string, ip: string) {
+    async acquire(owner: string, ip: string, branchSignal?: AbortSignal) {
       const token = createId();
       const scopes = ['site', 'owner:' + owner, 'ip:' + ip];
-      await mutate((document, now) => {
-        const active = Object.values(document.active);
-        if (active.length >= limits.concurrentSite || active.filter(entry => entry.owner === owner).length >= limits.concurrentOwner ||
-          active.filter(entry => entry.ip === ip).length >= limits.concurrentIP) throw limited();
+      // A tap can land on a published paragraph while its review still
+      // holds the only reader slot. Wait briefly for that same reader only.
+      // Check all limits atomically on every attempt. No slots or requests
+      // are charged until the transfer actually succeeds.
+      const finishing = new Error('finishing');
+      const claim = () => mutate((document, now) => {
+        branchSignal?.throwIfAborted();
         const counters = scopes.map(id => counter(document, id, now));
         const caps = [limits.requestsSite, limits.requestsOwner, limits.requestsIP];
         if (counters.some((entry, index) => entry.requests >= caps[index]!)) throw limited();
+        const active = Object.values(document.active);
+        const own = active.filter(entry => entry.owner === owner);
+        if (active.length >= limits.concurrentSite || own.length >= limits.concurrentOwner ||
+            active.filter(entry => entry.ip === ip).length >= limits.concurrentIP) {
+          if (branchSignal && own.length) throw finishing;
+          throw limited();
+        }
         counters.forEach(entry => entry.requests++);
         // Route execution has a 90 s deadline; this lease also clears on disconnect.
         document.active[token] = { owner, ip, expiresAt: now + 120_000 };
       });
+      const waits = [100, 200, 400, 600, 800, 1100];
+      for (let attempt = 0; ; attempt++) {
+        try { await claim(); break; }
+        catch (error) {
+          if (error !== finishing || !branchSignal) throw error;
+          const wait = waits[attempt];
+          if (!wait) throw limited();
+          await delay(wait, undefined, { signal: branchSignal });
+        }
+      }
       function held(document: BudgetDocument) {
         const active = Object.values(document.active);
         return [active, active.filter(entry => entry.owner === owner), active.filter(entry => entry.ip === ip)]

@@ -34,7 +34,7 @@ export async function POST(request: Request): Promise<Response> {
     const publishTimings = signed && streaming && request.headers.has("origin") && request.headers.get("x-flow-timings") === "1";
     const store = await serverSessionStore();
     const budget = await serverFlowBudget();
-    const lease = await budget.acquire(owner, requestIPKey(request));
+    const lease = await budget.acquire(owner, requestIPKey(request), payload.op === 'branch' ? request.signal : undefined);
     let released = false;
     release = async () => {
       if (released) return;

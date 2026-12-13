@@ -161,3 +161,28 @@ test('a private budget namespace cannot reset or increase the original public co
     await expect(serverFlowBudget()).rejects.toMatchObject({ code: 'BUDGET_UNCONFIGURED' });
   } finally { process.env = original; }
 });
+
+test('a tap during the last paragraph waits for the same owner without overlapping or charging twice', async () => {
+  const f = setup({ requestsOwner: 2, concurrentIP: 1 });
+  const previous = await f.worker().acquire('one', 'ip');
+  const signal = new AbortController().signal;
+  const next = f.worker().acquire('one', 'ip', signal);
+  await expect(f.worker().acquire('someone-else', 'ip', signal)).rejects.toMatchObject({ code: 'BUDGET_REACHED' });
+  await previous.release();
+  const branch = await next;
+  await branch.release();
+  await expect(f.worker().acquire('one', 'ip', signal)).rejects.toMatchObject({ code: 'BUDGET_REACHED' });
+});
+
+test('cancelling a queued tap leaves no lease or request charge', async () => {
+  const f = setup({ requestsOwner: 2 });
+  const first = await f.worker().acquire('one', 'ip');
+  const controller = new AbortController();
+  const next = f.worker().acquire('one', 'ip', controller.signal);
+  await new Promise(resolve => setTimeout(resolve, 10));
+  controller.abort();
+  await expect(next).rejects.toMatchObject({ name: 'AbortError' });
+  await first.release();
+  const replacement = await f.worker().acquire('one', 'ip');
+  await replacement.release();
+});
