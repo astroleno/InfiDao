@@ -185,7 +185,13 @@ describe('font asset readiness', () => {
     expect(installBaseFonts).toHaveBeenCalledTimes(1);
     const buffers = installBaseFonts.mock.calls[0][0];
     expect(installBaseFonts.mock.calls[0][1]).toBe('甲');
-    expect(faceMock.mock.calls[0]![1]).toBe(buffers[0]); expect(faceMock.mock.calls[1]![1]).toBe(buffers[1]);
+    // Digest verification can finish in either order. Check the actual
+    // family-to-buffer identity and the canvas manifest order independently.
+    expect(faceMock).toHaveBeenCalledTimes(2);
+    expect(buffers).toHaveLength(2);
+    bases.forEach(({ family }, index) => {
+      expect(faceMock.mock.calls.find(([name]) => name === family)?.[1]).toBe(buffers[index]);
+    });
   });
 
   test('rejects same-size corrupt bytes and never silently skips integrity checks', async () => {

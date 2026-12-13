@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { FlowFrame, FlowSelection as TextSelection } from '@/lib/flow/contracts';
 import type { BrowserFlowBatch } from '@/lib/flow-browser/provider';
 import { createBrowserController, type FlowController, type ControllerState } from '@/lib/flow-browser/controller-host';
 import { observeFlowViewport } from '@/lib/flow-browser/viewport';
 import { createPathId, deleteNote, listNotes, loadPath, restoreNote, saveNote, loadDraft, saveDraft, type FlowPathRecord, type PersonalNote, type ReadingSnapshot } from '@/lib/flow-browser/storage';
-import { connectedRecords, entryKey, streamEntries, type StreamEntry } from '@/lib/flow-browser/continuity';
+import { connectedRecords, entryKey, loadedContinuation, streamEntries, type StreamEntry } from '@/lib/flow-browser/continuity';
 import { FlowStream, type FlowArrival, type FlowArrivalAction, type FlowArrivalIntent } from './FlowStream';
 import { SeedSheet } from './SeedSheet';
 import { FlowResume, FlowWaiting } from './FlowWaiting';
@@ -42,8 +42,7 @@ export function FlowExperience() {
   const [poetryEnabled, setPoetryEnabled] = useState(false);
   const [poetryAvailable, setPoetryAvailable] = useState(false);
   const [poetryMessage, setPoetryMessage] = useState('');
-  const [records, setRecords] = useState<FlowPathRecord[]>([]);
-  const entries = useMemo(() => streamEntries(records), [records]);
+  const [{ records, entries }, setStream] = useState<{ records: FlowPathRecord[]; entries: StreamEntry[] }>({ records: [], entries: [] });
   const frames = chain?.frames || [];
   const [active, setActive] = useState<FlowFrame | null>(null);
   const [paused, setPaused] = useState(false);
@@ -166,7 +165,7 @@ export function FlowExperience() {
   async function present(record: FlowPathRecord, context: { current: () => boolean; navigation: string }) {
     const nextRecords = await connectedRecords(record, loadPath);
     if (!context.current()) return;
-    const nextEntries = streamEntries(nextRecords);
+    const nextEntries = streamEntries(nextRecords, entriesRef.current);
     const preserve = context.navigation === 'push' && !!record.parentPathId &&
       recordsRef.current.some(item => item.pathId === record.parentPathId);
     const previousSnapshot = captureSnapshot();
@@ -210,7 +209,7 @@ export function FlowExperience() {
     activeEntryRef.current = nextEntries.find(entry => entryKey(entry) === wantedKey) || nextEntries.find(entry => entry.frame.id === wantedId) || nextEntries[0] || null;
     frameRef.current = activeEntryRef.current?.frame || null;
     setChain(nextChain);
-    setRecords(nextRecords);
+    setStream({ records: nextRecords, entries: nextEntries });
     setActive(frameRef.current);
     pauseReading(reducedRef.current || snapshotRef.current.paused);
     setSourceOpen(sourceOpenRef.current);
@@ -282,8 +281,8 @@ export function FlowExperience() {
         recordRef.current = record;
         const nextRecords = recordsRef.current.map(item => item.pathId === record.pathId ? record : item);
         recordsRef.current = nextRecords;
-        entriesRef.current = streamEntries(nextRecords);
-        setChain(record.chain); setRecords(nextRecords);
+        entriesRef.current = streamEntries(nextRecords, entriesRef.current);
+        setChain(record.chain); setStream({ records: nextRecords, entries: entriesRef.current });
         const currentKey = activeEntryRef.current && entryKey(activeEntryRef.current);
         activeEntryRef.current = entriesRef.current.find(entry => entryKey(entry) === currentKey) || entriesRef.current.find(entry => entry.frame.id === frameRef.current?.id) || entriesRef.current[0] || null;
         frameRef.current = activeEntryRef.current?.frame || null;
@@ -294,10 +293,10 @@ export function FlowExperience() {
         const currentKey = activeEntryRef.current && entryKey(activeEntryRef.current);
         const nextRecords = recordsRef.current.map(item => item.pathId === record.pathId ? record : item);
         recordsRef.current = nextRecords;
-        entriesRef.current = streamEntries(nextRecords);
+        entriesRef.current = streamEntries(nextRecords, entriesRef.current);
         activeEntryRef.current = entriesRef.current.find(entry => entryKey(entry) === currentKey) || activeEntryRef.current;
         frameRef.current = activeEntryRef.current?.frame || null;
-        setRecords(nextRecords); setActive(frameRef.current);
+        setStream({ records: nextRecords, entries: entriesRef.current }); setActive(frameRef.current);
       },
       state(state) {
         if (!alive) return;
@@ -344,6 +343,19 @@ export function FlowExperience() {
     const controller = controllerRef.current;
     if (!controller) return;
     const selectedEntry = entriesRef.current.find(item => item.frame.id === selection.frameId && (!selection.pathId || selection.pathId === item.pathId));
+    const previous = controller.getState();
+    if (selectedEntry && intent && !previous.busy && !previous.pending && !previous.error && !sourceOpenRef.current &&
+        !seedOpenRef.current && !libraryOpen && !keepsakeSource && currentContentPacks().length === 1) {
+      const next = loadedContinuation(entriesRef.current, selectedEntry, selection, previous.record);
+      if (next) {
+        pauseReading();
+        dismissFirstHint();
+        clearSelection();
+        setArrival({ id: String(++arrivalRevision.current), sourceKey: entryKey(selectedEntry), targetKey: entryKey(next),
+          kind: 'word', inline: true, intent, label: `沿「${selection.label}」已接续` });
+        return;
+      }
+    }
     if (selectedEntry) handleReadEntry(selectedEntry);
     pauseReading();
     setArrival(null);
@@ -351,7 +363,6 @@ export function FlowExperience() {
     wordArrivalSelection.current = selection;
     wordArrivalIntent.current = intent || null;
     setConnecting(selection);
-    const previous = controller.getState();
     const work = controller.branch(selection);
     // A repeat tap can leave the earlier operation in flight. It intervenes
     // in that arrival without starting a new delivery to follow.

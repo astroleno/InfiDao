@@ -269,7 +269,8 @@ export function linkedReading(frame: FlowFrame, word: { label: string; start: nu
         origin.source !== frame.source || origin.chapter !== frame.chapterLabel ||
         origin.corpusVersion !== frame.corpusVersion || frame.fullText.slice(frame.quoteStart, frame.quoteEnd) !== frame.quote ||
         !target || target.corpusVersion !== frame.corpusVersion || !target.text.includes(quote)) continue;
-    return { target, quote, meaning, reflection };
+    return { target, quote, meaning, reflection,
+      ...(!word && frame.quote === witness ? { labels: labels.split('|') } : {}) };
   }
   return undefined;
 }

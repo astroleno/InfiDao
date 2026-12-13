@@ -115,3 +115,28 @@ test('a failed migration remains available in the session and is retried by a ne
   await createReadingGraph(createReadingStorage(f.backend)).initialize();
   expect(f.disk.meta.get('graph:version')).toBe(4);
 });
+
+test('a long walk shares node reads, position-only saves skip projection, and failed saves are retried', async () => {
+  const { backend, graph, disk } = fixture();
+  const read = jest.spyOn(backend, 'read');
+  backend.readMany = jest.fn(async (store, keys) => keys.map(key => structuredClone(disk[store].get(key))));
+  const record = path('walk', first);
+  record.chain.frames = Array.from({ length: 63 }, (_, i) => ({ ...first, id: String(i), sourceId: 'source-' + i, anchors: [] }));
+  await graph.put(record);
+  expect(backend.readMany).toHaveBeenCalledTimes(1);
+  expect(disk.graphVisits.size).toBe(63);
+  const write = jest.spyOn(backend, 'write');
+  record.snapshot.activeFrameId = '58';
+  await graph.put(record);
+  expect(backend.readMany).toHaveBeenCalledTimes(1);
+  expect(read.mock.calls.filter(([store]) => store === 'graphNodes')).toHaveLength(0);
+  expect(write.mock.calls[0]![0].map(m => m.store)).toEqual(['paths']);
+  expect(disk.paths.get('walk').snapshot.activeFrameId).toBe('58');
+  record.chain.frames.push(second);
+  write.mockRejectedValueOnce(new Error('full'));
+  expect((await graph.put(record)).persisted).toBe(false);
+  expect(disk.graphVisits.size).toBe(63);
+  await graph.put(record);
+  expect(disk.graphVisits.size).toBe(64);
+  expect((await graph.library()).entries.some(e => e.detail === '后天的习惯与习染')).toBe(true);
+});

@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { glossEvidence } from '@/lib/flow/gloss-evidence';
 import { flowCorpus } from '@/lib/flow/candidates';
 import { runFlow } from '@/lib/flow/service';
+import { loadedContinuation, streamEntries } from '@/lib/flow-browser/continuity';
+import type { FlowPathRecord } from '@/lib/flow-browser/storage';
 import { classicalBreaks } from '@/lib/flow/lexemes';
 import { linkedPassages, readingLinks, linkedReading } from '@/lib/flow/reading-links';
 import { followWord, contextForTurn } from '@/lib/flow/reading-history';
@@ -123,6 +125,7 @@ test('five requests carry a reader past the old stop and through twenty minutes 
     await withFlowModelBudget(budget, () => runFlow(step, owner, new AbortController().signal, e => events.push(e)));
     const done = events.at(-1);
     if (done?.type !== 'done') throw new Error('No completion');
+    if (i) expect(events.map(e => e.type)).toEqual(['done']);
     current = done.chain;
     frames.push(...current.frames);
   }
@@ -135,6 +138,32 @@ test('five requests carry a reader past the old stop and through twenty minutes 
   expect(budget.reserveModels).not.toHaveBeenCalled();
   expect(new Set(frames.map(f => f.quote)).size).toBe(frames.length);
   expect(frames.every((f, i) => f.ready && f.ordinal === i + 1 && f.provenance === 'curated')).toBe(true);
+  const leaf = { pathId: 'walk', chain: { ...current, frames } } as FlowPathRecord;
+  const entries = streamEntries([leaf]);
+  const choose = (index: number, label: string) => {
+    const frame = frames[index]!, { start, end } = visible(frame).find(w => w.text === label)!;
+    return { pathId: leaf.pathId, frameId: frame.id, label, anchorId: `text:${start}:${end}`,
+      selection: { start, end, textHash: frame.textHash, corpusVersion: frame.corpusVersion } };
+  };
+  for (const [index, source] of entries.slice(0, -1).entries()) {
+    const next = entries[index + 1]!;
+    const words = visible(source.frame).filter(w => next.frame.continuation?.labels.includes(w.text));
+    expect(words.length).toBeGreaterThan(0);
+    for (const word of words) {
+      expect(loadedContinuation(entries, source, choose(index, word.text), leaf)).toBe(next);
+      expect(linkedReading(source.frame, { ...word, label: word.text }, frames.slice(0, index + 1).map(f => f.quote),
+        await flowCorpus())?.reflection).toBe(next.frame.reflection);
+    }
+  }
+  const end = entries[2]!, click = choose(2, '克');
+  for (const other of [choose(2, '鲜'), { ...click, anchorId: 'legacy' },
+    { ...click, selection: { ...click.selection, textHash: 'old' } },
+    { ...click, selection: { ...click.selection, surface: 'meaning' as const, surfaceText: '克' } }]) {
+    expect(loadedContinuation(entries, end, other, leaf)).toBeUndefined();
+  }
+  expect(loadedContinuation(entries, end, click, { ...leaf, pathId: 'child' })).toBeUndefined();
+  expect(loadedContinuation(entries, end, click, { ...leaf, chain: { ...leaf.chain, seed: '我的问题' } })).toBeUndefined();
+  expect(loadedContinuation([end, entries[4]!], end, click, leaf)).toBeUndefined();
   const water = frames[7]!, token = visible(water).find(w => w.text === '静')!;
   const events: FlowEvent[] = [];
   await runFlow({ op: 'branch', requestId: randomUUID(), chainId: current!.chainId, graph: true, fromFrameId: water.id,

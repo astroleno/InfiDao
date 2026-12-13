@@ -1,5 +1,11 @@
-import type { FlowFrame } from '../flow/contracts';
+import type { FlowFrame, FlowSelection } from '../flow/contracts';
+import type { FlowSelection as WordChoice } from './controller-host';
+import type { BrowserFlowBatch } from './provider';
 import type { FlowPathRecord } from './storage';
+
+const { resolveSelection } = require('../../../shared/flow/classic-text') as {
+  resolveSelection(frame: FlowFrame, selection: FlowSelection): { id: string; text: string } | null;
+};
 
 export type StreamEntry = {
   pathId: string;
@@ -26,7 +32,7 @@ export async function connectedRecords(
   return records;
 }
 
-export function streamEntries(records: FlowPathRecord[]): StreamEntry[] {
+export function streamEntries(records: FlowPathRecord[], previous: StreamEntry[] = []): StreamEntry[] {
   const entries: StreamEntry[] = [];
   const seen = new Set<string>();
   records.forEach((record, index) => {
@@ -39,8 +45,12 @@ export function streamEntries(records: FlowPathRecord[]): StreamEntry[] {
       const key = `${record.pathId}:${frame.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      entries.push({ pathId: record.pathId, chainId: record.chain.chainId,
-        kind: record.chain.kind === 'curated' ? 'curated' : 'remote', frame });
+      // The controller deep-copies deliveries. Restore identity for unchanged
+      // JSON frames so React can retain the existing glyphs and click handlers.
+      const old = previous[entries.length], kind = record.chain.kind === 'curated' ? 'curated' : 'remote';
+      const same = old && old.pathId === record.pathId && old.chainId === record.chain.chainId && old.kind === kind &&
+        old.frame.id === frame.id && (old.frame === frame || JSON.stringify(old.frame) === JSON.stringify(frame));
+      entries.push(same ? old : { pathId: record.pathId, chainId: record.chain.chainId, kind, frame });
     }
   });
   return entries;
@@ -48,4 +58,24 @@ export function streamEntries(records: FlowPathRecord[]): StreamEntry[] {
 
 export function entryKey(entry: StreamEntry) {
   return `${entry.pathId}:${entry.frame.id}`;
+}
+
+// Only reposition inside the current path. An ancestor, a different word,
+// a personal reading or an older saved batch still needs the normal branch.
+export function loadedContinuation(entries: StreamEntry[], source: StreamEntry, choice: WordChoice, leaf: FlowPathRecord | null) {
+  const chain: BrowserFlowBatch | undefined = leaf?.chain;
+  const { frame } = source, selection = choice.selection;
+  if (!chain?.graph || chain.kind !== 'remote' || chain.seed || chain.chainId !== source.chainId ||
+      leaf?.pathId !== source.pathId || choice.pathId !== source.pathId || choice.frameId !== frame.id ||
+      chain.contentScope?.packIds.length !== 1 || chain.contentScope.packIds[0] !== 'core' || chain.contentScope.unavailable.length ||
+      !frame.ready || frame.provenance !== 'curated' || !selection || selection.surface || selection.surfaceText !== undefined ||
+      selection.start < frame.quoteStart || selection.end > frame.quoteEnd) return;
+  const index = entries.indexOf(source);
+  const next = index < 0 ? undefined : entries[index + 1];
+  const link = next?.frame.continuation;
+  if (!next || next.pathId !== source.pathId || next.chainId !== source.chainId || !next.frame.ready ||
+      next.frame.provenance !== 'curated' || next.frame.corpusVersion !== frame.corpusVersion ||
+      next.frame.ordinal !== frame.ordinal + 1 || link?.fromFrameId !== frame.id || !Array.isArray(link.labels)) return;
+  const token = resolveSelection(frame, selection);
+  return token && token.id === choice.anchorId && token.text === choice.label && link.labels.includes(token.text) ? next : undefined;
 }

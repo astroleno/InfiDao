@@ -10,6 +10,7 @@ import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { FlowFrame, FlowReadingContext } from './contracts';
 import { planningScope, planningScopeGuidance, quotationKey, repeatsQuotation, unreadPoemExcerpt } from './context';
 import { glossEvidence } from './gloss-evidence';
+import { cueStrength, readingCues } from '@/lib/content/reading-cues';
 import { linkedReading } from './reading-links';
 import { readingReferences, wordReference, type WordEvidence } from './word-evidence';
 
@@ -174,19 +175,44 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
   const core = Array.from(scores).sort((a, b) => b[1] - a[1])
     .filter(([id]) => !exclude.has(id) || id === forceId).slice(0, 40)
     .flatMap(([id]) => byId.has(id) ? [byId.get(id)!] : []);
+  const includePoetry = contentPacks.includes('poetry');
   // Preserve the six leading ranks and the pool bound. A gloss is a
   // retrieval clue only. Generation and review see the actual source.
   if (!forceId && contentPacks.includes('core')) {
-    const extra = glossEvidence(terms, byId, exclude);
-    if (extra && !core.slice(0, 6).includes(extra)) {
-      const index = core.indexOf(extra);
+    const gloss = glossEvidence(terms, byId, exclude);
+    if (gloss && !core.slice(0, 6).includes(gloss)) {
+      const index = core.indexOf(gloss);
       if (index >= 0) core.splice(index, 1);
-      core.splice(6, 0, extra);
+      core.splice(6, 0, gloss);
       if (core.length > 40) core.pop();
     }
+
+    const groups = readingCues(terms, focus, 'core');
+    const matches = new Set(groups.flat().flatMap(key => rank.rareMatches(key)));
+    let best = 0, extra: PassageRecord | undefined;
+    for (const row of matches) {
+      if (exclude.has(row.id) || row.corpusVersion !== 'guji-core-v1') continue;
+      const strength = cueStrength(row.text, groups);
+      if (strength > best || (strength === best && extra && row.text.length < extra.text.length)) {
+        best = strength; extra = row;
+      }
+    }
+    if (extra) {
+      // One comparison inside the six preserved slots. Keep direct matches
+      // and every explicit head ahead of any inferred comparison.
+      const slot = Math.max(includePoetry ? 2 : 5, 1 + core.findLastIndex(row =>
+        terms.some(term => term.length >= 5 && row.text.includes(term))));
+      const index = core.indexOf(extra);
+      if (index < 0 || index > slot) {
+        if (index >= 0) core.splice(index, 1);
+        core.splice(slot, 0, extra);
+        if (core.length > 40) core.pop();
+      }
+    }
   }
-  if (!contentPacks.includes('poetry')) return core;
-  const poetry = (await searchPoetry([...terms, focus].join(' '), 32, terms)).map(({ passage }) => passage)
+  if (!includePoetry) return core;
+  const cues = forceId ? [] : readingCues(terms, focus, 'poetry');
+  const poetry = (await searchPoetry([...terms, focus].join(' '), 32, terms, cues)).map(({ passage }) => passage)
     .filter(passage => !exclude.has(passage.id) || passage.id === forceId);
   // Poetry scores and classical lexical scores are on different scales, so
   // fusing them by score let poems fill the whole pool. Alternate by rank:

@@ -3,6 +3,7 @@ import type { PassageRecord } from '@/types';
 import { contentCatalog, contentRoot, readPoetryManifest, verifyPoetryFiles } from './registry';
 import { openContentDatabase, type ContentDatabase, type SQLiteRow } from './sqlite';
 import type { PoetryManifest, PoetryWork } from './contracts';
+import { cueStrength } from './reading-cues';
 
 const { normalize, compact, pairs, queryTokens, vector, topics, similarCompactOriginal, concreteTask } = require('../../../shared/content/text.cjs') as {
   normalize: (s: string) => string; compact: (s: string) => string; pairs: (s: string) => string[]; queryTokens: (s: string) => string[];
@@ -100,7 +101,7 @@ export async function activeAdjacentPoetryPassages(passage: PassageRecord, versi
   return neighbors;
 }
 export interface PoetryCandidate { passage: PassageRecord; score: number; matchedTerms: string[] }
-type RankedPoetryCandidate = PoetryCandidate & { compactText: string; exactAuthor: boolean; exactTitle: boolean; exactText: boolean };
+type RankedPoetryCandidate = PoetryCandidate & { strength: number; compactText: string; exactAuthor: boolean; exactTitle: boolean; exactText: boolean };
 const ftsTerm = (text: string) => '"' + text.replace(/"/g, '""') + '"';
 
 const bodyMatchStatements = new WeakMap<ContentDatabase, ReturnType<ContentDatabase['prepare']>>();
@@ -158,12 +159,13 @@ function prepareSearch(db: ContentDatabase) {
   return {
     broad: db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search,8.0,5.0,1.0,2.0) LIMIT ?'),
     precise: db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search) LIMIT 3'),
+    images: new Map<string, SQLiteRow[]>(),
     decoded: new Map<number, ReturnType<typeof decodeSearchRow>>(),
   };
 }
 const searchIndexes = new WeakMap<ContentDatabase, ReturnType<typeof prepareSearch>>();
 
-export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = []): Promise<PoetryCandidate[]> {
+export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = [], cues: string[][] = []): Promise<PoetryCandidate[]> {
   // Seasonal or travel words do not turn a concrete operational question into
   // a poetry request. Explicit requests for poetic expression remain valid.
   if (concreteTask(query)) return [];
@@ -178,6 +180,10 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
   // The OR of bounded body predicates keeps one precise query per shard.
   const literalPredicates = literalKeys.map(term => '(' + pairs(term).map(ftsTerm).join(' AND ') + ')').join(' OR ');
   const preciseMatch = literalPredicates ? `(${legacyPrecise}) OR body : (${literalPredicates})` : legacyPrecise;
+  // A bounded second body query only when the plan supplies independent
+  // images. Recheck the original below: FTS pairs need not be contiguous.
+  const groups = cues.slice(0, 2).map(keys => '(' + keys.map(key => '(' + pairs(key).map(ftsTerm).join(' AND ') + ')').join(' OR ') + ')');
+  const together = groups.length === 2 ? groups.join(' AND ') : '';
   const qVector = vector(query), intent = topics(query);
   const compactQuery = compact(query);
   const candidates: RankedPoetryCandidate[] = [];
@@ -188,8 +194,20 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
     const rows = index.broad.all(match, Math.max(4, Math.min(12, limit)));
     // A long literal quotation must survive broad topic matches before ranking.
     if (preciseMatch) rows.push(...index.precise.all(preciseMatch));
+    const ordinary = rows.length;
+    if (together) {
+      // Only dictionary expressions, never personal text. The cache shares
+      // the lifetime of its immutable shard and keeps at most 48 extra rows.
+      let extra = index.images.get(together);
+      if (!extra) {
+        extra = index.precise.all('body : (' + together + ')');
+        if (index.images.size >= 16) index.images.delete(index.images.keys().next().value!);
+        index.images.set(together, extra);
+      }
+      rows.push(...extra);
+    }
     const seenRows = new Set<number>(), seenPassages = new Set<string>();
-    for (const row of rows) {
+    for (const [position, row] of rows.entries()) {
       const rowId = row.rowid as number;
       if (seenRows.has(rowId)) continue;
       seenRows.add(rowId);
@@ -199,6 +217,8 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
       else if (index.decoded.size >= ROWS_PER_SHARD) index.decoded.delete(index.decoded.keys().next().value!);
       index.decoded.set(rowId, data);
       const { passage, haystack, imagery, embedding, title, author, compactText } = data;
+      const strength = together ? cueStrength(normalize(passage.text), cues) : 0;
+      if (position >= ordinary && !strength) continue;
       if (seenPassages.has(passage.id)) continue;
       seenPassages.add(passage.id);
       const matchedTerms = terms.filter(t => haystack.includes(t) || imagery.includes(t));
@@ -212,7 +232,7 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
       const sceneScore = intentMatches ? .45 + .25 * intentMatches / intent.length + .10 / Math.sqrt(imagery.length) + .05 * Math.max(0,similarity) + .05 * Math.min(1,120/passage.text.length) : 0;
       const seasonConflict = intent.includes('春景') && !imagery.includes('春景') && imagery.includes('秋意');
       const score = Math.min(.99, Math.max(sceneScore, .20 + coverage * .45 + Math.max(0, similarity) * .15 + (exact ? .25 : 0))) - (seasonConflict && !exact ? .18 : 0);
-      candidates.push({ passage, score, matchedTerms, compactText, exactAuthor, exactTitle, exactText });
+      candidates.push({ passage, score, matchedTerms, strength, compactText, exactAuthor, exactTitle, exactText });
     }
   }
   const workIds = new Set<string>();
@@ -221,6 +241,14 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
   const ranked = candidates.sort((a,b) =>
     Number(b.exactAuthor) - Number(a.exactAuthor) || Number(b.exactTitle) - Number(a.exactTitle) ||
     Number(b.exactText) - Number(a.exactText) || b.score - a.score || a.passage.id.localeCompare(b.passage.id));
+  if (together) {
+    let best = 0, index = -1, slot = 2;
+    for (const [i, item] of ranked.entries()) {
+      if (item.exactAuthor || item.exactTitle || item.exactText) slot = Math.max(slot, i + 1);
+      if (item.strength > best) { best = item.strength; index = i; }
+    }
+    if (index > slot) ranked.splice(slot, 0, ...ranked.splice(index, 1));
+  }
   for (const { passage, score, matchedTerms, compactText, exactAuthor, exactTitle, exactText } of ranked) {
     if (workIds.has(passage.workId) || acceptedTexts.some(previous => similarCompactOriginal(previous, compactText))) continue;
     workIds.add(passage.workId);

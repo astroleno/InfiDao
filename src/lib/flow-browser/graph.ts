@@ -60,9 +60,13 @@ export function createReadingGraph(storage: ReturnType<typeof createReadingStora
     return result;
   };
   const remember = (result: { persisted: boolean }) => { if (!result.persisted) warning = true; return result; };
+  // Only skip work for paths committed by this instance. A migration,
+  // newly restored path, or failed write must build its full graph.
+  const projected = new Set<string>();
 
   async function persist(records: FlowPathRecord[], known = new Map<string, FlowPathRecord>()) {
     const { mergeChain } = require('../../../shared/flow/controller');
+    const unchanged = new Set<string>();
     records = await Promise.all(records.map(async record => {
       const stored = await storage.loadPath(record.pathId);
       if (!stored || stored.chain.chainId !== record.chain.chainId) return record;
@@ -72,6 +76,11 @@ export function createReadingGraph(storage: ReturnType<typeof createReadingStora
         updatedAt: Math.max(stored.updatedAt, record.updatedAt) };
       if (chain.frames.every((frame: FlowFrame) => frame.ready !== false)) {
         merged.completion = 'complete'; delete merged.recoveryError;
+        if (projected.has(record.pathId) && stored.createdAt === merged.createdAt &&
+            stored.parentPathId === merged.parentPathId &&
+            JSON.stringify([stored.parentEntry, stored.graph, stored.chain]) === JSON.stringify([merged.parentEntry, merged.graph, chain])) {
+          unchanged.add(record.pathId);
+        }
       }
       return merged;
     }));
@@ -85,23 +94,23 @@ export function createReadingGraph(storage: ReturnType<typeof createReadingStora
       }
       projection.edges.forEach(edge => edges.set(edge.id, edge));
     };
-    const passage = async (frame: FlowFrame, createdAt: number) => {
+    const passage = (frame: FlowFrame, createdAt: number) => {
       if (!canonical(frame)) return null;
       const id = nodeId(frame);
       if (!nodes.has(id)) {
-        const previous = await storage.graphNode(id);
-        nodes.set(id, previous || { id, kind: 'passage', sourceId: frame.sourceId, corpusVersion: frame.corpusVersion,
+        nodes.set(id, { id, kind: 'passage', sourceId: frame.sourceId, corpusVersion: frame.corpusVersion,
           textHash: frame.textHash, quoteStart: frame.quoteStart, quoteEnd: frame.quoteEnd, quote: frame.quote,
           source: frame.source, chapterLabel: frame.chapterLabel, createdAt });
       }
       return id;
     };
     for (const record of records) {
+      if (unchanged.has(record.pathId)) continue;
       const frames = record.chain.frames as FlowFrame[];
       const parent = record.parentPathId ? known.get(record.parentPathId) || await storage.loadPath(record.parentPathId) : null;
       const entry = record.parentEntry || record.chain.entry;
       const parentFrame = parent?.chain.frames.find((frame: FlowFrame) => frame.id === entry?.fromFrameId) as FlowFrame | undefined;
-      let previousNode = parentFrame ? await passage(parentFrame, parent!.createdAt) : null;
+      let previousNode = parentFrame ? passage(parentFrame, parent!.createdAt) : null;
       let previousVisit = parentFrame ? visitId(parent!.pathId, parentFrame.id) : null;
       const thought = entry?.thought || (!parent && record.chain.seedOrigin === 'user' ? record.chain.seed?.trim() : '');
       if (thought) {
@@ -119,7 +128,7 @@ export function createReadingGraph(storage: ReturnType<typeof createReadingStora
       for (let index = 0; index < frames.length; index++) {
         const frame = frames[index];
         if (!frame) continue;
-        const id = await passage(frame, record.createdAt);
+        const id = passage(frame, record.createdAt);
         if (!id) continue;
         if (frame.ready !== false) absorb(projectFrameKnowledge(frame, id, { pathId: record.pathId, frameId: frame.id }, record.createdAt, record.updatedAt));
         let edgeId: string | undefined;
@@ -168,16 +177,25 @@ export function createReadingGraph(storage: ReturnType<typeof createReadingStora
         previousNode = id; previousVisit = visit;
       }
     }
-    for (const [id, node] of nodes) if (node.kind === 'sense' || node.kind === 'topic') {
-      const previous = await storage.graphNode(id);
-      if (previous?.kind === node.kind) nodes.set(id, { ...node, createdAt: Math.min(node.createdAt, previous.createdAt),
+    const existing = await storage.graphNodes([...nodes.values()].filter(node => node.kind !== 'thought').map(node => node.id));
+    for (const previous of existing) {
+      if (!previous) continue;
+      const node = nodes.get(previous.id);
+      if (node?.kind === 'passage') nodes.set(node.id, previous);
+      else if (node && previous.kind === node.kind) nodes.set(node.id, { ...node, createdAt: Math.min(node.createdAt, previous.createdAt),
         ...(node.kind === 'sense' && previous.kind === 'sense' && !node.definition ? { definition: previous.definition } : {}) });
     }
     for (const [id, edge] of edges) if (edge.kind === 'sense' && !edge.explanation) {
       const sense = nodes.get(edge.toNodeId);
       if (sense?.kind === 'sense') edges.set(id, { ...edge, explanation: sense.definition });
     }
-    return remember(await storage.commitGraph({ paths: records, nodes: [...nodes.values()], edges: [...edges.values()], visits: [...visits.values()] }));
+    const result = await storage.commitGraph({ paths: records, nodes: [...nodes.values()], edges: [...edges.values()], visits: [...visits.values()] });
+    for (const record of records) {
+      projected.delete(record.pathId);
+      if (result.persisted) projected.add(record.pathId);
+      if (projected.size > 8) projected.delete(projected.values().next().value!);
+    }
+    return remember(result);
   }
 
   function initialize() {

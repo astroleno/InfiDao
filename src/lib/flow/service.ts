@@ -116,6 +116,9 @@ function linkedFrames(source: FlowFrame, word: ReturnType<typeof selectedLexeme>
     const frame = frameFrom(link.target, link.quote, link.meaning, word ? 1 : current.ordinal + 1);
     frame.provenance = 'curated';
     frame.ready = true;
+    if (link.labels && current.provenance === 'curated' && !current.anchors.length) {
+      frame.continuation = { fromFrameId: current.id, labels: link.labels };
+    }
     frame.reflection = link.reflection;
     frame.reflectionSpans = [{ text: link.reflection }];
     frame.textBreaks = { meaning: lexicalBreaks(frame.meaning), reflection: lexicalBreaks(frame.reflection) };
@@ -502,8 +505,10 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
               before: source.fullText.slice(Math.max(0, word.start - 60), word.start), after: source.fullText.slice(word.end, word.end + 60) },
           }, signal, { id: from.chain.chainId, edge: source.id + ':' + word.id + ':scope:' + scope.fingerprint + ':prompt:' + FLOW_PROMPT_VERSION });
         }
-        emit({ type: 'frame', requestId: request.requestId, chain: complete });
-        emit({ type: 'done', requestId: request.requestId, chain: clone(complete) });
+        // A committed multi-paragraph walk is already complete, just like
+        // a replay. Sending it as progress too doubles transfer and layout.
+        if (frames.length === 1) emit({ type: 'frame', requestId: request.requestId, chain: complete });
+        emit({ type: 'done', requestId: request.requestId, chain: frames.length === 1 ? clone(complete) : complete });
         return;
       }
     }

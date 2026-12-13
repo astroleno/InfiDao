@@ -606,6 +606,30 @@ describe('branch arrival under reading overlays', () => {
     expect(go()).not.toBeInTheDocument();
   });
 
+  test.each([true, false])('an already visible continuation follows the tap only while its intent is current (%s)', current => {
+    const next = { ...entry, frame: second.frame };
+    const onRead = jest.fn();
+    const options = { ...props, entries: [entry, next], onRead };
+    const view = render(<FlowStream {...options} />);
+    const viewport = view.container.querySelector<HTMLElement>('[data-flow-viewport]')!;
+    Object.defineProperty(viewport, 'scrollHeight', { value: 1400 });
+    const target = view.container.querySelector<HTMLElement>('[data-flow-frame="second"] [data-flow-heading]')!;
+    jest.spyOn(target, 'getBoundingClientRect').mockImplementation(() => ({ top: 380 - viewport.scrollTop, height: 60 } as DOMRect));
+    advance();
+    const intent = { epoch: current ? 1 : 0, top: 0, keyboardFocus: null };
+    view.rerender(<FlowStream {...options} arrival={{ ...arrival, targetKey: entryKey(next), kind: 'word', inline: true, intent }} />);
+    advance(); advance();
+    if (current) {
+      expect(viewport.scrollTop).toBeGreaterThan(0);
+      expect(onRead).toHaveBeenCalledWith(next);
+      expect(target).toHaveFocus();
+    } else {
+      expect(viewport.scrollTop).toBe(0);
+      expect(target).not.toHaveFocus();
+    }
+    expect(go()).not.toBeInTheDocument();
+  });
+
   test('an obscured or replaced word arrival does not settle a stale quote', () => {
     jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50);
     jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(180);

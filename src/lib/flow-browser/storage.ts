@@ -19,6 +19,7 @@ type StoreName = 'paths' | 'notes' | 'meta' | 'graphNodes' | 'graphEdges' | 'gra
 type Mutation = { store: StoreName; key: string; value?: any; remove?: boolean };
 export type ReadingPersistence = {
   read: (store: StoreName, key: string) => Promise<any>;
+  readMany?: (store: StoreName, keys: string[]) => Promise<any[]>;
   list: (store: StoreName) => Promise<any[]>;
   query?: (store: StoreName, index: string, key: string) => Promise<any[]>;
   write: (mutations: Mutation[]) => Promise<void>;
@@ -76,6 +77,10 @@ function database(): Promise<IDBDatabase> {
 }
 const indexedDBPersistence: ReadingPersistence = {
   async read(store, key) { const db = await database(); return requestResult(db.transaction(store, 'readonly').objectStore(store).get(key)); },
+  async readMany(store, keys) {
+    const db = await database(), source = db.transaction(store, 'readonly').objectStore(store);
+    return Promise.all(keys.map(key => requestResult(source.get(key))));
+  },
   async list(store) { const db = await database(); return requestResult(db.transaction(store, 'readonly').objectStore(store).getAll()); },
   async query(store, index, key) { const db = await database(); return requestResult(db.transaction(store, 'readonly').objectStore(store).index(index).getAll(key)); },
   async write(mutations) {
@@ -128,11 +133,11 @@ export function createReadingStorage(persistence: ReadingPersistence = indexedDB
     writes = result.then(() => {});
     return result;
   }
-  async function read(store: StoreName, key: string) {
+  async function read(store: StoreName, key: string, batch?: () => Promise<any>) {
     if (touched[store].has(key)) return clone(memory[store].get(key) ?? null);
     const revision = revisions.get(store + ':' + key);
     try {
-      const value = await persistence.read(store, key);
+      const value = await (batch ? batch() : persistence.read(store, key));
       if (!touched[store].has(key) && revisions.get(store + ':' + key) === revision) {
         if (value != null) memory[store].set(key, value); else memory[store].delete(key);
       }
@@ -140,6 +145,22 @@ export function createReadingStorage(persistence: ReadingPersistence = indexedDB
     const value = clone(memory[store].get(key) ?? null);
     if (store !== 'meta') trim(store);
     return value;
+  }
+  async function graphNodes(keys: string[]): Promise<(GraphNode | null)[]> {
+    const result: (GraphNode | null)[] = [];
+    for (let start = 0; start < keys.length; start += 128) {
+      const group = keys.slice(start, start + 128);
+      // Share one transaction while retaining read()'s per-key revision
+      // checks, session-only edits and fallback on storage failures.
+      let pending: Promise<any[]> | undefined;
+      const readAt = async (i: number) => {
+        pending ??= persistence.readMany!('graphNodes', group);
+        return (await pending)[i];
+      };
+      const batch = group.map((key, i) => read('graphNodes', key, persistence.readMany ? () => readAt(i) : undefined));
+      result.push(...await Promise.all(batch));
+    }
+    return result;
   }
   async function list(store: StoreName, query?: { index: string; key: string }) {
     const matches = (value: any) => !query || value?.[query.index] === query.key;
@@ -193,6 +214,7 @@ export function createReadingStorage(persistence: ReadingPersistence = indexedDB
   };
   return {
     savePath, loadPath: (id: string): Promise<FlowPathRecord | null> => read('paths', id),
+    graphNodes,
     graphNode: (id: string): Promise<GraphNode | null> => read('graphNodes', id),
     graphEdge: (id: string): Promise<GraphEdge | null> => read('graphEdges', id),
     graphEdgesFrom: (id: string): Promise<GraphEdge[]> => list('graphEdges', { index: 'fromNodeId', key: id }),

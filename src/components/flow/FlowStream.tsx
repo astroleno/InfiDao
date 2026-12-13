@@ -36,7 +36,7 @@ const WORD_ARRIVAL_MS = 260;
 const WORD_ARRIVAL_READING_EDGE = 8;
 
 export type FlowArrivalIntent = { epoch: number; top: number; keyboardFocus: HTMLElement | null };
-export type FlowArrival = { id: string; sourceKey: string; targetKey: string; label: string; kind?: 'word'; intent?: FlowArrivalIntent };
+export type FlowArrival = { id: string; sourceKey: string; targetKey: string; label: string; kind?: 'word'; intent?: FlowArrivalIntent; inline?: boolean };
 export type FlowArrivalAction = { id: string; kind: 'stop' | 'resume'; onAction: () => void } | {
   id: string; kind: 'error'; message: string; onRetry: (() => void) | undefined; onDismiss: () => void; dismissLabel: string;
 };
@@ -375,14 +375,9 @@ export function FlowStream(props: Props) {
     const firstCheck = arrivalConsidered.current !== arrival.id;
     arrivalConsidered.current = arrival.id;
     if (firstCheck) delete target.heading.dataset.flowArrivalMode;
-    if (height > 0 && rect.top >= top && rect.bottom <= bottom) {
-      target.heading.dataset.flowArrivalMode = firstCheck ? 'already-readable' : 'manual';
-      arrivalDismissed.current = arrival.id;
-      showArrival(null);
-      return;
-    }
+    const readable = height > 0 && rect.top >= top && rect.bottom <= bottom;
     const intent = arrival.kind === 'word' ? arrival.intent : undefined;
-    if (firstCheck && height > 0 && intent && canFollowWord(intent) && !document.querySelector('[aria-modal="true"]')) {
+    if (firstCheck && (!readable || arrival.inline) && height > 0 && intent && canFollowWord(intent) && !document.querySelector('[aria-modal="true"]')) {
       // The visible quote narrows the resting glass edge. Plan for that band
       // and wait for the final still frame before handing it keyboard focus.
       const bounds = visibleReadingBounds(panel, Math.min(readingFold.current, WORD_ARRIVAL_READING_EDGE));
@@ -398,6 +393,12 @@ export function FlowStream(props: Props) {
         optics.current();
         return;
       }
+    }
+    if (readable) {
+      target.heading.dataset.flowArrivalMode = firstCheck ? 'already-readable' : 'manual';
+      arrivalDismissed.current = arrival.id;
+      showArrival(null);
+      return;
     }
     showArrival(arrival.id);
   }, [canFollowWord, manualScroll, noteNativeScroll, scrollMotion, showArrival]);

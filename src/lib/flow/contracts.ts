@@ -101,6 +101,8 @@ export interface FlowFrame {
   anchors: FlowAnchor[];
   provenance: "model" | "curated";
   ready: boolean;
+  /** Exact words on the adjacent original that lead to this same reading. */
+  continuation?: { fromFrameId: string; labels: string[] };
   settled?: { meaning: boolean; reflection: boolean };
   knowledge?: FlowKnowledge;
 }
