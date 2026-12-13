@@ -77,10 +77,10 @@ test('a long walk can turn at an earlier line without inheriting the unread futu
   let chain = start;
   const route: Name[] = ['empty', 'balance', 'enough', 'ask', 'bell', 'music', 'bird', 'guest', 'friends', 'alone',
     'candid', 'advice', 'dissent', 'teacher'];
-  for (let index = 0; index < route.length; index += 6) {
+  for (let index = 0; index < route.length; index += 8) {
     const step = { op: 'next' as const, chainId: chain.chainId, cursor: chain.cursor! };
     chain = await read(step);
-    expect(chain.frames).toHaveLength(Math.min(6, route.length - index));
+    expect(chain.frames).toHaveLength(Math.min(8, route.length - index));
     for (const [offset, frame] of chain.frames.entries()) {
       expect(frame).toMatchObject({ ready: true, provenance: 'curated', ordinal: index + 2 + offset,
         quote: linkedPassages[route[index + offset]!][1] });
@@ -109,10 +109,10 @@ test('only deliberate turns add words and the opening angle returns occasionally
   expect(contextForTurn(state, true, 5)?.trail?.firstFocus).toBeUndefined();
 });
 
-test('one opening and four passive reads reach 23 different originals within the production request limit', async () => {
+test('one opening and three passive reads reach 23 originals with room for a live turn', async () => {
   const owner = randomUUID(), frames: FlowFrame[] = [];
   let current: FlowChain | undefined;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 4; i++) {
     const step: FlowRequest = current
       ? { op: 'next', requestId: randomUUID(), chainId: current.chainId, cursor: current.cursor, graph: true, prefetch: true }
       : { op: 'open', requestId: randomUUID(), graph: true, seed: '' };

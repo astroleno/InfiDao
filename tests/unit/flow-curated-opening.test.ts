@@ -7,7 +7,7 @@ import { openingLink } from '@/lib/flow/curated-opening';
 import { withFlowModelBudget } from '@/lib/flow/model-budget';
 import { flowJson } from '@/lib/flow/model';
 import { reviewRelations } from '@/lib/flow/relations';
-import type { FlowEvent, FlowRequest } from '@/lib/flow/contracts';
+import { FlowError, type FlowEvent, type FlowRequest } from '@/lib/flow/contracts';
 
 jest.mock('@/lib/flow/model', () => ({ flowJson: jest.fn(), flowModelConfig: () => ({ model: 'opening-test' }) }));
 jest.mock('@/lib/flow/relations', () => ({ reviewRelations: jest.fn() }));
@@ -122,4 +122,38 @@ test('a change of reading scope does not force the default edition’s links', a
     selection: { start: 11, end: 12, textHash: frame.textHash, corpusVersion: frame.corpusVersion } }, owner, signal, () => {})))
     .rejects.toThrow('planner');
   expect(budget.reserveModels).toHaveBeenCalledWith(3);
+});
+
+
+test.each([true, false])('a broken stream after settled prose rechecks only that text, accepted=%s', async accepted => {
+  const owner = randomUUID(), chain = await open(owner), frame = chain.frames[0]!;
+  const request: FlowRequest = { requestId: randomUUID(), op: 'branch', chainId: chain.chainId, fromFrameId: frame.id,
+    graph: true, selection: { start: 11, end: 12, textHash: frame.textHash, corpusVersion: frame.corpusVersion } };
+  const events: FlowEvent[] = [];
+  jest.mocked(flowJson).mockImplementationOnce(async (_system, input) => ({
+    frames: [{ ...(input as { head: object }).head, reflection: '先看这句话。', meaning: '', relevance: .96, anchors: [] }],
+  }));
+  const line = '静时也能听见心里的动静。';
+  jest.mocked(reviewRelations).mockImplementationOnce(async (frames, _seed, _focus, _rows, _signal, _context, publish) => {
+    await publish!({ ...frames[0]!, ready: false, meaning: '', reflection: line, settled: { meaning: true, reflection: true } });
+    throw new FlowError('MODEL_INVALID', 'invalid stream', 502);
+  }).mockImplementationOnce(async (frames, _seed, _focus, _rows, _signal, _context, publish) => {
+    expect(publish).toBeUndefined();
+    expect(frames).toHaveLength(1);
+    expect(frames[0]).toMatchObject({ ready: true, reflection: line, settled: { meaning: true, reflection: true } });
+    return accepted ? frames : [];
+  });
+  const running = withFlowModelBudget(budget, () => runFlow(request, owner, signal, e => events.push(e)));
+  if (accepted) {
+    await running;
+    const end = events.at(-1), first = events[0];
+    if (end?.type !== 'done' || first?.type !== 'head') throw new Error('Missing completion');
+    expect(end.chain.frames[0]).toMatchObject({ id: first.chain.frames[0]!.id, ready: true, reflection: line });
+  } else {
+    await expect(running).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+    expect(events.some(e => e.type === 'frame' || e.type === 'done')).toBe(false);
+  }
+  expect(budget.reserveModels.mock.calls).toEqual([[2], [1]]);
+  expect(reviewRelations).toHaveBeenCalledTimes(2);
+  expect(flowJson).toHaveBeenCalledTimes(1);
 });

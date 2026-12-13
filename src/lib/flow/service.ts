@@ -108,7 +108,9 @@ function linkedFrames(source: FlowFrame, word: ReturnType<typeof selectedLexeme>
   const frames: FlowFrame[] = [];
   const avoid = [...previous];
   let current = source;
-  while (frames.length < (word ? 1 : 6)) {
+  // Three batches cover the default 22 transitions. Even fast scrolling
+  // leaves room for the first live request in the same minute.
+  while (frames.length < (word ? 1 : 8)) {
     const link = linkedReading(current, word, avoid, rows);
     if (!link) break;
     const frame = frameFrom(link.target, link.quote, link.meaning, word ? 1 : current.ordinal + 1);
@@ -716,7 +718,29 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       assertCurrent();
       emit({ type: first ? 'head' : 'progress', requestId: request.requestId, chain: clone(state.chain) });
     };
-    const reviewed = await measureFlowPhase('review', () => reviewRelations(verified, state!.chain.seed, focus, candidates, signal, turn, publish, recentReadings));
+    const reviewed = await measureFlowPhase('review', async () => {
+      try {
+        return await reviewRelations(verified, state!.chain.seed, focus, candidates, signal, turn, publish, recentReadings);
+      } catch (error) {
+        // A transport can deliver complete paragraphs but fail to close the
+        // final JSON. Keep the published identity and text. A single complete,
+        // independent review must still succeed before marking anything ready.
+        assertCurrent();
+        if (!(error instanceof FlowError) || !['MODEL_INVALID', 'MODEL_TRUNCATED'].includes(error.code) ||
+            !head?.settled?.reflection || !head.settled.meaning) throw error;
+        const pinned = head;
+        const draft = verified.find(item => item.id === pinned.id);
+        if (!draft) throw error;
+        try { await reserveFlowModels(1, request.prefetch ? 3 : undefined); }
+        catch (budgetError) {
+          if (budgetError instanceof FlowError && budgetError.code === 'BUDGET_REACHED') throw error;
+          throw budgetError;
+        }
+        assertCurrent();
+        return reviewRelations([{ ...draft, meaning: pinned.meaning, reflection: pinned.reflection, settled: { meaning: true, reflection: true } }],
+          state!.chain.seed, focus, candidates, signal, turn, undefined, recentReadings);
+      }
+    });
     const frames = reviewed.slice(0, 1);
     recordFlowCounts({ accepted: frames.length });
     if (frames.some(repeated)) throw new FlowError('RELATION_UNVERIFIED', '这次接续与已读经文重复，可以换一个词继续。', 422);
