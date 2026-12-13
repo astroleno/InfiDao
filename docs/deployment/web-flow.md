@@ -2,7 +2,7 @@
 
 ## 当前边界
 
-公网入口为 [InfiDao](https://aitoshuu.art/InfiDao)。现有路由指向腾讯上海源站的 `infidao-web`，端口为 3109。请先核对当前发布链接、[就地接读与白话检索发布记录](2026-12-13-flow-81a8ea3-release.md)及此后新增的记录。
+公网入口为 [InfiDao](https://aitoshuu.art/InfiDao)。现有路由指向腾讯上海源站的 `infidao-web`，端口为 3109。请先核对当前发布链接、[快速连读与补字发布记录](2026-12-13-flow-d7e361f-release.md)及此后新增的记录。
 
 2026-09-28 已在现有服务器启动独立 Node/Redis 服务，并仅为 `/infidao`、对应 Next 资源、版本化字体及 `/api/flow` 增加 Nginx 反向代理。2026-10-20 经用户明确批准，每 UTC 日模型调用上限改为访客 30、IP 60、全站 200。DNS、首页和 `/lubirth` 没有切换；此入口是可访问的预览，不代表 U6 真机验收全部通过。
 
