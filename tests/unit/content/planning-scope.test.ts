@@ -9,7 +9,12 @@ beforeEach(()=>{jest.clearAllMocks();jest.mocked(flowJson).mockResolvedValue({su
 test('root planning distinguishes enabled poetry from the default core sources',async()=>{
   await planFocus('清泉',signal);
   expect(jest.mocked(flowJson).mock.calls[0]![1]).toMatchObject({targetScope:{poetryEnabled:false,coreSources:expect.arrayContaining(['诗经','孟子','周易'])}});
+  const core = jest.mocked(flowJson).mock.calls[0]![0];
+  expect(core).toContain('同一出处');
+  expect(core).toContain('开放话题');
+  expect(core).not.toContain('诗词篇已打开');
   await planFocus('清泉',signal,['core','poetry']);
+  expect(jest.mocked(flowJson).mock.calls[1]![0]).toContain('一联拆成两句逐字原文');
   expect(jest.mocked(flowJson).mock.calls[1]![1]).toMatchObject({targetScope:{poetryEnabled:true}});
 });
 test('a retained poem supplies context while word planning targets the current core-only scope',async()=>{
