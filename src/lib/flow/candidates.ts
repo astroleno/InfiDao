@@ -8,7 +8,8 @@ import { z } from "zod";
 import { activePoetryPassage, poetryPassage, searchPoetry } from '@/lib/content/store';
 import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { FlowFrame, FlowReadingContext } from './contracts';
-import { planningScope, planningScopeGuidance, repeatsQuotation, unreadPoemExcerpt } from './context';
+import { planningScope, planningScopeGuidance, quotationKey, repeatsQuotation, unreadPoemExcerpt } from './context';
+import { glossEvidence } from './gloss-evidence';
 import { linkedReading } from './reading-links';
 import { readingReferences, wordReference, type WordEvidence } from './word-evidence';
 
@@ -27,7 +28,7 @@ export function flowCorpus() { return corpusPromise ??= flowRawCorpus().then(row
 
 export async function findFlowPassage(id: string, version?: string) {
   if (id.startsWith('poetry-')) return poetryPassage(id, version?.replace(/^poetry:/, ''));
-  return (await candidateIndex()).byId.get(id);
+  return passagesById(await flowCorpus()).get(id);
 }
 
 export async function wordEvidenceFor(context: FlowReadingContext, scope: ContentScope,
@@ -53,11 +54,68 @@ function equivalentLiteralMatch(row: PassageRecord, key: string) {
     equivalenceKey(row.text).includes(key);
 }
 
+// Verifying a saved source or a curated branch needs identity, not a full
+// lexical search. Share the same lookup when ranking is eventually needed.
+const passageMaps = new WeakMap<PassageRecord[], Map<string, PassageRecord>>();
+function passagesById(rows: PassageRecord[]) {
+  let map = passageMaps.get(rows);
+  if (!map) {
+    map = new Map(rows.map(row => [row.id, row]));
+    passageMaps.set(rows, map);
+  }
+  return map;
+}
+
 let indexPromise: Promise<{ byId: Map<string, PassageRecord>; rank: ReturnType<typeof buildLexicalIndex> }> | undefined;
 function candidateIndex() {
   return indexPromise ??= flowCorpus().then(corpus => ({
-    byId: new Map(corpus.map(row => [row.id, row])), rank: buildLexicalIndex(corpus),
+    byId: passagesById(corpus), rank: buildLexicalIndex(corpus),
   })).catch(error => { indexPromise = undefined; throw error; });
+}
+
+// A rare expression without a hand-written comparison can still lead to
+// another line. Require independent detail on both sides of the comparison,
+// not just a homograph, a nearby sentence or a different printing of the line.
+export async function parallelReading(frame: FlowFrame, word: { start: number; end: number; label: string },
+  scope: ContentScope, excluded: ReadonlySet<string>, avoid: string[]): Promise<WordEvidence> {
+  if (!frame.ready || frame.work || scope.unavailable.length || !scope.packIds.includes('core') ||
+      scope.versions.core !== frame.corpusVersion || word.start < frame.quoteStart || word.end > frame.quoteEnd ||
+      frame.fullText.slice(word.start, word.end) !== word.label || frame.fullText.slice(frame.quoteStart, frame.quoteEnd) !== frame.quote ||
+      !/^\p{Script=Han}{1,8}$/u.test(word.label)) return {};
+  const original = await findFlowPassage(frame.sourceId);
+  if (!original || original.textHash !== frame.textHash || original.corpusVersion !== frame.corpusVersion ||
+      original.text !== frame.fullText || original.work) return {};
+  const before = frame.fullText.slice(frame.quoteStart, word.start).split(/[。！？!?\n]/u).at(-1)!;
+  const after = frame.fullText.slice(word.end, frame.quoteEnd).split(/[。！？!?\n]/u)[0]!;
+  const line = before + word.label + after;
+  const keys = Array.from(word.label).length > 1 ? [word.label] :
+    [(Array.from(before).at(-1) || '') + word.label, word.label + (Array.from(after)[0] || '')]
+      .filter(term => /^\p{Script=Han}{2}$/u.test(term));
+  if (!keys.length) return {};
+
+  const { rank } = await candidateIndex();
+  let best = 0, reference: WordEvidence['reference'];
+  for (const key of new Set(keys)) {
+    const details = new Set(Array.from(before.slice(-12) + after.slice(0, 12)).filter(char =>
+      /\p{Script=Han}/u.test(char) && !key.includes(char) &&
+      !'之其以而又亦不未无有为如曰云子则者也兮夫矣焉乎哉于於是此彼何我君人一二三四五六七八九十'.includes(char)));
+    if (details.size < 2) continue;
+    for (const passage of rank.rareMatches(key)) {
+      if (passage.id === frame.sourceId || excluded.has(passage.id) || passage.corpusVersion !== frame.corpusVersion) continue;
+      for (const [phrase] of passage.text.matchAll(/[^。！？!?\n]+[。！？!?]*/gu)) {
+        if (phrase.length > 80 || !phrase.includes(key) || repeatsQuotation(phrase, [line, ...avoid])) continue;
+        const at = phrase.indexOf(key);
+        const near = phrase.slice(Math.max(0, at - 12), at) + phrase.slice(at + key.length, at + key.length + 12);
+        const overlap = [...details].filter(char => near.includes(char)).length;
+        // A refrain is useful only when it actually brings in a new image.
+        if (overlap < 2 || overlap <= best || !Array.from(quotationKey(near)).some(char =>
+          /\p{Script=Han}/u.test(char) && !line.includes(char))) continue;
+        best = overlap;
+        reference = { sourceId: passage.id, passage, phrase };
+      }
+    }
+  }
+  return reference ? { reference } : {};
 }
 
 export async function planFocus(seed: string, signal: AbortSignal, contentPacks: ContentPackId[] = ['core']) {
@@ -116,6 +174,17 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
   const core = Array.from(scores).sort((a, b) => b[1] - a[1])
     .filter(([id]) => !exclude.has(id) || id === forceId).slice(0, 40)
     .flatMap(([id]) => byId.has(id) ? [byId.get(id)!] : []);
+  // Preserve the six leading ranks and the pool bound. A gloss is a
+  // retrieval clue only. Generation and review see the actual source.
+  if (!forceId && contentPacks.includes('core')) {
+    const extra = glossEvidence(terms, byId, exclude);
+    if (extra && !core.slice(0, 6).includes(extra)) {
+      const index = core.indexOf(extra);
+      if (index >= 0) core.splice(index, 1);
+      core.splice(6, 0, extra);
+      if (core.length > 40) core.pop();
+    }
+  }
   if (!contentPacks.includes('poetry')) return core;
   const poetry = (await searchPoetry([...terms, focus].join(' '), 32, terms)).map(({ passage }) => passage)
     .filter(passage => !exclude.has(passage.id) || passage.id === forceId);

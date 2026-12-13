@@ -150,6 +150,29 @@ describe('font asset readiness', () => {
     expect(family.indexOf('InfiDao-0-')).toBeLessThan(family.indexOf('InfiDao-1-'));
   });
 
+  test('publishes the primary face while the supplement and a distant rare glyph are pending', async () => {
+    const bases = ['EarlyKangxi', 'LaterSupplement'].map((family, i) => ({
+      id: 'base-' + i, file: 'base-' + i + '.woff', family, bytes: 2, sha256: testHash,
+    }));
+    let release!: () => void;
+    const stalled = new Promise<void>(resolve => { release = resolve; });
+    const progress = jest.fn();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('manifest.json')) return { ok: true, json: async () => ({ ...manifest, baseCharacters: '知', baseFonts: bases }) };
+      if (!url.endsWith('base-0.woff')) await stalled;
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(2) };
+    });
+    const all = prepare([{ quote: '知' }, { quote: '甲' }], undefined, progress);
+    const family = () => document.documentElement.style.getPropertyValue('--flow-classic-family');
+    await waitFor(() => expect(family()).toMatch(/^"EarlyKangxi"/));
+    expect(family()).not.toContain('LaterSupplement');
+    expect(progress).not.toHaveBeenCalledWith(expect.objectContaining({ phase: 'ready' }));
+    release();
+    await all;
+    expect(family()).toMatch(/^"EarlyKangxi", "LaterSupplement", "InfiDao-one-/);
+    expect(progress).toHaveBeenLastCalledWith({ phase: 'ready', loaded: 3, total: 3 });
+  });
+
   test('shares verified base bytes between DOM and canvas and skips redundant shards', async () => {
     const bases = ['Primary', 'Supplement'].map((family, i) => ({ id: 'base-' + i, file: 'base-' + i + '.woff', family, bytes: 2, sha256: testHash }));
     fetchMock.mockImplementation(async (url: string) => url.endsWith('manifest.json')

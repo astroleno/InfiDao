@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { z } from "zod";
 import { createSessionStore, MemoryDocumentBackend, type StoredChain, type FlowSessionStore, type PoetrySelection } from "./session-store";
 import type { PassageRecord } from "@/types";
-import { candidatesFor, continuationEvidence, checkedQuote, flowCorpus, planFocus, findFlowPassage, wordEvidenceFor } from "./candidates";
+import { parallelReading, candidatesFor, continuationEvidence, checkedQuote, flowCorpus, planFocus, findFlowPassage, wordEvidenceFor } from "./candidates";
 import { resolveContentScope } from '@/lib/content/scope';
 import { activeAdjacentPoetryPassages, activePoetryPassage } from '@/lib/content/store';
 import { flowJson, flowModelConfig } from "./model";
@@ -108,9 +108,9 @@ function linkedFrames(source: FlowFrame, word: ReturnType<typeof selectedLexeme>
   const frames: FlowFrame[] = [];
   const avoid = [...previous];
   let current = source;
-  // Three batches cover the default 22 transitions. Even fast scrolling
-  // leaves room for the first live request in the same minute.
-  while (frames.length < (word ? 1 : 8)) {
+  // Keep the complete opening walk within four passive reads. Never batch
+  // across a deliberate choice or generate speculative model answers.
+  while (frames.length < (word ? 1 : 16)) {
     const link = linkedReading(current, word, avoid, rows);
     if (!link) break;
     const frame = frameFrom(link.target, link.quote, link.meaning, word ? 1 : current.ordinal + 1);
@@ -449,7 +449,8 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     // An edition-specific, server-owned reading can cross to another authored passage
     // without reserving model calls. Personal, rebased and partial readings
     // keep their own planner. Never replace a visible head or a reviewed link.
-    const source = request.op === 'branch' && !state && !anchor && lexical && !request.selection?.surface &&
+    let reservedOpening = false;
+    const source = request.op === 'branch' && !state && (!anchor || editorialTarget) && lexical && !request.selection?.surface &&
       (!request.anchorId || request.anchorId === lexical.id) ? parentFrame :
       request.op === 'next' && !head ? state?.chain.frames.at(-1) : undefined;
     const from = request.op === 'branch' ? parent : state;
@@ -458,7 +459,21 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         scope.packIds[0] === 'core' && from.chain.contentScope?.fingerprint === scope.fingerprint && !reused) {
       const prior = inheritedQuotes ?? await precedingQuotes(from, owner, store, source);
       const frames = linkedFrames(source, lexical, [...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
-      const frame = frames.at(-1);
+      let frame = frames.at(-1);
+      // The seven pinned opening words normally receive a fresh, reviewed
+      // gloss. If the model hold is declined before generation, the exact
+      // same quotation has an independent editorial gloss. Never substitute
+      // for a rejected draft, another source, or a failed request limit.
+      if (editorialTarget && frame) {
+        if (frame.sourceId !== editorialTarget.id || frame.quote !== anchor?.target.quote) frame = undefined;
+        else try {
+          await reserveFlowModels(2);
+          reservedOpening = true;
+          frame = undefined;
+        } catch (error) {
+          if (!(error instanceof FlowError && error.code === 'BUDGET_REACHED')) throw error;
+        }
+      }
       if (frame) {
         assertCurrent();
         const terms = frame.quote.split(/[，。！？、；：“”]/u).filter(term => term.length > 1).slice(0, 5);
@@ -497,7 +512,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     const needsPlan = !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
     // Check that three foreground calls remain available without holding
     // them: the reader can spend those calls even while preparation finishes.
-    await reserveFlowModels(needsPlan ? 3 : 2, request.prefetch ? 3 : undefined);
+    if (!reservedOpening) await reserveFlowModels(needsPlan ? 3 : 2, request.prefetch ? 3 : undefined);
     assertCurrent();
     if (!state) {
       const previous = inheritedQuotes ?? (parent ? await precedingQuotes(parent, owner, store, graph ? parentFrame : undefined) : undefined);
@@ -645,6 +660,9 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
           const link = linkedReading(parentFrame, lexical, avoid, await flowCorpus());
           if (link && link.target.corpusVersion === scope.versions.core && !excluded.has(link.target.id)) {
             word.reference = { sourceId: link.target.id, passage: link.target, phrase: link.quote };
+          } else {
+            const parallel = await parallelReading(parentFrame, lexical, scope, excluded, avoid);
+            if (parallel.reference) word.reference = parallel.reference;
           }
         }
         return { recalled: baseline, word,

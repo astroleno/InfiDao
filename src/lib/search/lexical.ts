@@ -218,22 +218,33 @@ export function buildLexicalIndex(corpus: PassageRecord[]) {
       previous = character;
     }
   });
-  return (query: string, limit: number): LexicalCandidate[] => {
+  function narrowestPair(chars: string[]) {
+    let smallest: number[] | undefined;
+    for (let i = 0; i < chars.length - 1; i++) {
+      const rows = postings.get(chars[i]! + chars[i + 1]!);
+      if (!rows) return [];
+      if (!smallest || rows.length < smallest.length) smallest = rows;
+    }
+    return smallest;
+  }
+  const rank = (query: string, limit: number): LexicalCandidate[] => {
     const terms = buildQueryTerms(query), selected = new Set<number>();
     for (const { term } of terms) {
-      const chars = Array.from(term);
-      if (chars.length < 2) { corpus.forEach((_, i) => selected.add(i)); continue; }
-      let smallest: number[] | undefined;
-      for (let i = 0; i < chars.length - 1; i++) {
-        const rows = postings.get(chars[i]! + chars[i + 1]!);
-        if (!rows) { smallest = []; break; }
-        if (!smallest || rows.length < smallest.length) smallest = rows;
-      }
-      for (const index of smallest || []) selected.add(index);
+      const hits = narrowestPair(Array.from(term));
+      if (!hits) { corpus.forEach((_, i) => selected.add(i)); continue; }
+      for (const index of hits) selected.add(index);
     }
     return Array.from(selected, index => scorePassage(corpus[index]!, terms, texts[index]))
       .filter((candidate): candidate is LexicalCandidate => candidate !== null)
       .sort((a, b) => b.lexicalScore - a.lexicalScore || b.evidenceScore - a.evidenceScore || a.id.localeCompare(b.id))
       .slice(0, limit);
   };
+  // A word comparison is optional. Reuse the existing postings and abstain
+  // before decoding a common expression or scanning an entire corpus.
+  const rareMatches = (term: string) => {
+    const hits = narrowestPair(Array.from(term));
+    if (!hits || hits.length > 24) return [];
+    return hits.map(i => corpus[i]!).filter(row => row.text.includes(term));
+  };
+  return Object.assign(rank, { rareMatches });
 }

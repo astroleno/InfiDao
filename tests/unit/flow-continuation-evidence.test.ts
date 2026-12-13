@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { resolveContentScope } from '@/lib/content/scope';
 import { resetContentStore } from '@/lib/content/store';
-import { continuationEvidence, findFlowPassage } from '@/lib/flow/candidates';
+import { continuationEvidence, findFlowPassage, parallelReading } from '@/lib/flow/candidates';
 import type { FlowFrame } from '@/lib/flow/contracts';
 import { poemEvidenceFor } from '@/lib/flow/poem-evidence';
 import { readingReferences } from '@/lib/flow/word-evidence';
@@ -71,4 +71,34 @@ withPoetry('cross-poem details within a verified edition', () => {
     expect(next.reference?.phrase).toBe('臨行密密縫，意恐遲遲歸。');
     expect(await continuationEvidence(last, await resolveContentScope(), new Set(), [])).toEqual({});
   });
+});
+
+
+test.each([
+  ['shijing-1-2', '参差荇菜，左右流之。', '荇菜', '左右采之'],
+  ['shijing-1-2', '参差荇菜，左右流之。', '荇', '左右采之'],
+  ['shijing-187-1', '皎皎白驹，食我场苗。', '白驹', '食我场藿'],
+  ['shijing-114-1', '蟋蟀在堂，岁聿其莫。', '蟋蟀', '岁聿其逝'],
+])('rare expression %s / %s / %s brings an unread variation from the actual corpus', async (source, quote, label, variation) => {
+  const frame = await reading('rysxguji-' + source, quote);
+  const scope = await resolveContentScope();
+  const start = frame.fullText.indexOf(label), word = { label, start, end: start + label.length };
+  const first = await parallelReading(frame, word, scope, new Set(), [quote]);
+  expect(first.reference?.phrase).toContain(variation);
+  expect(first.reference?.passage.text).toContain(first.reference!.phrase);
+  expect(first.reference?.sourceId).not.toBe(frame.sourceId);
+  expect((await parallelReading(frame, word, scope, new Set(), [quote, first.reference!.phrase])).reference?.phrase)
+    .not.toEqual(first.reference?.phrase);
+  expect((await parallelReading(frame, word, scope, new Set([first.reference!.sourceId]), [quote])).reference?.sourceId)
+    .not.toEqual(first.reference?.sourceId);
+  for (const invalid of [{ ...frame, textHash: 'changed' }, { ...frame, ready: false }, { ...frame, corpusVersion: 'stale' }]) {
+    expect(await parallelReading(invalid, word, scope, new Set(), [])).toEqual({});
+  }
+  expect(await parallelReading(frame, { ...word, start: start + 1 }, scope, new Set(), [])).toEqual({});
+});
+
+test('a shared rare noun alone never carries detail from the next sentence', async () => {
+  const frame = await reading('rysxguji-shijing-1-2', '荇菜');
+  expect(await parallelReading(frame, { label: '荇菜', start: frame.quoteStart, end: frame.quoteEnd },
+    await resolveContentScope(), new Set(), [])).toEqual({});
 });

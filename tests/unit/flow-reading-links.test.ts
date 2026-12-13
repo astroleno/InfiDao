@@ -1,10 +1,12 @@
 /** @jest-environment node */
 import { randomUUID } from 'node:crypto';
+import { glossEvidence } from '@/lib/flow/gloss-evidence';
 import { flowCorpus } from '@/lib/flow/candidates';
 import { runFlow } from '@/lib/flow/service';
 import { classicalBreaks } from '@/lib/flow/lexemes';
 import { linkedPassages, readingLinks, linkedReading } from '@/lib/flow/reading-links';
 import { followWord, contextForTurn } from '@/lib/flow/reading-history';
+import { withFlowModelBudget } from '@/lib/flow/model-budget';
 import { flowJson } from '@/lib/flow/model';
 import { reviewRelations } from '@/lib/flow/relations';
 import type { StoredChain } from '@/lib/flow/session-store';
@@ -76,11 +78,11 @@ test('a long walk can turn at an earlier line without inheriting the unread futu
   expect(start.frames[0]!.quote).toBe(linkedPassages.still[1]);
   let chain = start;
   const route: Name[] = ['empty', 'balance', 'enough', 'ask', 'bell', 'music', 'bird', 'guest', 'friends', 'alone',
-    'candid', 'advice', 'dissent', 'teacher'];
-  for (let index = 0; index < route.length; index += 8) {
+    'candid', 'advice', 'dissent', 'teacher', 'eager', 'corner'];
+  for (let index = 0; index < route.length; index += 16) {
     const step = { op: 'next' as const, chainId: chain.chainId, cursor: chain.cursor! };
     chain = await read(step);
-    expect(chain.frames).toHaveLength(Math.min(8, route.length - index));
+    expect(chain.frames).toHaveLength(Math.min(16, route.length - index));
     for (const [offset, frame] of chain.frames.entries()) {
       expect(frame).toMatchObject({ ready: true, provenance: 'curated', ordinal: index + 2 + offset,
         quote: linkedPassages[route[index + offset]!][1] });
@@ -109,21 +111,28 @@ test('only deliberate turns add words and the opening angle returns occasionally
   expect(contextForTurn(state, true, 5)?.trail?.firstFocus).toBeUndefined();
 });
 
-test('one opening and three passive reads reach 23 originals with room for a live turn', async () => {
+test('five requests carry a reader past the old stop and through twenty minutes at 20s per passage', async () => {
+  const budget = { reserveModels: jest.fn(async () => { throw new Error('unexpected hold'); }), chargeModel: jest.fn() };
   const owner = randomUUID(), frames: FlowFrame[] = [];
   let current: FlowChain | undefined;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const step: FlowRequest = current
       ? { op: 'next', requestId: randomUUID(), chainId: current.chainId, cursor: current.cursor, graph: true, prefetch: true }
       : { op: 'open', requestId: randomUUID(), graph: true, seed: '' };
     const events: FlowEvent[] = [];
-    await runFlow(step, owner, new AbortController().signal, e => events.push(e));
+    await withFlowModelBudget(budget, () => runFlow(step, owner, new AbortController().signal, e => events.push(e)));
     const done = events.at(-1);
     if (done?.type !== 'done') throw new Error('No completion');
     current = done.chain;
     frames.push(...current.frames);
   }
-  expect(frames).toHaveLength(23);
+  expect(frames.length).toBe(63);
+  expect(frames.slice(22, 26).map(f => f.quote)).toEqual([
+    linkedPassages.teacher[1], linkedPassages.eager[1], linkedPassages.corner[1], linkedPassages.guide[1],
+  ]);
+  expect(frames.at(-1)?.quote).toBe(linkedPassages.assist[1]);
+  expect(frames.length * 20).toBeGreaterThanOrEqual(20 * 60);
+  expect(budget.reserveModels).not.toHaveBeenCalled();
   expect(new Set(frames.map(f => f.quote)).size).toBe(frames.length);
   expect(frames.every((f, i) => f.ready && f.ordinal === i + 1 && f.provenance === 'curated')).toBe(true);
   const water = frames[7]!, token = visible(water).find(w => w.text === '静')!;
@@ -134,4 +143,33 @@ test('one opening and three passive reads reach 23 originals with room for a liv
   const done = events.at(-1);
   if (done?.type !== 'done') throw new Error('No branch');
   expect(done.chain.frames.map(f => f.quote)).toEqual([linkedPassages.still[1]]);
+});
+
+test.each([
+  ['end', '靡', 'basket'], ['end', '鲜', 'basket'], ['spring', '混混', 'ripples'], ['spring', '科', 'ripples'],
+  ['autumn', '萧', 'gathering'], ['reeds', '蒹', 'meadow'], ['reeds', '洄', 'upstream'], ['reeds', '阻', 'upstream'],
+  ['upstream', '坻', 'island'], ['island', '雎鸠', 'restless'], ['bird', '乔木', 'trees'], ['bird', '幽谷', 'trees'],
+  ['bird', '嘤嘤', 'island'], ['bird', '丁丁', 'handle'], ['guest', '苹', 'gathering'], ['guest', '笙', 'ensemble'],
+  ['empty', '臧', 'review'], ['advice', '毋', 'guide'], ['dissent', '谄谀', 'flatter'], ['plan', '跲', 'slow'],
+  ['corner', '悱', 'guide'], ['sprouts', '揠', 'hurry'], ['small', '蹞', 'horse'], ['carve', '镂', 'polish'],
+  ['slow', '讷', 'examine'], ['solemn', '愀然', 'welcome'], ['snow', '霏霏', 'rain'], ['waiting', '俟', 'gift'],
+] as const)('on %s the selectable word %s follows its own sense to %s', async (source, label, target) => {
+  const frame = await checked(source);
+  const exact = visible(frame).find(w => w.text === label);
+  expect(exact).toBeDefined();
+  const next = linkedReading(frame, { ...exact!, label }, [frame.quote], await flowCorpus());
+  expect(next?.quote).toBe(linkedPassages[target][1]);
+});
+
+test('gloss searches need two separate clues and a live original, never the same two characters twice', async () => {
+  const rows = new Map((await flowCorpus()).map(row => [row.id, row]));
+  for (const [terms, name] of [
+    [['砍树', '同伴'], 'bird'], [['蒿草', '款待'], 'guest'], [['骏马', '十天'], 'horse'], [['迟缓', '敏捷'], 'slow'],
+  ] as const) {
+    const hit = glossEvidence([...terms], rows, new Set());
+    expect(hit?.id).toBe('rysxguji-' + linkedPassages[name][0]);
+    expect(glossEvidence([...terms], rows, new Set([hit!.id]))).toBeUndefined();
+    expect(glossEvidence([...terms], new Map([[hit!.id, { ...hit!, text: '原文已变' }]]), new Set())).toBeUndefined();
+    expect(glossEvidence([terms[0], terms[0]], rows, new Set())).toBeUndefined();
+  }
 });

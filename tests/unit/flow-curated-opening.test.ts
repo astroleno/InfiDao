@@ -157,3 +157,27 @@ test.each([true, false])('a broken stream after settled prose rechecks only that
   expect(reviewRelations).toHaveBeenCalledTimes(2);
   expect(flowJson).toHaveBeenCalledTimes(1);
 });
+
+test.each([0, 1, 5, 11, 17, 23, 29])('a declined daily hold at %i keeps the exact pinned reading and a usable cursor', async start => {
+  const owner = randomUUID(), chain = await open(owner), frame = chain.frames[0]!;
+  const word = { id: 'text:' + start + ':' + (start + 1), start, end: start + 1, label: frame.quote[start]! };
+  const expected = openingLink(frame, word, await flowCorpus())!.anchor.target;
+  const input: FlowRequest = { requestId: randomUUID(), op: 'branch', chainId: chain.chainId, fromFrameId: frame.id,
+    graph: true, selection: { start, end: start + 1, textHash: frame.textHash, corpusVersion: frame.corpusVersion } };
+  budget.reserveModels.mockRejectedValueOnce(new FlowError('BUDGET_REACHED', '额度不足', 429));
+  const events: FlowEvent[] = [];
+  const read = (request: FlowRequest) => withFlowModelBudget(budget, () => runFlow(request, owner, signal, e => events.push(e)));
+  await read(input);
+  const done = events.at(-1);
+  if (done?.type !== 'done') throw new Error('Missing editorial completion');
+  expect(done.chain.frames).toHaveLength(1);
+  expect(done.chain.frames[0]).toMatchObject({ quote: expected.quote, sourceId: expected.sourceId,
+    provenance: 'curated', ready: true, reflection: expect.stringMatching(/./), meaning: expect.stringMatching(/./) });
+  await read(input);
+  expect(events.at(-1)).toEqual(done);
+  await read({ op: 'next', requestId: randomUUID(), chainId: done.chain.chainId, cursor: done.chain.cursor!, graph: true });
+  expect(events.at(-1)).toMatchObject({ type: 'done', chain: { frames: expect.arrayContaining([expect.objectContaining({ ordinal: 2 })]) } });
+  expect(budget.reserveModels).toHaveBeenCalledTimes(1);
+  expect(flowJson).not.toHaveBeenCalled();
+  expect(reviewRelations).not.toHaveBeenCalled();
+});

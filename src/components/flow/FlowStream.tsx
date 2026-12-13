@@ -198,22 +198,34 @@ export function FlowStream(props: Props) {
     if (previous !== 'canvas' || live.current.holdEntrance) live.current.onVisualReady(surface);
     optics.current();
   });
-  const contentEntries = useMemo(() => props.entries.map(entry => ({
-    entry,
-    select: (selection: Parameters<ComponentProps<typeof LinkedText>['onSelect']>[0]) => {
-      const click = branchClick.current, panel = panelRef.current;
-      branchClick.current = null;
-      if (panel) noteNativeScroll(panel.scrollTop);
-      const intent = click && panel && !arrivalCovered.current
-        ? { ...click, epoch: arrivalEpoch.current, top: scrollMotion.position(panel.scrollTop) } : null;
-      intended.current = false;
-      dismissMeaning();
-      live.current.onRead(entry);
-      const selected = { ...selection, pathId: entry.pathId };
-      if (intent) live.current.onBranch(selected, intent);
-      else live.current.onBranch(selected);
-    },
-  })), [props.entries, dismissMeaning, noteNativeScroll, scrollMotion]);
+  // Appending a batch rebuilds the entry list. Keep handlers for unchanged
+  // immutable frames so earlier paragraphs retain their memoized word trees.
+  const bindSelection = useMemo(() => {
+    type Handler = ComponentProps<typeof LinkedText>['onSelect'];
+    const handlers = new WeakMap<FlowFrame, { entry: StreamEntry; select: Handler }>();
+    return (entry: StreamEntry) => {
+      const cached = handlers.get(entry.frame);
+      if (cached && cached.entry.pathId === entry.pathId && cached.entry.chainId === entry.chainId &&
+          cached.entry.kind === entry.kind) return cached;
+      const select: Handler = selection => {
+        const click = branchClick.current, panel = panelRef.current;
+        branchClick.current = null;
+        if (panel) noteNativeScroll(panel.scrollTop);
+        const intent = click && panel && !arrivalCovered.current
+          ? { ...click, epoch: arrivalEpoch.current, top: scrollMotion.position(panel.scrollTop) } : null;
+        intended.current = false;
+        dismissMeaning();
+        live.current.onRead(entry);
+        const selected = { ...selection, pathId: entry.pathId };
+        if (intent) live.current.onBranch(selected, intent);
+        else live.current.onBranch(selected);
+      };
+      const bound = { entry, select };
+      handlers.set(entry.frame, bound);
+      return bound;
+    };
+  }, [dismissMeaning, noteNativeScroll, scrollMotion]);
+  const contentEntries = useMemo(() => props.entries.map(bindSelection), [props.entries, bindSelection]);
   const meaningEntry = contentEntries.find(({ entry }) => entryKey(entry) === meaningFor);
   const arrivalObscured = !!(props.arrivalObscured || menuOpen || menuPresent || meaningEntry?.entry.frame.meaning);
   arrivalCovered.current = arrivalObscured;
@@ -823,16 +835,6 @@ export function FlowStream(props: Props) {
       pause: () => { const now = performance.now(); parts.forEach(part => { part.motion.pause(now); part.ink.pause(now); }); schedule(); },
       resume: () => { const now = performance.now(); parts.forEach(part => { part.motion.resume(now); part.ink.resume(now); }); schedule(); },
     };
-    const positionOf = (element: HTMLElement) => {
-      let x = element.offsetWidth / 2, y = element.offsetHeight / 2;
-      let node: HTMLElement | null = element;
-      while (node && node !== panel) {
-        x += node.offsetLeft;
-        y += node.offsetTop;
-        node = node.offsetParent as HTMLElement | null;
-      }
-      return { x, y };
-    };
     const remeasure = (reason = 'content') => {
       const started = probe ? performance.now() : 0;
       pendingMeasure = null;
@@ -843,6 +845,24 @@ export function FlowStream(props: Props) {
       planner.invalidate('layout');
       settledAll = false;
       width = content.clientWidth;
+      // A word and its buttons share a long chain of offset parents. Read each
+      // parent only once per layout pass. Offsets stay independent of the glass
+      // transforms and the cache never outlives a font, width or content change.
+      const offsets = new Map<HTMLElement, { x: number; y: number }>();
+      const origin = { x: 0, y: 0 };
+      const offsetOf = (node: HTMLElement | null): typeof origin => {
+        if (!node || node === panel) return origin;
+        const saved = offsets.get(node);
+        if (saved) return saved;
+        const parent = offsetOf(node.offsetParent as HTMLElement | null);
+        const offset = { x: parent.x + node.offsetLeft, y: parent.y + node.offsetTop };
+        offsets.set(node, offset);
+        return offset;
+      };
+      const positionOf = (element: HTMLElement) => {
+        const offset = offsetOf(element);
+        return { x: offset.x + element.offsetWidth / 2, y: offset.y + element.offsetHeight / 2 };
+      };
       const byElement = new Map<HTMLElement, Part>();
       parts = Array.from(content.querySelectorAll<HTMLElement>('[data-flow-entrance]')).map((element, order) => {
         let motion = motions.get(element);
@@ -860,12 +880,21 @@ export function FlowStream(props: Props) {
       });
       partRecords.clear(); activeParts.clear();
       for (const part of parts) partRecords.set(part.element, part);
+      // All token groups in a quotation or reflection inherit one type
+      // style. Read it once per paragraph, including after a late font swap.
+      const typography = new Map<Part, Pick<Word, 'font' | 'spacing' | 'color'>>();
       words = Array.from(content.querySelectorAll<HTMLElement>('[data-flow-optic]')).map((element, order) => {
-        element.style.removeProperty('visibility');
         // offset geometry ignores our transforms and remains stable while paused.
         const { x, y } = positionOf(element);
         // x is panel-relative; its optical axis is the viewport center.
-        const style = getComputedStyle(element);
+        const part = byElement.get(element.closest<HTMLElement>('[data-flow-entrance]')!);
+        let face = part && typography.get(part);
+        if (!face) {
+          const style = getComputedStyle(element);
+          face = { font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+            spacing: style.letterSpacing === 'normal' ? '0px' : style.letterSpacing, color: style.color };
+          if (part && part.element.dataset.flowEntrance !== 'fullText') typography.set(part, face);
+        }
         const text = element.textContent || '';
         const previous = wordRecords.get(element);
         const run = previous?.run ?? { id: ++nextWordId, text: '', font: '', spacing: '', color: '', x, y, scale: 1 };
@@ -875,11 +904,8 @@ export function FlowStream(props: Props) {
         const word: Word = Object.assign(previous ?? {}, { element, x, y, top: y, bottom: y, order,
           wordWidth: element.offsetWidth, profile: '', count: Array.from(text).length,
           wordHeight: element.offsetHeight, inkIndex: 0,
-          text, font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-          spacing: style.letterSpacing === 'normal' ? '0px' : style.letterSpacing,
-          color: style.color, quiet: element.dataset.flowOptic === 'quiet',
-          links, hits: links.map(link => ({ ...link })), run, progress: previous?.progress ?? [],
-          part: byElement.get(element.closest<HTMLElement>('[data-flow-entrance]')!) });
+          text, ...face, quiet: element.dataset.flowOptic === 'quiet',
+          links, hits: links.map(link => ({ ...link })), run, progress: previous?.progress ?? [], part });
         Object.assign(run, { text, font: word.font, spacing: word.spacing, color: word.color, width: word.wordWidth,
           rowId: Math.round(y * 2), surface: word.part?.element.dataset.flowEntrance as OpticalRun['surface'] || 'fullText' });
         wordRecords.set(element, word);
@@ -1210,7 +1236,8 @@ export function FlowStream(props: Props) {
       <div ref={contentRef} className={styles.streamContent}>
         {contentEntries.map(({ entry, select }, entryIndex) => {
           const key = entryKey(entry), item = entry.frame, current = key === props.activeKey;
-          const connecting = props.connecting?.pathId && props.connecting.pathId !== entry.pathId ? null : props.connecting;
+          const connecting = props.connecting?.frameId === item.id &&
+            (!props.connecting.pathId || props.connecting.pathId === entry.pathId) ? props.connecting : null;
           return <article key={key} data-flow-frame={item.id} data-flow-path={entry.pathId} data-stream-key={key} data-flow-ready={item.ready !== false}
             className={styles.streamNode} aria-label={`${item.source} · ${item.chapterLabel}`}>
             {item.work && <p className={styles.sectionLabel}>{item.work.title} · {item.work.dynasty} · {item.work.author}</p>}

@@ -146,16 +146,33 @@ function loadFontAsset(asset: FontAsset, baseUrl: string): Promise<ArrayBuffer> 
   return loadedShards.get(key)!;
 }
 
+function publishAvailableFaces(manifest: FontManifest) {
+  // Late work for a previous chain may add faces, but must never remove faces
+  // used by the current quotation or by an expanded source paragraph.
+  const available = [...(manifest.baseFonts || []).map(font => font.family),
+    ...manifest.shards.map(shard => `InfiDao-${shard.id}-${shard.sha256}`)].filter(name => installedFaces.has(name));
+  const value = [...available.map(name => `"${name}"`), ...systemSerif].join(', ');
+  const style = document.documentElement.style;
+  if (style.getPropertyValue('--flow-classic-family') !== value) style.setProperty('--flow-classic-family', value);
+}
+
 function prepareBaseFonts(manifest: FontManifest, baseUrl: string): Promise<string[]> {
   const fonts = manifest.baseFonts || [];
   if (!fonts.length) return Promise.resolve([]);
   const key = manifest.version;
   if (!loadedBases.has(key)) {
     const pending = (async () => {
-      const buffers = await Promise.all(fonts.map(font => loadFontAsset(font, baseUrl)));
-      await Promise.all(fonts.map((font, index) => registerFace(font.family, buffers[index]!)));
+      const buffers = await Promise.all(fonts.map(async (font, index) => {
+        const data = await loadFontAsset(font, baseUrl);
+        await registerFace(font.family, data);
+        // The opening can already use Kangxi. A slow supplementary face or
+        // a rare glyph several paragraphs away must not hold up the first line.
+        if (index === 0) publishAvailableFaces(manifest);
+        return data;
+      }));
       // CSS and the outline registry both try the manifest's base faces in order.
       installBaseFonts(buffers, manifest.baseCharacters || '');
+      if (fonts.length > 1) publishAvailableFaces(manifest);
       return fonts.map(font => font.family);
     })().catch(error => { loadedBases.delete(key); throw error; });
     loadedBases.set(key, pending);
@@ -220,13 +237,7 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
 
   if (Array.from(text).some(char => needsOutline(char) && !hasGlyph(char))) throw new Error('FONT_UNCOVERED');
   const family = [...families.map(name => `"${name}"`), ...systemSerif].join(', ');
-  // Late work for a previous chain may add faces, but must never remove faces
-  // used by the current quotation or by an expanded source paragraph.
-  const available = [...(manifest.baseFonts || []).map(font => font.family),
-    ...manifest.shards.map(shard => `InfiDao-${shard.id}-${shard.sha256}`)].filter(name => installedFaces.has(name));
-  const value = [...available.map(name => `"${name}"`), ...systemSerif].join(', ');
-  const style = document.documentElement.style;
-  if (style.getPropertyValue('--flow-classic-family') !== value) style.setProperty('--flow-classic-family', value);
+  publishAvailableFaces(manifest);
   report({ phase: 'ready', loaded: assets.length, total: assets.length });
   return { version: manifest.version, family, families, characters: text };
 }
