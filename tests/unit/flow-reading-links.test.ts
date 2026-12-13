@@ -77,14 +77,19 @@ test('a long walk can turn at an earlier line without inheriting the unread futu
   let chain = start;
   const route: Name[] = ['empty', 'balance', 'enough', 'ask', 'bell', 'music', 'bird', 'guest', 'friends', 'alone',
     'candid', 'advice', 'dissent', 'teacher'];
-  for (const [index, name] of route.entries()) {
+  for (let index = 0; index < route.length; index += 6) {
     const step = { op: 'next' as const, chainId: chain.chainId, cursor: chain.cursor! };
     chain = await read(step);
-    expect(chain.frames[0]).toMatchObject({ ready: true, provenance: 'curated', ordinal: index + 2, quote: linkedPassages[name][1] });
+    expect(chain.frames).toHaveLength(Math.min(6, route.length - index));
+    for (const [offset, frame] of chain.frames.entries()) {
+      expect(frame).toMatchObject({ ready: true, provenance: 'curated', ordinal: index + 2 + offset,
+        quote: linkedPassages[route[index + offset]!][1] });
+    }
     if (!index) expect(await read(step)).toEqual(chain);
   }
   const turn = await tap(start, '动');
   expect(turn.frames[0]?.quote).toBe(linkedPassages.music[1]);
+  expect(turn.frames).toHaveLength(1);
   const birds = await tap(turn, '声');
   expect(birds.frames[0]?.quote).toBe(linkedPassages.bird[1]);
   expect((await tap(birds, '友')).frames[0]?.quote).toBe(linkedPassages.friends[1]);
@@ -102,4 +107,31 @@ test('only deliberate turns add words and the opening angle returns occasionally
   expect(contextForTurn(state, true, 4)?.trail?.firstFocus).toBe('怎样看待得失');
   expect(JSON.stringify(contextForTurn(state, true, 4))).not.toContain('私人的原话');
   expect(contextForTurn(state, true, 5)?.trail?.firstFocus).toBeUndefined();
+});
+
+test('one opening and four passive reads reach 23 different originals within the production request limit', async () => {
+  const owner = randomUUID(), frames: FlowFrame[] = [];
+  let current: FlowChain | undefined;
+  for (let i = 0; i < 5; i++) {
+    const step: FlowRequest = current
+      ? { op: 'next', requestId: randomUUID(), chainId: current.chainId, cursor: current.cursor, graph: true, prefetch: true }
+      : { op: 'open', requestId: randomUUID(), graph: true, seed: '' };
+    const events: FlowEvent[] = [];
+    await runFlow(step, owner, new AbortController().signal, e => events.push(e));
+    const done = events.at(-1);
+    if (done?.type !== 'done') throw new Error('No completion');
+    current = done.chain;
+    frames.push(...current.frames);
+  }
+  expect(frames).toHaveLength(23);
+  expect(new Set(frames.map(f => f.quote)).size).toBe(frames.length);
+  expect(frames.every((f, i) => f.ready && f.ordinal === i + 1 && f.provenance === 'curated')).toBe(true);
+  const water = frames[7]!, token = visible(water).find(w => w.text === '静')!;
+  const events: FlowEvent[] = [];
+  await runFlow({ op: 'branch', requestId: randomUUID(), chainId: current!.chainId, graph: true, fromFrameId: water.id,
+    selection: { textHash: water.textHash, corpusVersion: water.corpusVersion, start: token.start, end: token.end } },
+    owner, new AbortController().signal, e => events.push(e));
+  const done = events.at(-1);
+  if (done?.type !== 'done') throw new Error('No branch');
+  expect(done.chain.frames.map(f => f.quote)).toEqual([linkedPassages.still[1]]);
 });

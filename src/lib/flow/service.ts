@@ -100,6 +100,30 @@ function frameFrom(passage: PassageRecord, quote: string, meaning: string, ordin
     meaning, reflection: '', reflectionSpans: [], anchors: [], provenance: "model", ready: false };
 }
 
+// Keep an explicit choice to one destination. While drifting, a short
+// sequence can share the same cursor and transaction. Every intermediate
+// frame remains a valid branch point with its own position in the trail.
+function linkedFrames(source: FlowFrame, word: ReturnType<typeof selectedLexeme> | undefined,
+  previous: string[], rows: PassageRecord[]) {
+  const frames: FlowFrame[] = [];
+  const avoid = [...previous];
+  let current = source;
+  while (frames.length < (word ? 1 : 6)) {
+    const link = linkedReading(current, word, avoid, rows);
+    if (!link) break;
+    const frame = frameFrom(link.target, link.quote, link.meaning, word ? 1 : current.ordinal + 1);
+    frame.provenance = 'curated';
+    frame.ready = true;
+    frame.reflection = link.reflection;
+    frame.reflectionSpans = [{ text: link.reflection }];
+    frame.textBreaks = { meaning: lexicalBreaks(frame.meaning), reflection: lexicalBreaks(frame.reflection) };
+    frames.push(frame);
+    avoid.push(frame.quote);
+    current = frame;
+  }
+  return frames;
+}
+
 export function verifyGenerated(batch: GeneratedBatch, candidates: PassageRecord[], start: number, head?: FlowFrame, previousQuotes: string[] = [], allowRevisits = false) {
   const sources = new Map(candidates.map(row => [row.id, row])), seen = new Set<string>();
   const frames: FlowFrame[] = [];
@@ -431,31 +455,28 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         from.chain.version.endsWith(':' + OPENING_EDITION) && !scope.unavailable.length && scope.packIds.length === 1 &&
         scope.packIds[0] === 'core' && from.chain.contentScope?.fingerprint === scope.fingerprint && !reused) {
       const prior = inheritedQuotes ?? await precedingQuotes(from, owner, store, source);
-      const link = linkedReading(source, lexical, [...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
-      if (link) {
-        const frame = frameFrom(link.target, link.quote, link.meaning, state ? source.ordinal + 1 : 1);
-        frame.provenance = 'curated';
-        frame.ready = true;
-        frame.reflection = link.reflection;
-        frame.reflectionSpans = [{ text: link.reflection }];
-        frame.textBreaks = { meaning: lexicalBreaks(frame.meaning), reflection: lexicalBreaks(frame.reflection) };
+      const frames = linkedFrames(source, lexical, [...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
+      const frame = frames.at(-1);
+      if (frame) {
         assertCurrent();
-        const terms = link.quote.split(/[，。！？、；：“”]/u).filter(term => term.length > 1).slice(0, 5);
+        const terms = frame.quote.split(/[，。！？、；：“”]/u).filter(term => term.length > 1).slice(0, 5);
         let complete: FlowChain;
         if (state) {
           const cursor = state.chain.cursor;
-          state.nodes[frame.id] = frame;
-          if (!state.seen.includes(frame.sourceId)) state.seen.push(frame.sourceId);
+          for (const item of frames) {
+            state.nodes[item.id] = item;
+            if (!state.seen.includes(item.sourceId)) state.seen.push(item.sourceId);
+          }
           const nodes = Object.keys(state.nodes);
           while (nodes.length > 64) delete state.nodes[nodes.shift()!];
           state.terms = terms;
-          state.chain = { ...state.chain, frames: [frame], cursor: randomUUID(), exhausted: false };
+          state.chain = { ...state.chain, frames, cursor: randomUUID(), exhausted: false };
           complete = await store.commitComplete(owner, lease, state, cursor, undefined, signal);
         } else {
           const word = lexical!;
           const chain: FlowChain = { ...from.chain, chainId: randomUUID(), parentChainId: from.chain.chainId,
             entry: { fromFrameId: source.id, anchorId: word.id, label: word.label },
-            focus: link.reflection, frames: [frame], cursor: randomUUID(), exhausted: false };
+            focus: frame.reflection, frames, cursor: randomUUID(), exhausted: false };
           complete = await store.commitOpening(owner, lease, { owner, chain, updated: Date.now(), generationKey: operationKey,
             terms, seen: [frame.sourceId], branches: {}, nodes: { [frame.id]: frame },
             fromQuote: source.quote, trail: followWord(from, word.label), priorQuotes: prior.quotes, priorQuotesComplete: prior.complete,

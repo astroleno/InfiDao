@@ -1,0 +1,21 @@
+{
+  "id": "8bd332608724a287",
+  "commit": "unavailable",
+  "worktreeDirty": null,
+  "codeSha256": "798b0d0b1a4e0601cebd1ec99460f335edb6d6008754601c81fd83dce6823929",
+  "corpusVersion": "guji-core-v1",
+  "corpusSha256": "3ac315b83fbb75f5076e444a09823d243d1237995ba2244eecb43af76c0ce3ec",
+  "curatedVersion": "curated-9dcbdbbc52ea63b7",
+  "fontVersion": "ee6d925b9ad66c8ee08b",
+  "fontManifestSha256": "7bb28ce8cfb563cdfd83b604b3c7cf6823c643ab8c890026a9eff1e1645839c8",
+  "classicalDisplaySha256": "e47735886fff1cb98f6dfc2871db0a45d9ce4abd9ffb141c9ed54e5c1818ed6d",
+  "fontBasePath": "/flow-assets/v-ee6d925b9ad66c8ee08b",
+  "fontPreloads": [
+    "kangxi-7cbb60542f82adaaff68.woff",
+    "wenkai-tc-04f85c377d8f664cad89.woff"
+  ],
+  "storageSchema": {
+    "browser": 4,
+    "server": 1
+  }
+}
