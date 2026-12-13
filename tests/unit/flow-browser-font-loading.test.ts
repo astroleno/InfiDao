@@ -238,6 +238,29 @@ describe('font asset readiness', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  test('disjoint ranges install independently under a stable family, overlapping ranges keep manifest priority', async () => {
+    const shards = ['甲', '乙'].map((characters, i) => ({ id: String(i), file: i + '.woff', characters, bytes: 2, sha256: testHash }));
+    fetchMock.mockImplementation(async (url: string) => url.endsWith('manifest.json')
+      ? { ok: true, json: async () => ({ version: 'release', schemaVersion: 2, shards }) }
+      : { ok: true, arrayBuffer: async () => new ArrayBuffer(2) });
+    const ready = jest.fn();
+    document.addEventListener('infidao:glyphs-ready', ready);
+    try {
+      const first = await prepare([{ quote: '甲' }]);
+      const stack = document.documentElement.style.getPropertyValue('--flow-classic-family');
+      const second = await prepare([{ quote: '甲乙' }]);
+      expect(first.family).toEqual(second.family);
+      expect(document.documentElement.style.getPropertyValue('--flow-classic-family')).toEqual(stack);
+      expect(faceMock.mock.calls.map(([family, , descriptors]) => [family, descriptors.unicodeRange]))
+        .toEqual([[first.families[0], 'U+7532'], [first.families[0], 'U+4e59']]);
+      expect(ready.mock.calls.map(([event]) => event.detail)).toEqual(['甲', '乙']);
+      const overlap = shards.map((row, i) => ({ ...row, id: 'other' + i, characters: '甲' }));
+      fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ version: 'other', schemaVersion: 2, shards: overlap }) });
+      const result = await prepare([{ quote: '甲' }], '/overlap');
+      expect(result.families).toEqual(overlap.map(row => 'InfiDao-' + row.id + '-' + testHash));
+    } finally { document.removeEventListener('infidao:glyphs-ready', ready); }
+  });
+
   test('a failed CDN shard loads the pinned same-origin copy with the same integrity metadata', async () => {
     const original = process.env.NEXT_PUBLIC_FLOW_FONT_CDN_BASE;
     const manifest = JSON.parse(readFileSync(path.join(process.cwd(), 'public', FLOW_RELEASE.fontBasePath, 'manifest.json'), 'utf8'));

@@ -826,6 +826,78 @@ test('a verified late font family refreshes the canvas without replaying reveale
   document.documentElement.style.removeProperty('--flow-classic-family');
 });
 
+test('appending a long continuation keeps focus, waits for the real tail and never delays a restore', () => {
+  const callbacks = new Map<number, FrameRequestCallback>();
+  let next = 0;
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { callbacks.set(++next, fn); return next; });
+  const cancel = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => { callbacks.delete(id); });
+  const entries = [entry, ...Array.from({ length: 16 }, (_, i) => ({ ...second, frame: { ...second.frame, id: 'extra' + i } }))];
+  const onContinue = jest.fn();
+  const view = render(<FlowStream {...props} onContinue={onContinue} />);
+  const count = () => view.container.querySelectorAll('[data-flow-frame]').length;
+  const panel = view.container.querySelector<HTMLElement>('[data-flow-viewport]')!;
+  const firstButton = panel.querySelector('button')!;
+  try {
+    act(() => firstButton.focus());
+    view.rerender(<FlowStream {...props} entries={entries} onContinue={onContinue} />);
+    expect(count()).toBe(5);
+    expect(firstButton).toHaveFocus();
+    fireEvent.wheel(panel, { deltaY: 200 }); fireEvent.scroll(panel);
+    expect(onContinue).not.toHaveBeenCalled();
+    for (let i = 1; i <= 3; i++) {
+      act(() => { const queue = [...callbacks.values()]; callbacks.clear(); queue.forEach(fn => fn(i * 16)); });
+      expect(count()).toBe(5 + i * 4);
+    }
+    view.rerender(<FlowStream {...props} />);
+    view.rerender(<FlowStream {...props} entries={entries} restore={{ revision: 1, top: 0, frameId: 'extra15' }} />);
+    expect(count()).toBe(17);
+  } finally {
+    view.unmount(); raf.mockRestore(); cancel.mockRestore();
+  }
+});
+
+test('a long jump measures only nearby word geometry and revisiting reuses it until a relevant font arrives', () => {
+  const host = window as Window & { __INFIDAO_FLOW_RENDER_PROBE__?: (frame: Record<string, unknown>) => void };
+  const frames: Record<string, any>[] = [];
+  host.__INFIDAO_FLOW_RENDER_PROBE__ = frame => frames.push(frame);
+  const callbacks = new Map<number, FrameRequestCallback>(); let serial = 0;
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { callbacks.set(++serial, callback); return serial; });
+  const cancel = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => { callbacks.delete(id); });
+  const seen = new Set<string>();
+  const offset = jest.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function(this: HTMLElement) {
+    const id = this.closest<HTMLElement>('[data-flow-frame]')?.dataset.flowFrame;
+    if (id && this.hasAttribute('data-flow-optic')) seen.add(id);
+    return Number(id || 0) * 400;
+  });
+  const entries = Array.from({ length: 48 }, (_, i) => ({ ...entry, frame: { ...first, id: String(i) } }));
+  const view = render(<FlowStream {...props} entries={entries} />);
+  const panel = view.container.querySelector<HTMLElement>('[data-flow-viewport]')!;
+  Object.defineProperty(panel, 'clientHeight', { value: 800 });
+  Object.defineProperty(panel, 'clientWidth', { value: 390 });
+  const step = (time: number) => act(() => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(callback => callback(time)); });
+  try {
+    step(10);
+    const count = frames.at(-1)!.layout.count;
+    expect(seen.size).toBeLessThan(10);
+    seen.clear();
+    panel.scrollTop = 16000; fireEvent.scroll(panel); step(30);
+    expect(seen.has('40')).toBe(true);
+    expect(seen.size).toBeLessThan(10);
+    expect(frames.at(-1)!.visibleWords).toBeGreaterThan(0);
+    seen.clear();
+    panel.scrollTop = 0; fireEvent.scroll(panel); step(50);
+    expect(seen.size).toBe(0);
+    document.dispatchEvent(new CustomEvent('infidao:glyphs-ready', { detail: '遠' })); step(70);
+    expect(frames.at(-1)!.layout.count).toBe(count);
+    document.dispatchEvent(new CustomEvent('infidao:glyphs-ready', { detail: '止' })); step(90);
+    expect(frames.at(-1)!.layout.count).toBe(count + 1);
+    expect(seen.has('0')).toBe(true);
+    expect(seen.has('40')).toBe(false);
+  } finally {
+    view.unmount(); raf.mockRestore(); cancel.mockRestore(); offset.mockRestore(); delete host.__INFIDAO_FLOW_RENDER_PROBE__;
+  }
+});
+
 test('an explicitly enabled probe reports layout and draw work without remeasuring pure scroll', () => {
   const host = window as Window & { __INFIDAO_FLOW_RENDER_PROBE__?: (frame: Record<string, unknown>) => void };
   const frames: Record<string, any>[] = [];

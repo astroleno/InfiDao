@@ -4,7 +4,7 @@ type FontManifest = { schemaVersion?: number; version: string; shards: FontShard
 type FontReady = { version: string; family: string; families: string[]; characters: string };
 export type FontProgress = { phase: 'manifest' | 'fonts' | 'ready'; loaded: number; total: number };
 import { FLOW_RELEASE } from './release.generated';
-import { FLOW_FONT_BASE, FLOW_FONT_CDN_BASE, FLOW_FONT_LOCAL_BASE } from './font-assets';
+import { FLOW_GLYPHS_READY, FLOW_FONT_BASE, FLOW_FONT_CDN_BASE, FLOW_FONT_LOCAL_BASE } from './font-assets';
 
 const { installFont, hasGlyph, installBaseFonts } = require('./glyph-outline') as {
   installFont: (id: string, characters: string, data: ArrayBuffer) => void;
@@ -14,20 +14,24 @@ const { installFont, hasGlyph, installBaseFonts } = require('./glyph-outline') a
 
 // Head, progress, completion and history often prepare the same quotation.
 // Build coverage once per immutable manifest, keeping shard order intact.
-const coverage = new WeakMap<FontManifest, { supported: Set<string>; shards: Map<string, FontShard[]> }>();
+const coverage = new WeakMap<FontManifest, { supported: Set<string>; shards: Map<string, FontShard[]>; subset: string | undefined }>();
 function manifestCoverage(manifest: FontManifest) {
   const existing = coverage.get(manifest);
   if (existing) return existing;
   const base = new Set(manifest.baseCharacters || '');
   const supported = new Set(base), shards = new Map<string, FontShard[]>();
+  // Disjoint unicode ranges can share one CSS family. Keep the ordered
+  // fallback list for older manifests and overlapping editions.
+  let disjoint = manifest.schemaVersion === 2 && /^[a-z0-9-]+$/i.test(manifest.version);
   for (const shard of manifest.shards) for (const char of shard.characters) {
+    if (supported.has(char)) disjoint = false;
     if (base.has(char)) continue;
     supported.add(char);
     const group = shards.get(char);
     if (group) group.push(shard);
     else shards.set(char, [shard]);
   }
-  const index = { supported, shards };
+  const index = { supported, shards, subset: disjoint && shards.size ? `InfiDao-Subset-${manifest.version}` : undefined };
   coverage.set(manifest, index);
   return index;
 }
@@ -106,8 +110,7 @@ async function loadManifest(baseUrl: string): Promise<{ manifest: FontManifest; 
   return manifests.get(baseUrl)!;
 }
 
-async function registerFace(family: string, data: ArrayBuffer, characters?: string): Promise<void> {
-  const key = family;
+async function registerFace(family: string, data: ArrayBuffer, characters?: string, key = family): Promise<void> {
   if (loadedFaces.has(key)) return loadedFaces.get(key)!;
   const pending = (async () => {
     const descriptors: FontFaceDescriptors = { style: 'normal', weight: '400' };
@@ -116,6 +119,9 @@ async function registerFace(family: string, data: ArrayBuffer, characters?: stri
     await face.load();
     document.fonts.add(face);
     installedFaces.add(family);
+    if (characters && key !== family) {
+      document.dispatchEvent(new CustomEvent(FLOW_GLYPHS_READY, { detail: characters }));
+    }
   })();
   loadedFaces.set(key, pending);
   pending.catch(() => loadedFaces.delete(key));
@@ -149,8 +155,10 @@ function loadFontAsset(asset: FontAsset, baseUrl: string): Promise<ArrayBuffer> 
 function publishAvailableFaces(manifest: FontManifest) {
   // Late work for a previous chain may add faces, but must never remove faces
   // used by the current quotation or by an expanded source paragraph.
-  const available = [...(manifest.baseFonts || []).map(font => font.family),
-    ...manifest.shards.map(shard => `InfiDao-${shard.id}-${shard.sha256}`)].filter(name => installedFaces.has(name));
+  const { subset } = manifestCoverage(manifest);
+  const available = (manifest.baseFonts || []).map(font => font.family).filter(name => installedFaces.has(name));
+  if (subset) available.push(subset);
+  else available.push(...manifest.shards.map(shard => `InfiDao-${shard.id}-${shard.sha256}`).filter(name => installedFaces.has(name)));
   const value = [...available.map(name => `"${name}"`), ...systemSerif].join(', ');
   const style = document.documentElement.style;
   if (style.getPropertyValue('--flow-classic-family') !== value) style.setProperty('--flow-classic-family', value);
@@ -204,7 +212,7 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
   // A manifest fallback also chooses the origin for its shards. Do not send
   // every shard back to a CDN which has already failed this preparation.
   baseUrl = loaded.baseUrl;
-  const { supported, shards } = manifestCoverage(manifest);
+  const { supported, shards, subset } = manifestCoverage(manifest);
   // A saved authority revision may contain a character outside the release.
   // Browser text and Canvas 2D both keep it in the platform serif stack.
   const needsOutline = (char: string) => !lineControl.test(char) && (manifest.schemaVersion !== 2 || supported.has(char));
@@ -222,9 +230,9 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
     const family = `InfiDao-${shard.id}-${shard.sha256}`;
     const buffer = await loadFontAsset(shard, baseUrl);
     // Every caller waits for the same face, including while another chain is loading it.
-    await registerFace(family, buffer, shard.characters);
+    await registerFace(subset ?? family, buffer, shard.characters, family);
     installFont(family, shard.characters, buffer);
-    return family;
+    return subset ?? family;
   }));
   // Observe the same cached asset promises, including for concurrent callers.
   // Downloads count only after byte-length and SHA verification, before face installation.
@@ -233,7 +241,7 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
   })));
   const [baseFamilies, shardFamilies] = await Promise.all([basesReady, shardsReady, progressReady]);
   // Keep the manifest order even when downloads finish in a different order.
-  const families = [...baseFamilies, ...shardFamilies];
+  const families = [...baseFamilies, ...new Set(shardFamilies)];
 
   if (Array.from(text).some(char => needsOutline(char) && !hasGlyph(char))) throw new Error('FONT_UNCOVERED');
   const family = [...families.map(name => `"${name}"`), ...systemSerif].join(', ');

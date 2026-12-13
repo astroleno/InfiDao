@@ -10,6 +10,7 @@ import { ScrollNoiseMotion, SettlingScrollNoiseMotion } from '@/lib/flow-browser
 import { OpticalEnergy } from '@/lib/flow-browser/optical-energy';
 import { ArrivalRise } from '@/lib/flow-browser/arrival-rise';
 import { IdleCadence } from '@/lib/flow-browser/idle-cadence';
+import { FLOW_GLYPHS_READY } from '@/lib/flow-browser/font-assets';
 import { FrameBudget, readQualityOverride } from '@/lib/flow-browser/frame-budget';
 import { LENS, LensMotion } from '@/lib/flow-browser/lens-motion';
 import { StreamGlass, type OpticalRun } from '@/lib/flow-browser/stream-glass';
@@ -30,6 +31,30 @@ import styles from './flow.module.css';
 // Active-passage updates retain the native text subtree for every other
 // passage. The same buttons keep their identity and keyboard focus.
 const RetainedLinkedText = memo(LinkedText);
+
+// A continuation can bring hundreds of buttons at once. Mount the next
+// screen immediately, then spread only the unseen suffix over a few frames.
+// Restores, replacement paths and explicit destinations must be synchronous.
+const APPEND_STEP = 4;
+function useReadingPrefix(entries: StreamEntry[], revision: number, destination?: string) {
+  const [batch, setBatch] = useState({ entries, revision, count: entries.length });
+  let count = batch.count;
+  const changed = batch.entries !== entries || batch.revision !== revision;
+  if (changed) {
+    const appending = batch.revision === revision && count > 0 && entries.length > count &&
+      batch.entries.slice(0, count).every((old, i) => entryKey(old) === entryKey(entries[i]!));
+    count = appending ? Math.min(entries.length, count + APPEND_STEP) : entries.length;
+  }
+  if (destination && count < entries.length && entries.slice(count).some(entry => entryKey(entry) === destination)) count = entries.length;
+  if (changed || count !== batch.count) setBatch({ entries, revision, count });
+  useEffect(() => {
+    if (count >= entries.length) return;
+    const handle = requestAnimationFrame(() => setBatch(current => current.entries === entries && current.revision === revision
+      ? { ...current, count: Math.min(entries.length, count + APPEND_STEP) } : current));
+    return () => cancelAnimationFrame(handle);
+  }, [entries, revision, count]);
+  return count;
+}
 const VISUAL_READY_TIMEOUT_MS = 1400;
 const PARKED_ECHO_QUIET = .45;
 const WORD_ARRIVAL_MS = 260;
@@ -135,6 +160,7 @@ export function FlowStream(props: Props) {
   const optics = useRef<() => void>(() => {});
   const measure = useRef<() => void>(() => {});
   const entrance = useRef({ pause: () => {}, resume: () => {} });
+  const fastReading = useRef(false);
   const articleScene = useRef(new StreamSceneIndex<{ top: number; bottom: number; order: number; entry: StreamEntry }>());
   const previousFlow = useRef({ paused: props.paused, revision: props.restore.revision });
   const intended = useRef(false);
@@ -225,7 +251,8 @@ export function FlowStream(props: Props) {
       return bound;
     };
   }, [dismissMeaning, noteNativeScroll, scrollMotion]);
-  const contentEntries = useMemo(() => props.entries.map(bindSelection), [props.entries, bindSelection]);
+  const rendered = useReadingPrefix(props.entries, props.restore.revision, props.arrival?.targetKey ?? props.activeKey);
+  const contentEntries = useMemo(() => props.entries.slice(0, rendered).map(bindSelection), [props.entries, rendered, bindSelection]);
   const meaningEntry = contentEntries.find(({ entry }) => entryKey(entry) === meaningFor);
   const arrivalObscured = !!(props.arrivalObscured || menuOpen || menuPresent || meaningEntry?.entry.frame.meaning);
   arrivalCovered.current = arrivalObscured;
@@ -316,7 +343,7 @@ export function FlowStream(props: Props) {
     };
   }, [cancelMeaningPress, manualScroll]);
 
-  useLayoutEffect(() => { measure.current(); }, [props.entries, props.sourceOpen, notesFor, arrivalDocked]);
+  useLayoutEffect(() => { measure.current(); }, [contentEntries, props.sourceOpen, notesFor, arrivalDocked]);
 
   function positionAt(target: HTMLElement, visibleY?: number) {
     const panel = panelRef.current;
@@ -443,8 +470,10 @@ export function FlowStream(props: Props) {
       wordWidth: number; wordHeight: number; profile: string; count: number;
       text: string; font: string; spacing: string; color: string; quiet: boolean; part: Part | undefined;
       links: Hit[]; hits: Hit[]; inkIndex: number; progress: number[]; run: OpticalRun };
-    let words: Word[] = [];
+    let totalWords = 0;
+    let ensureWordBand: (top: number, bottom: number) => void = () => {};
     const wordRecords = new WeakMap<HTMLElement, Word>();
+    const measuredChars = new Set<string>();
     const partRecords = new Map<HTMLElement, Part>();
     const partIndex = new StreamSceneIndex<Part>(), wordIndex = new StreamSceneIndex<Word>();
     const activeParts = new Set<Part>(), workParts = new Set<Part>();
@@ -457,7 +486,7 @@ export function FlowStream(props: Props) {
     // Local diagnostics opt in before mounting. Normal reading does not time,
     // copy or publish per-frame records, nor read back GPU results.
     const probe = (window as Window & { __INFIDAO_FLOW_RENDER_PROBE__?: (frame: Record<string, unknown>) => void }).__INFIDAO_FLOW_RENDER_PROBE__;
-    const layoutProbe = { count: 0, totalMs: 0, lastMs: 0, reason: '' };
+    const layoutProbe = { measuredWords: 0, count: 0, totalMs: 0, lastMs: 0, reason: '' };
     let drawMs = 0;
     let fastManualScroll = false;
     let pendingMeasure: 'resize' | 'font' | null = null, measuredSize = '';
@@ -495,6 +524,7 @@ export function FlowStream(props: Props) {
       if (!height) return false;
       const nativeTop = scrollMotion.position(panel.scrollTop), activeElement = document.activeElement;
       fastManualScroll = manualScroll.sample(nativeTop, time, height);
+      fastReading.current = fastManualScroll;
       // The last quality tier keeps the optics still; reading motion is unchanged.
       const quality = budget.settings;
       const staticGlass = live.current.reducedMotion || quality.static;
@@ -520,6 +550,9 @@ export function FlowStream(props: Props) {
       // The optics read a position below the native one while the passage
       // rises, so water, fire and ripple answer it exactly as a scroll.
       const scrollTop = nativeTop - rise.offset(time, staticGlass || nativeFallback);
+      // Read newly approached paragraphs before any entrance writes. A jump
+      // moves the band directly to its destination, even during the opening rise.
+      ensureWordBand(scrollTop - 70, nativeTop + height + 70);
       // Native extras (the waiting line) stay hidden until the passage lands.
       if (rise.active !== panel.hasAttribute('data-flow-rising')) panel.toggleAttribute('data-flow-rising', rise.active);
       if (!openingLanded && live.current.riseOnReveal && rise.started && !rise.active) {
@@ -653,6 +686,7 @@ export function FlowStream(props: Props) {
       const plan = planner.frame({ scrollTop, width, height, reducedMotion: staticGlass, variant,
         surfacePhase: Math.round((bend.noisePhase ?? 0) * 1e6), focus: activeElement, canvasReady: canvasOwnsGlyphs });
       if (!plan.surfaceChanged) return moving;
+      plan.fastScroll = fastManualScroll;
       if (!plan.sourceChanged && drawn) {
         const started = probe ? performance.now() : 0;
         glass?.draw(cachedRuns, width, height, staticGlass, bend, plan.fontRevision, plan);
@@ -821,7 +855,7 @@ export function FlowStream(props: Props) {
       }
       if (probe) {
         const cpuMs = performance.now() - started;
-        probe({ time, cpuMs, totalWords: words.length, visibleWords: cachedRuns.length,
+        probe({ time, cpuMs, totalWords, visibleWords: cachedRuns.length,
           indexedWordsVisited: frameWordsVisited, activeParts: activeParts.size, visibleParts: visibleParts.length,
           scrollTop: top, nativeScrollTop: panel.scrollTop, scrollRemainder: remainder,
           fastManualScroll, opticalEnergy: energy.value, idle: cadence.delay(time) > 0, moved, qualityTier: budget.tier, lens: lastLens,
@@ -864,7 +898,6 @@ export function FlowStream(props: Props) {
         const offset = offsetOf(element);
         return { x: offset.x + element.offsetWidth / 2, y: offset.y + element.offsetHeight / 2 };
       };
-      const byElement = new Map<HTMLElement, Part>();
       parts = Array.from(content.querySelectorAll<HTMLElement>('[data-flow-entrance]')).map((element, order) => {
         let motion = motions.get(element);
         if (!motion) {
@@ -876,34 +909,43 @@ export function FlowStream(props: Props) {
         const { y } = positionOf(element);
         const part = partRecords.get(element) ?? { element, top: 0, bottom: 0, order, motion, ink, inkPhase: ink.phase };
         part.top = y - element.offsetHeight / 2; part.bottom = y + element.offsetHeight / 2; part.order = order;
-        byElement.set(element, part);
         return part;
       });
       partRecords.clear(); activeParts.clear();
       for (const part of parts) partRecords.set(part.element, part);
-      // All token groups in a quotation or reflection inherit one type
-      // style. Read it once per paragraph, including after a late font swap.
+      partIndex.setLayout(parts);
+      // Keep the entire accessible text and its ink state. Only geometry and
+      // hit targets are lazy. The source drawer has no entrance of its own.
+      const groups = new Map<Part, { tokens: HTMLElement[]; order: number; words?: Word[] }>();
+      totalWords = 0;
+      for (const part of parts) {
+        const tokens = Array.from(part.element.querySelectorAll<HTMLElement>('[data-flow-optic]'));
+        groups.set(part, { tokens, order: totalWords });
+        totalWords += tokens.length;
+        part.ink.sync(tokens.map(token => token.textContent).join(''));
+        part.inkPhase = part.ink.phase;
+      }
+      const source = Array.from(content.querySelectorAll<HTMLElement>('[data-flow-source] [data-flow-optic]'));
       const typography = new Map<Part, Pick<Word, 'font' | 'spacing' | 'color'>>();
-      words = Array.from(content.querySelectorAll<HTMLElement>('[data-flow-optic]')).map((element, order) => {
-        // offset geometry ignores our transforms and remains stable while paused.
+      const measureWord = (element: HTMLElement, order: number, part?: Part) => {
         const { x, y } = positionOf(element);
-        // x is panel-relative; its optical axis is the viewport center.
-        const part = byElement.get(element.closest<HTMLElement>('[data-flow-entrance]')!);
         let face = part && typography.get(part);
         if (!face) {
           const style = getComputedStyle(element);
           face = { font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
             spacing: style.letterSpacing === 'normal' ? '0px' : style.letterSpacing, color: style.color };
-          if (part && part.element.dataset.flowEntrance !== 'fullText') typography.set(part, face);
+          if (part) typography.set(part, face);
         }
         const text = element.textContent || '';
+        const chars = Array.from(text);
+        for (const char of chars) measuredChars.add(char);
         const previous = wordRecords.get(element);
         const run = previous?.run ?? { id: ++nextWordId, text: '', font: '', spacing: '', color: '', x, y, scale: 1 };
         const links = Array.from(element.querySelectorAll<HTMLElement>('button')).map(button => ({
           element: button, ...positionOf(button), width: button.offsetWidth, height: button.offsetHeight,
         }));
         const word: Word = Object.assign(previous ?? {}, { element, x, y, top: y, bottom: y, order,
-          wordWidth: element.offsetWidth, profile: '', count: Array.from(text).length,
+          wordWidth: element.offsetWidth, profile: '', count: chars.length,
           wordHeight: element.offsetHeight, inkIndex: 0,
           text, ...face, quiet: element.dataset.flowOptic === 'quiet',
           links, hits: links.map(link => ({ ...link })), run, progress: previous?.progress ?? [], part });
@@ -911,21 +953,40 @@ export function FlowStream(props: Props) {
           rowId: Math.round(y * 2), surface: word.part?.element.dataset.flowEntrance as OpticalRun['surface'] || 'fullText' });
         wordRecords.set(element, word);
         return word;
-      });
-      const textByPart = new Map<Part, { text: string; count: number }>();
-      for (const word of words) if (word.part) {
-        const paragraph = textByPart.get(word.part) ?? { text: '', count: 0 };
-        word.inkIndex = paragraph.count;
-        paragraph.text += word.text; paragraph.count += word.count;
-        textByPart.set(word.part, paragraph);
-      }
+      };
+      const sourceWords = source.map((token, i) => measureWord(token, totalWords + i));
+      totalWords += source.length;
+      let low = Infinity, high = -Infinity;
+      ensureWordBand = (top, bottom) => {
+        if (top >= low && bottom <= high) return;
+        // Keep enough runway for several fast wheel events. Overlapping
+        // paragraphs and reverse scrolling reuse the same measured words.
+        const margin = Math.max(160, (bottom - top) * .6);
+        low = top - margin; high = bottom + margin;
+        const band: Word[] = [];
+        for (const part of partIndex.visible(low, high)) {
+          const group = groups.get(part)!;
+          if (!group.words) {
+            let inkIndex = 0;
+            group.words = group.tokens.map((token, i) => {
+              const word = measureWord(token, group.order + i, part);
+              word.inkIndex = inkIndex;
+              inkIndex += word.count;
+              return word;
+            });
+          }
+          band.push(...group.words);
+        }
+        wordIndex.setLayout(band.concat(sourceWords));
+        if (probe) layoutProbe.measuredWords = band.length + sourceWords.length;
+      };
+      const top = scrollMotion.position(panel.scrollTop);
+      ensureWordBand(top - 70, top + panel.clientHeight + 70);
       for (const part of parts) {
-        part.ink.sync(textByPart.get(part)?.text || ''); part.inkPhase = part.ink.phase;
         if (part.element.dataset.entryPhase !== part.motion.phase) part.element.dataset.entryPhase = part.motion.phase;
         if (part.element.dataset.inkPhase !== part.inkPhase) part.element.dataset.inkPhase = part.inkPhase;
         if ((!part.motion.done && !part.motion.waiting) || part.inkPhase === 'entering' || part.inkPhase === 'paused') activeParts.add(part);
       }
-      partIndex.setLayout(parts); wordIndex.setLayout(words);
       const entriesByKey = new Map(live.current.entries.map(entry => [entryKey(entry), entry]));
       headings.clear();
       articleScene.current.setLayout(Array.from(content.querySelectorAll<HTMLElement>('[data-flow-frame]')).flatMap((element, order) => {
@@ -956,6 +1017,15 @@ export function FlowStream(props: Props) {
     resize?.observe(content);
     resize?.observe(panel);
     const fontChanged = () => { planner.invalidate('font'); pendingMeasure = 'font'; schedule(); };
+    // Most new ranges are for passages that haven't been mounted yet.
+    // Refresh earlier fallback glyphs even if the same family name remains.
+    const glyphsReady = (event: Event) => {
+      const chars = (event as CustomEvent<string>).detail;
+      if (typeof chars !== 'string') return;
+      // Previously measured text may still be cached after a branch change.
+      if (Array.from(chars).some(char => measuredChars.has(char))) fontChanged();
+    };
+    document.addEventListener(FLOW_GLYPHS_READY, glyphsReady);
     document.fonts?.addEventListener('loadingdone', fontChanged);
     window.visualViewport?.addEventListener('resize', scheduleArrivalCheck);
     window.visualViewport?.addEventListener('scroll', scheduleArrivalCheck);
@@ -1004,6 +1074,7 @@ export function FlowStream(props: Props) {
       window.clearTimeout(idleTimer);
       resize?.disconnect();
       fontStyles.disconnect();
+      document.removeEventListener(FLOW_GLYPHS_READY, glyphsReady);
       document.fonts?.removeEventListener('loadingdone', fontChanged);
       window.visualViewport?.removeEventListener('resize', scheduleArrivalCheck);
       window.visualViewport?.removeEventListener('scroll', scheduleArrivalCheck);
@@ -1015,7 +1086,7 @@ export function FlowStream(props: Props) {
       content.style.translate = '';
       opticalHit.current = () => undefined;
       headings.clear();
-      for (const { element } of words) {
+      for (const element of content.querySelectorAll<HTMLElement>('[data-flow-optic]')) {
         for (const name of ['transform', 'transform-origin', 'filter', 'opacity', 'visibility']) element.style.removeProperty(name);
         element.removeAttribute('data-flow-bent');
         element.removeAttribute('data-flow-ink');
@@ -1094,6 +1165,7 @@ export function FlowStream(props: Props) {
   function onScroll() {
     const panel = panelRef.current;
     if (!panel) return;
+    const forward = panel.scrollTop > lastNativeTop.current;
     noteNativeScroll(panel.scrollTop);
     if (meaningPress.current && Math.abs(scrollMotion.position(panel.scrollTop) - meaningPress.current.top) > 6) cancelMeaningPress();
     optics.current();
@@ -1107,6 +1179,7 @@ export function FlowStream(props: Props) {
     const editing = focused instanceof Element && panel.contains(focused) && focused.matches('textarea, input');
     if (entry && entryKey(entry) !== props.activeKey && !editing && !props.sourceOpen && !notesFor && !menuOpen && !meaningFor) props.onRead(entry);
     if ((!intended.current && props.paused) || editing || props.pending || !props.canContinue) return;
+    if (rendered < props.entries.length) return;
     const tail = articleScene.current.last;
     if (!tail) return;
     const cursor = props.entries.at(-1);
@@ -1114,12 +1187,13 @@ export function FlowStream(props: Props) {
     const gap = tail.bottom - top - panel.clientHeight * .82;
     // Someone actively scrolling reaches the last line much sooner than
     // the automatic drift. Keep the same one-request limit per cursor.
-    const prepareDistance = intended.current ? 1 : .6;
+    const rushing = forward && intended.current && fastReading.current;
+    const prepareDistance = rushing ? 2 : intended.current ? 1 : .6;
     if (gap < panel.clientHeight * prepareDistance && preparedAt.current !== key) {
       preparedAt.current = key;
       props.onPrepareNext();
     }
-    if (gap < 32 && continuedAt.current !== key) {
+    if (gap < (rushing ? Math.max(32, panel.clientHeight * .65) : 32) && continuedAt.current !== key) {
       continuedAt.current = key;
       intended.current = false;
       props.onContinue();
@@ -1265,7 +1339,7 @@ export function FlowStream(props: Props) {
           </article>;
         })}
         <div className={styles.streamEnd}>
-          {props.canContinue && <button className={styles.textButton} type="button" disabled={props.pending} onClick={() => {
+          {rendered === props.entries.length && props.canContinue && <button className={styles.textButton} type="button" disabled={props.pending} onClick={() => {
             props.onPause(); intended.current = false; props.onContinue();
           }}>沿此意继续</button>}
         </div>

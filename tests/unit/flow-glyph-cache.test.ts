@@ -34,11 +34,11 @@ function harness(textureSize = 4096, profile = false) {
     return target[key] = jest.fn(key.startsWith('create') ? () => ({ id: ++id }) : undefined);
   } });
   const cache = new StreamGlyphCache(gl as WebGLRenderingContext, profile);
-  const draw = (runs: OpticalRun[] = [run], changed = true, revision = 1, width = 390) => cache.draw(runs, width, 844, 1.5,
+  const draw = (runs: OpticalRun[] = [run], changed = true, revision = 1, width = 390, fastScroll = false) => cache.draw(runs, width, 844, 1.5,
     // Frozen uploads were recorded at the original 1.2 adhesion; they guard
     // the staging path, not the reader's tuning of its water.
     { ...streamBendSettings(width, 844, 'liquid-live'), adhesion: 1.2 }, revision, measure,
-    new Map(runs.map(item => [Math.round(item.y * 2), { left: 165, right: 225 }])), 0, Math.round(width * 1.5), changed);
+    new Map(runs.map(item => [Math.round(item.y * 2), { left: 165, right: 225 }])), 0, Math.round(width * 1.5), changed, undefined, fastScroll);
   return { gl, cache, draw };
 }
 
@@ -245,5 +245,19 @@ test('a full atlas evicts old cells while pinning visible text, with a fixed mem
   expect(cache.diagnostics.glyphBytes).toBeLessThanOrEqual(16 * 1024 * 1024);
   expect(context.fillText.mock.calls.filter(call => call[0] === '定')).toHaveLength(1);
   expect(gl.deleteTexture.mock.calls.length).toBe(texturesBefore); // Cell reuse, not atlas destruction.
+  cache.destroy();
+});
+
+test('fast travel paints cold rows once without allocating per-token bitmaps and keeps them on landing', () => {
+  const { cache, draw } = harness();
+  const row = [run, { ...run, x: 255.25, text: '。' }];
+  draw(row, true, 1, 390, true);
+  expect(context.fillText).toHaveBeenCalledWith('知止', 0, 8);
+  expect(context.fillText).toHaveBeenCalledWith('。', 60.25, 8);
+  expect(context.drawImage).not.toHaveBeenCalled();
+  expect(cache.diagnostics).toMatchObject({ glyphBytes: 0, rowMisses: 1 });
+  draw(row);
+  expect(context.fillText).toHaveBeenCalledTimes(2);
+  expect(cache.diagnostics.rowHits).toBe(1);
   cache.destroy();
 });

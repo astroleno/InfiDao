@@ -471,7 +471,7 @@ export class StreamGlass {
           this.glyphCache ??= new StreamGlyphCache(this.engine.gl, this.profile);
           const changed = sourceChanged || this.glyphPipeline !== 'cached';
           const sources = this.glyphCache.draw(runs, width, height, dpr, shape, fontRevision,
-            (run, text) => this.measure(run, text), lineBounds, this.sourceLeft, this.sourceRegion!.capacity.width, changed, this.sourceRegion);
+            (run, text) => this.measure(run, text), lineBounds, this.sourceLeft, this.sourceRegion!.capacity.width, changed, this.sourceRegion, frame?.fastScroll);
           if (sources) {
             this.engine.drawGpuSource(sources, shape, changed, sourceWindow);
             if (this.glyphPipeline !== 'cached') this.releaseFallback();

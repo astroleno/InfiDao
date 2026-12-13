@@ -389,7 +389,7 @@ export class StreamGlyphCache {
     return color;
   }
 
-  private cell(runs: OpticalRun[], measure: Measure, density: number) {
+  private cell(runs: OpticalRun[], measure: Measure, density: number, fastScroll: boolean) {
     const first = runs[0]!;
     const key = this.key(runs);
     const cached = this.cells.get(key);
@@ -420,11 +420,28 @@ export class StreamGlyphCache {
     // An opaque black destination stores premultiplied R/G coverage directly.
     // Native compositing avoids two synchronous full-row pixel readbacks.
     context.fillStyle = '#000'; context.fillRect(0, 0, width, height);
-    for (const run of runs) {
-      const glyph = this.glyph(run, measure, density, run.x - first.x);
-      context.drawImage(glyph.canvas, Math.round((run.x - first.x + glyph.left - left) * density), Math.round((glyph.top - top) * density));
+    // Fast travel encounters many cold rows. Draw their masks straight into
+    // the row atlas staging canvas, without allocating an extra canvas per
+    // token. The same cached cell survives the handoff back to slow reading.
+    if (fastScroll) {
+      context.setTransform(density, 0, 0, density, -left * density, -top * density);
+      context.textAlign = 'center'; context.textBaseline = 'alphabetic';
+      for (const run of runs) {
+        const metrics = measure(run);
+        const ascent = metrics.fontBoundingBoxAscent ?? metrics.actualBoundingBoxAscent;
+        const descent = metrics.fontBoundingBoxDescent ?? metrics.actualBoundingBoxDescent;
+        context.font = run.font; context.letterSpacing = run.spacing;
+        context.fillStyle = /[\p{L}\p{N}]/u.test(run.text) ? '#ffff00' : '#ff0000';
+        context.fillText(run.text, run.x - first.x, (ascent - descent) / 2);
+        this.counters.rasterizations++;
+      }
+    } else {
+      for (const run of runs) {
+        const glyph = this.glyph(run, measure, density, run.x - first.x);
+        context.drawImage(glyph.canvas, Math.round((run.x - first.x + glyph.left - left) * density), Math.round((glyph.top - top) * density));
+      }
+      context.setTransform(density, 0, 0, density, -left * density, -top * density);
     }
-    context.setTransform(density, 0, 0, density, -left * density, -top * density);
     // Lighten with blue preserves R/G, including crossings and fractional
     // edges. Repeated underline coverage still composes with source-over alpha.
     context.globalCompositeOperation = 'lighten'; context.fillStyle = '#0000ff';
@@ -448,7 +465,7 @@ export class StreamGlyphCache {
     return cell;
   }
 
-  private buildRows(runs: OpticalRun[], measure: Measure, dpr: number, lineBounds: Map<number, { left: number; right: number }>) {
+  private buildRows(runs: OpticalRun[], measure: Measure, dpr: number, lineBounds: Map<number, { left: number; right: number }>, fastScroll: boolean) {
     const lines = new Map<number, OpticalRun[]>();
     for (const run of runs) {
       if (run.scale !== 1) return null;
@@ -479,7 +496,7 @@ export class StreamGlyphCache {
       const color = this.color(first.color);
       let id = first.id ?? this.runIds.get(first);
       if (id === undefined) { id = this.nextRunId--; this.runIds.set(first, id); }
-      const retained = this.retainedRows.get(id), cell = this.cell(group, measure, dpr * 2);
+      const retained = this.retainedRows.get(id), cell = this.cell(group, measure, dpr * 2, fastScroll);
       const row = retained?.key === key ? retained.row : { runs: group, first, color, bounds, cell, energy: 1 };
       row.runs = group; row.first = first; row.color = color; row.bounds = bounds; row.cell = cell;
       row.energy = !first.surface || first.surface === 'quote' ? 1 : first.surface === 'fullText' ? .08 : .16;
@@ -536,7 +553,7 @@ export class StreamGlyphCache {
 
   draw(runs: OpticalRun[], width: number, height: number, dpr: number, shape: BendSettings, fontRevision: number,
     measure: Measure, lineBounds: Map<number, { left: number; right: number }>, sourceLeft: number, sourceWidth: number,
-    changed: boolean, region?: TargetRegion): GpuGlyphSources | null {
+    changed: boolean, region?: TargetRegion, fastScroll = false): GpuGlyphSources | null {
     const gl = this.gl, revision = `${fontRevision}:${dpr}`;
     if (this.profile) for (const key of Object.keys(this.timings) as (keyof typeof this.timings)[]) this.timings[key] = 0;
     this.counters.frames++;
@@ -548,7 +565,7 @@ export class StreamGlyphCache {
     if (changed) {
       this.counters.sourceFrames++;
       const started = this.profile ? performance.now() : 0;
-      const rows = this.buildRows(runs, measure, dpr, lineBounds);
+      const rows = this.buildRows(runs, measure, dpr, lineBounds, fastScroll);
       if (this.profile) this.timings.rowsMs = performance.now() - started;
       if (!rows) return null;
       this.rows = rows;

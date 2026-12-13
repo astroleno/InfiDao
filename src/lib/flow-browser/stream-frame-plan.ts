@@ -5,7 +5,7 @@ type FrameState = {
   variant: string; surfacePhase: number; focus: unknown; canvasReady: boolean;
 };
 export type StreamFramePlan = {
-  sourceRevision: number; fontRevision: number;
+  sourceRevision: number; fontRevision: number; fastScroll?: boolean;
   sourceChanged: boolean; surfaceChanged: boolean; reasons: number;
 };
 
