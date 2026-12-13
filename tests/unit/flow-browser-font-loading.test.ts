@@ -238,6 +238,44 @@ describe('font asset readiness', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  test('a delayed range cannot block the rest of a verified batch', async () => {
+    const shards = Array.from('甲乙', (characters, i) => ({ id: String(i), file: i + '.woff', characters, bytes: 2, sha256: testHash }));
+    let release!: () => void;
+    const delayed = new Promise<void>(resolve => { release = resolve; });
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('manifest.json')) return { ok: true, json: async () => ({ version: 'slow', schemaVersion: 2, shards }) };
+      if (url.endsWith('1.woff')) await delayed;
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(2) };
+    });
+    const ready = jest.fn();
+    document.addEventListener('infidao:glyphs-ready', ready);
+    try {
+      const loading = prepare([{ quote: '甲乙' }]);
+      await waitFor(() => expect(document.fonts.add).toHaveBeenCalledTimes(1));
+      release();
+      await loading;
+      expect(ready.mock.calls.map(([event]) => event.detail)).toEqual(['甲', '乙']);
+    } finally {
+      release();
+      document.removeEventListener('infidao:glyphs-ready', ready);
+    }
+  });
+
+  test('a burst of verified ranges refreshes the same font once, including concurrent readers', async () => {
+    const shards = Array.from('甲乙丙丁', (characters, i) => ({ id: String(i), file: i + '.woff', characters, bytes: 2, sha256: testHash }));
+    fetchMock.mockImplementation(async (url: string) => url.endsWith('manifest.json')
+      ? { ok: true, json: async () => ({ version: 'burst', schemaVersion: 2, shards }) }
+      : { ok: true, arrayBuffer: async () => new ArrayBuffer(2) });
+    const ready = jest.fn();
+    document.addEventListener('infidao:glyphs-ready', ready);
+    try {
+      await Promise.all([prepare([{ quote: '甲乙丙丁' }]), prepare([{ quote: '丙丁甲乙' }])]);
+      expect(document.fonts.add).toHaveBeenCalledTimes(4);
+      expect(ready).toHaveBeenCalledTimes(1);
+      expect(new Set(ready.mock.calls[0]![0].detail)).toEqual(new Set('甲乙丙丁'));
+    } finally { document.removeEventListener('infidao:glyphs-ready', ready); }
+  });
+
   test('disjoint ranges install independently under a stable family, overlapping ranges keep manifest priority', async () => {
     const shards = ['甲', '乙'].map((characters, i) => ({ id: String(i), file: i + '.woff', characters, bytes: 2, sha256: testHash }));
     fetchMock.mockImplementation(async (url: string) => url.endsWith('manifest.json')

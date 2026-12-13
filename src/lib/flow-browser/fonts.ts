@@ -37,7 +37,7 @@ function manifestCoverage(manifest: FontManifest) {
 }
 
 const manifests = new Map<string, Promise<{ manifest: FontManifest; baseUrl: string }>>();
-const loadedFaces = new Map<string, Promise<void>>();
+const loadedFaces = new Map<string, Promise<FontFace>>();
 const installedFaces = new Set<string>();
 const loadedShards = new Map<string, Promise<ArrayBuffer>>();
 const loadedBases = new Map<string, Promise<string[]>>();
@@ -110,22 +110,60 @@ async function loadManifest(baseUrl: string): Promise<{ manifest: FontManifest; 
   return manifests.get(baseUrl)!;
 }
 
-async function registerFace(family: string, data: ArrayBuffer, characters?: string, key = family): Promise<void> {
+async function loadFace(family: string, data: ArrayBuffer, characters?: string, key = family): Promise<FontFace> {
   if (loadedFaces.has(key)) return loadedFaces.get(key)!;
   const pending = (async () => {
     const descriptors: FontFaceDescriptors = { style: 'normal', weight: '400' };
     if (characters) descriptors.unicodeRange = Array.from(characters, char => `U+${char.codePointAt(0)!.toString(16)}`).join(',');
     const face = new FontFace(family, data, descriptors);
     await face.load();
-    document.fonts.add(face);
-    installedFaces.add(family);
-    if (characters && key !== family) {
-      document.dispatchEvent(new CustomEvent(FLOW_GLYPHS_READY, { detail: characters }));
-    }
+    return face;
   })();
   loadedFaces.set(key, pending);
   pending.catch(() => loadedFaces.delete(key));
   return pending;
+}
+
+function installFace(key: string, face: FontFace) {
+  if (installedFaces.has(key)) return false;
+  document.fonts.add(face);
+  installedFaces.add(key);
+  return true;
+}
+
+// Loading one face at a time would invalidate native layout and the full
+// glyph atlas on every network completion. Commit ready ranges together.
+// A slow or failed download must not hold the other verified faces hostage.
+async function prepareShards(needed: FontShard[], baseUrl: string, subset: string | undefined) {
+  const ready = new Map<string, { face: FontFace; characters: string }>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    let added = '';
+    for (const [key, { face, characters }] of ready) {
+      if (installFace(key, face)) added += characters;
+    }
+    ready.clear();
+    if (subset && added) document.dispatchEvent(new CustomEvent(FLOW_GLYPHS_READY, { detail: added }));
+  };
+  const tasks = needed.map(async shard => {
+    const key = `InfiDao-${shard.id}-${shard.sha256}`;
+    const buffer = await loadFontAsset(shard, baseUrl);
+    const face = await loadFace(subset ?? key, buffer, shard.characters, key);
+    installFont(key, shard.characters, buffer);
+    if (!installedFaces.has(key)) {
+      ready.set(key, { face, characters: shard.characters });
+      timer ??= setTimeout(flush, 160);
+    }
+    return subset ?? key;
+  });
+  const results = await Promise.allSettled(tasks);
+  flush();
+  return results.map(result => {
+    if (result.status === 'rejected') throw result.reason;
+    return result.value;
+  });
 }
 
 function loadFontAsset(asset: FontAsset, baseUrl: string): Promise<ArrayBuffer> {
@@ -172,7 +210,7 @@ function prepareBaseFonts(manifest: FontManifest, baseUrl: string): Promise<stri
     const pending = (async () => {
       const buffers = await Promise.all(fonts.map(async (font, index) => {
         const data = await loadFontAsset(font, baseUrl);
-        await registerFace(font.family, data);
+        installFace(font.family, await loadFace(font.family, data));
         // The opening can already use Kangxi. A slow supplementary face or
         // a rare glyph several paragraphs away must not hold up the first line.
         if (index === 0) publishAvailableFaces(manifest);
@@ -226,14 +264,7 @@ export async function prepareFlowFonts(frames: Array<{ quote: string; fullText?:
   report({ phase: 'fonts', loaded: 0, total: assets.length });
   // Schedule the base faces first within the same global download cap.
   const basesReady = prepareBaseFonts(manifest, baseUrl);
-  const shardsReady = Promise.all(needed.map(async shard => {
-    const family = `InfiDao-${shard.id}-${shard.sha256}`;
-    const buffer = await loadFontAsset(shard, baseUrl);
-    // Every caller waits for the same face, including while another chain is loading it.
-    await registerFace(subset ?? family, buffer, shard.characters, family);
-    installFont(family, shard.characters, buffer);
-    return subset ?? family;
-  }));
+  const shardsReady = prepareShards(needed, baseUrl, subset);
   // Observe the same cached asset promises, including for concurrent callers.
   // Downloads count only after byte-length and SHA verification, before face installation.
   const progressReady = Promise.all(assets.map(asset => loadFontAsset(asset, baseUrl).then(() => {
