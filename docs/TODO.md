@@ -1,7 +1,7 @@
 # InfiDao TODO（MVP：JSON 优先）
 
-> 状态：已于 2026-04-24 被 superseded
-> 本文件仅保留 pre-reboot 历史参考价值。当前重启执行只认 `docs/SUPERPOWERS_REBOOT_PLAN.md` 与 `docs/plans/reboot-mvp-implementation-plan.md`；若与本文件冲突，以那两份为准。
+> 历史清单，2026-04-24 已停用。当前网页以[发布说明](deployment/web-flow.md)及[内测核验](qa/2026-12-14-beta-cold.md)为准。下方保留重启前的设计。
+
 
 > 目标：3 周跑通“输入一句 → JSON 向量检索 → 三段式解释 → 可点击回溯”。
 
