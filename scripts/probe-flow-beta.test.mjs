@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { betaCaps, betaModelCeiling, betaPaceDelay, betaParentMatches, betaScopeMatches, betaSnapshot,
   claimBetaOwner, loadBetaCohort, loadBetaPoetry, preloadBetaSnapshot, sourceRestartFor, stageTimingKeys, summarizeBeta } from './probe-flow-beta.mjs';
-import { browserProbeScript, hitButton, requestMatches, stageTimingEvidence, trustedBlank, verifiedExpiration } from './probe-flow-public.mjs';
+import { probePassageId, browserProbeScript, hitButton, requestMatches, stageTimingEvidence, trustedBlank, verifiedExpiration } from './probe-flow-public.mjs';
 
 const load = file => readFileSync(new URL('../' + file, import.meta.url));
 const core = new Map(load('data/rysxguji/guji-core-v1.jsonl').toString().trim().split('\n').map(line => {
@@ -299,3 +299,14 @@ test('real browser heading recovers an authentic local stale response and measur
       await browser.close();
     }
   });
+
+test('implicit passage IDs stay distinct when checking the production corpus', () => {
+  const spec = JSON.parse(load('data/corpus-manifest.json'));
+  const rows = load('data/sixclassics-sample.jsonl').toString().trim().split('\n').map(line => JSON.parse(line));
+  const indexed = new Map(rows.map(row => [probePassageId(row, spec), row.text]));
+  assert.equal(indexed.size, 20);
+  assert.match(indexed.get('lunyu-1-2'), /君子务本/);
+  assert.match(indexed.get('lunyu-1-1'), /有朋自远方来/);
+  assert.equal(probePassageId({ id: 'guji' }, spec), 'guji');
+  assert.throws(() => probePassageId({ ...rows[0], chapter: '未编' }, spec), /Unknown implicit/);
+});

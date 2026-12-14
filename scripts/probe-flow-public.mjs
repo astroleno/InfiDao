@@ -53,13 +53,17 @@ function options() {
   const { values } = parseArgs({ options: {
     live: { type: 'boolean' }, commit: { type: 'string' }, release: { type: 'string' },
     'entry-sha': { type: 'string' }, 'cold-only': { type: 'boolean' }, cohort: { type: 'string' },
-    'beta-baseline': { type: 'boolean' },
+    'beta-baseline': { type: 'boolean' }, 'beta-only': { type: 'string' },
     output: { type: 'string' }, help: { type: 'boolean' },
   } });
   if (values.help) return values;
   if (values['cold-only'] && !values.live) throw new Error('--cold-only requires --live');
   if (values['beta-baseline'] && (!values.live || values['cold-only'] || values.cohort)) {
     throw new Error('--beta-baseline requires --live and replaces --cold-only and --cohort');
+  }
+  if (values['beta-only'] !== undefined && (!values['beta-baseline'] ||
+      !values['beta-only'].split(',').every(id => /^(?:C(?:0[1-9]|1[0-9]|20)|P[1-3])$/.test(id)))) {
+    throw new Error('--beta-only requires --beta-baseline and comma-separated positions');
   }
   if (values.cohort !== undefined && (!values.live || values['cold-only'] || !/^(?:1[0-9]|20)$/.test(values.cohort))) {
     throw new Error('--cohort requires --live and a size from 10 to 20, and replaces --cold-only');
@@ -124,6 +128,17 @@ async function verifyRelease(config) {
     ...(manifest.classicalDisplaySha256 ? { classicalDisplaySha256: manifest.classicalDisplaySha256 } : {}) };
 }
 
+// Match buildPassageId in src/lib/data/corpus.ts for the original 20 records.
+// Reject unfamiliar implicit IDs rather than approving an ambiguous source.
+export function probePassageId(row, spec) {
+  if (row.id) return row.id;
+  const work = spec.works[row.source]?.workId;
+  const chapter = new Map([['学而篇', 1], ['经一章', 1], ['传二章', 2],
+    ['第一章', 1], ['第二章', 2], ['第三章', 3], ['第四章', 4]]).get(row.chapter);
+  if (!work || !chapter || !Number.isInteger(row.section)) throw new Error('Unknown implicit corpus ID');
+  return work + '-' + chapter + '-' + row.section;
+}
+
 function loadCorpus(release, coreRows) {
   const manifest = gitFile(release.commit, 'data/corpus-manifest.json');
   const spec = JSON.parse(manifest);
@@ -136,6 +151,8 @@ function loadCorpus(release, coreRows) {
     for (const line of data.toString().trimEnd().split('\n')) {
       if (!line.trim()) continue;
       const row = JSON.parse(line);
+      row.id = probePassageId(row, spec);
+      if (rows.has(row.id)) throw new Error('Duplicate corpus ID');
       rows.set(row.id, row.text);
       coreRows?.set(row.id, row);
     }
@@ -1049,6 +1066,8 @@ const blindFrame = frame => ({ source: frame.source, chapter: frame.chapterLabel
 
 async function runBetaCohort(browser, report, corpus, beta, blind) {
   for (const word of report.cohort) {
+    // Keep the full denominator. Targeted diagnostics must never pass as a full baseline.
+    if (beta.only && !beta.only.includes(word.id)) continue;
     if (report.stop) break;
     const delay = betaPaceDelay(report.flowPostTimes, performance.now());
     if (delay) await wait(delay, undefined, { signal: beta.signal });
@@ -1180,6 +1199,7 @@ async function main() {
     console.log('Live: add --live and supply all four options. Headless Chromium uses a 390 × 844 viewport.');
     console.log('Add --cold-only to limit a live run to one fresh root and one 静 branch (editorial on the current release).');
     console.log('Add --cohort <10-20> to predeclare distinct cold positions and test each in a fresh anonymous context.');
+    console.log('Use --beta-only C02,C17 for a diagnostic subset. Skipped positions remain not_attempted.');
     console.log('Add --beta-baseline for per-position checkpoints across 20 core plus 3 poetry positions. At most 92 model calls.');
     return;
   }
@@ -1212,7 +1232,7 @@ async function main() {
         report.checkpoint = () => {
           if (!report.interruption) writeBetaEvidence(report.output, 'checkpoint.json', betaEvidence(report));
         };
-        beta = { core, poetry: poetry.rows, signal: interruption.signal };
+        beta = { only: config['beta-only']?.split(','), core, poetry: poetry.rows, signal: interruption.signal };
         report.checkpoint();
         const { data } = await (await publicGet(origin + '/api/flow/content-packs')).json();
         report.contentPacks = Object.fromEntries((Array.isArray(data) ? data : []).filter(pack => ['core', 'poetry'].includes(pack.id))

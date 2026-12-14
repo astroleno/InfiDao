@@ -5,6 +5,8 @@ const createJestConfig = nextJest({
 });
 
 const customJestConfig = {
+  // Keep concurrent jsdom suites within the same resource envelope as CI.
+  maxWorkers: 2,
   roots: ["<rootDir>/tests"],
   setupFilesAfterEnv: ["<rootDir>/tests/setup/jest.setup.ts"],
   testEnvironment: "jest-environment-jsdom",
