@@ -158,4 +158,4 @@ gates whenever changing corpus or search code.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+The project declares MIT in [package.json](package.json).
