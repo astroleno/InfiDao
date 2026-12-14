@@ -95,8 +95,8 @@ test('locks 20 distinct words across four canonical openings and P1–P3 across 
   assert.equal(cohort.length, 23);
   assert.deepEqual(cohort.slice(-3).map(word => [word.id, word.word, word.selection.start, word.selection.end]),
     [['P1', '城', 6, 7], ['P2', '海內存知己', 26, 31], ['P3', '月', 0, 1]]);
-  assert.equal(cohort.filter(word => word.wireOperation === 'branch').length, 5);
-  assert.equal(cohort.filter(word => word.wireOperation === 'open/restartFrom').length, 18);
+  assert.equal(cohort.filter(word => word.wireOperation === 'branch').length, 0);
+  assert.equal(cohort.filter(word => word.wireOperation === 'open/restartFrom').length, 23);
   assert.equal(new Set(cohort.slice(0, 20).map(word => word.sourceId)).size, 4);
   assert.equal(new Set(cohort.slice(0, 20).map(word => word.word)).size, 20);
   for (const word of cohort) {
@@ -107,6 +107,11 @@ test('locks 20 distinct words across four canonical openings and P1–P3 across 
     assert.equal(betaParentMatches(record.chain.frames[0], word), false);
   }
   const fixed = JSON.parse(load('docs/qa/flow-blind/2026-11-29-beta-baseline.json'));
+  const prior = await loadBetaCohort(release, core, poetry, fixed);
+  assert.deepEqual(cohort.slice(5), prior.slice(5));
+  assert.deepEqual(cohort.slice(0, 5).map(point => point.word), ['物', '本末', '终始', '先后', '近道']);
+  assert.ok(cohort.every(point => point.sourceId !== 'rysxguji-daxue-1-2'));
+  assert.equal(prior.filter(point => point.wireOperation === 'branch').length, 5);
   fixed.core[2].points[2].end++;
   await assert.rejects(loadBetaCohort(release, core, poetry, fixed), /UTF-16 word position/);
 });
@@ -122,7 +127,7 @@ test('permits exact wire identities and bounds serialized requests before a clic
     assert.equal(requestMatches({ ...wire, ...change }, permit), false);
   }
   assert.deepEqual(betaCaps, { session: 23, open: 23, branch: 23 });
-  assert.deepEqual(betaModelCeiling, { routine: 79, maximum: 107 });
+  assert.deepEqual(betaModelCeiling, { routine: 69, maximum: 92 });
   assert.equal(betaPaceDelay([0, 2, 4, 6, 10, 12], 30), 0);
   assert.equal(betaPaceDelay([0, 2, 4, 6, 10, 12, 14, 16], 30), 59997);
   assert.equal(betaPaceDelay([0, 2, 4, 6, 10, 12, 14, 16], 60026), 0);

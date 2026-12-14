@@ -1,0 +1,41 @@
+{
+  "prepare": "restore-expired-reading",
+  "sourceId": "rysxguji-daxue-1-3",
+  "corpusVersion": "guji-core-v1",
+  "textHash": "7053702e3d726910bd76bee5934763b05c9fd660415d31cd6b187646c24b38bb",
+  "quoteStart": 0,
+  "quoteEnd": 20,
+  "quote": "物有本末，事有终始。知所先后，则近道矣。",
+  "points": [
+    {
+      "id": "C01",
+      "start": 0,
+      "end": 1,
+      "word": "物"
+    },
+    {
+      "id": "C02",
+      "start": 2,
+      "end": 4,
+      "word": "本末"
+    },
+    {
+      "id": "C03",
+      "start": 7,
+      "end": 9,
+      "word": "终始"
+    },
+    {
+      "id": "C04",
+      "start": 12,
+      "end": 14,
+      "word": "先后"
+    },
+    {
+      "id": "C05",
+      "start": 16,
+      "end": 18,
+      "word": "近道"
+    }
+  ]
+}

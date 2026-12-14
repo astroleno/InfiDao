@@ -1178,9 +1178,9 @@ async function main() {
   if (config.help) {
     console.log('Dry: node scripts/probe-flow-public.mjs [--commit <git-sha>] [--release <release-id>] [--entry-sha <sha256>] [--output <new-dir>]');
     console.log('Live: add --live and supply all four options. Headless Chromium uses a 390 × 844 viewport.');
-    console.log('Add --cold-only to limit a live run to one fresh root and one cold 静 branch.');
+    console.log('Add --cold-only to limit a live run to one fresh root and one 静 branch (editorial on the current release).');
     console.log('Add --cohort <10-20> to predeclare distinct cold positions and test each in a fresh anonymous context.');
-    console.log('Add --beta-baseline for per-position checkpoints across 20 core plus 3 poetry positions. At most 107 model calls.');
+    console.log('Add --beta-baseline for per-position checkpoints across 20 core plus 3 poetry positions. At most 92 model calls.');
     return;
   }
   const release = await verifyRelease(config);

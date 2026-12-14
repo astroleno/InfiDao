@@ -7,11 +7,12 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import classicText from '../shared/flow/classic-text.js';
 import codec from '../shared/content/codec.cjs';
 
-export const betaModelCeiling = { routine: 79, maximum: 107 };
+export const betaModelCeiling = { routine: 69, maximum: 92 };
 export const betaCaps = { session: 23, open: 23, branch: 23 };
 export const betaPacing = { postLimit: 8, windowMs: 60_000, postsPerPosition: 2 };
 export const stageTimingKeys = ['planMs', 'retrieveMs', 'generateMs', 'reviewToFirstQuoteMs'];
 const fixtureUrl = new URL('../docs/qa/flow-blind/2026-11-29-beta-baseline.json', import.meta.url);
+const coldOpeningUrl = new URL('../docs/qa/flow-blind/2026-12-14-beta-cold-opening.json', import.meta.url);
 const poetryPointUrl = new URL('../docs/qa/flow-blind/2026-11-26-batch2-fixed-points.json', import.meta.url);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const segmenter = new Intl.Segmenter('zh-Hans', { granularity: 'word' });
@@ -59,6 +60,9 @@ export async function loadBetaPoetry(readCommit) {
 
 export async function loadBetaCohort(release, coreRows, poetry, fixed = undefined) {
   const { core, poetry: poems } = fixed || JSON.parse(await readFile(fixtureUrl, 'utf8'));
+  // Keep the November cohort intact. Its first five words now use curated
+  // targets, which skip planning. Use the same recovery path for all 23 cold points.
+  if (!fixed) core[0] = JSON.parse(await readFile(coldOpeningUrl, 'utf8'));
   const { cases } = JSON.parse(await readFile(poetryPointUrl, 'utf8'));
   check(core.length === 4 && poems.length === 3 && new Set(core.map(root => root.sourceId)).size === 4 &&
     new Set(poems.map(root => root.sourceId)).size === 3, 'The beta cohort requires four distinct core passages and three poems');
@@ -71,7 +75,7 @@ export async function loadBetaCohort(release, coreRows, poetry, fixed = undefine
         sha(row.text) === textHash && row.text.slice(quoteStart, quoteEnd) === quote && quote.length >= 2 && quote.length <= 80 &&
         Number.isInteger(quoteStart) && quoteStart >= 0 && Number.isInteger(quoteEnd) && quoteEnd <= row.text.length,
       'Invalid frozen beta parent ' + sourceId);
-      const ordinaryOpen = pack === 'core' && index === 0;
+      const ordinaryOpen = !!fixed && pack === 'core' && index === 0 && sourceId === 'rysxguji-daxue-1-2';
       check(prepare === (ordinaryOpen ? 'public-default-open' : 'restore-expired-reading') &&
         points.length === (pack === 'core' ? 5 : 1), 'Invalid cohort preparation or size');
       if (pack === 'poetry') {
