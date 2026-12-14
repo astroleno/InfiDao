@@ -82,3 +82,39 @@ test('paragraph progress reaches the consumer before done and malformed readines
   const bad = fixture([wire([{ type: 'progress', requestId: 'r', chain: { ...progress, frames: [{ ...progress.frames[0], settled: { meaning: 'yes' } }] } }])]);
   await expect(bad.provider.open('', { requestId: 'r' })).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
 });
+
+test('a verified done completes even if the transport breaks before EOF', async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(wire([{ type: 'done', requestId: 'r', chain }])); },
+    pull(controller) { controller.error(new TypeError('connection lost after done')); },
+  }, { highWaterMark: 0 });
+  const fetcher = jest.fn(async (url: RequestInfo | URL) => String(url).endsWith('/session')
+    ? { ok: true } as Response : { ...response([]), body } as Response);
+  const provider = createRemoteFlowProvider({ fetch: fetcher });
+  await expect(provider.open('', { requestId: 'r' })).resolves.toEqual(chain);
+  expect(body.locked).toBe(false);
+});
+
+test('a delayed 401 cannot invalidate a newer session shared by concurrent readers', async () => {
+  let renewals = 0;
+  let release!: (response: Response) => void;
+  const delayed = new Promise<Response>(resolve => { release = resolve; });
+  const fetcher = jest.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (String(url).endsWith('/session')) {
+      renewals++;
+      return { ok: true } as Response;
+    }
+    const { requestId } = JSON.parse(init!.body as string);
+    if (requestId === 'slow') return delayed;
+    if (requestId === 'fast') return response([], 401);
+    return response([wire([{ type: 'done', requestId, chain }])]);
+  });
+  const provider = createRemoteFlowProvider({ fetch: fetcher });
+  const slow = provider.open('', { requestId: 'slow' });
+  await expect(provider.open('', { requestId: 'fast' })).rejects.toMatchObject({ code: 'BUSY' });
+  await expect(provider.open('', { requestId: 'retry' })).resolves.toEqual(chain);
+  release(response([], 401));
+  await expect(slow).rejects.toMatchObject({ code: 'BUSY' });
+  await expect(provider.open('', { requestId: 'next' })).resolves.toEqual(chain);
+  expect(renewals).toBe(2);
+});

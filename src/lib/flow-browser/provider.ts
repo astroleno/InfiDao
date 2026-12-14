@@ -52,14 +52,16 @@ export function createRemoteFlowProvider(options: { fetch?: typeof fetch; timeou
       }).catch(error => { if (session === pending) session = null; throw error; });
       session = pending;
     }
+    const activeSession = session;
     consumers++;
     let abort!: () => void;
     try {
       signal.throwIfAborted();
-      await Promise.race([session, new Promise<never>((_, reject) => {
+      await Promise.race([activeSession, new Promise<never>((_, reject) => {
         abort = () => reject(Object.assign(new Error('CANCELLED'), { cancelled: true }));
         signal.addEventListener('abort', abort, { once: true });
       })]);
+      return { activeSession };
     } finally {
       if (abort) signal.removeEventListener('abort', abort);
       consumers--;
@@ -73,20 +75,22 @@ export function createRemoteFlowProvider(options: { fetch?: typeof fetch; timeou
     const promise = (async () => {
       let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
       try {
-        await ensureSession(controller.signal); controller.signal.throwIfAborted();
+        const { activeSession } = await ensureSession(controller.signal);
+        controller.signal.throwIfAborted();
         const response = await fetcher(base + '/api/flow', { method: 'POST', credentials: 'same-origin', signal: controller.signal,
           headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify({
             ...((op === 'open' && input.chainId && (!restoredScopes.has(input.chainId) || restoredScopes.get(input.chainId) === contentPacksKey(currentContentPacks()))) ? {} : { contentPacks: currentContentPacks() }),
             ...input, graph: true, op, requestId }) });
         if (!response.ok) {
-          if (response.status === 401) session = null;
+          // A late 401 from an older request must not discard a refreshed session.
+          if (response.status === 401 && session === activeSession) session = null;
           const body = await response.json().catch(() => null);
           throw providerError(body?.error?.code || 'UNAVAILABLE', body?.error?.message || '这条联系暂未展开，原句仍可阅读。');
         }
         if (!response.body || !response.headers.get('content-type')?.includes('application/x-ndjson')) throw providerError('INVALID_RESPONSE', '阅读服务的回复不完整，请重试。');
         reader = response.body.getReader();
         const decoder = new TextDecoder('utf-8', { fatal: true });
-        let buffer = '', result: BrowserFlowBatch | null = null;
+        let buffer = '';
         function eventLine(line: string) {
           if (!line.trim()) return;
           if (line.length > 1024 * 1024) throw providerError('INVALID_RESPONSE', '这次回复过长，请重新展开。');
@@ -108,17 +112,22 @@ export function createRemoteFlowProvider(options: { fetch?: typeof fetch; timeou
           controller.signal.throwIfAborted();
           rememberScope(chain);
           hooks.onEvent?.(event);
-          if (event.type === 'done') result = chain;
+          return event.type === 'done' ? chain : undefined;
         }
         for (;;) {
           const part = await reader.read(); controller.signal.throwIfAborted();
           buffer += part.done ? decoder.decode() : decoder.decode(part.value, { stream: true });
           let boundary: number;
-          while ((boundary = buffer.indexOf('\n')) >= 0) { eventLine(buffer.slice(0, boundary)); buffer = buffer.slice(boundary + 1); }
+          while ((boundary = buffer.indexOf('\n')) >= 0) {
+            const result = eventLine(buffer.slice(0, boundary));
+            // A validated done is terminal. EOF may lag or never arrive on a weak connection.
+            if (result) return result;
+            buffer = buffer.slice(boundary + 1);
+          }
           if (buffer.length > 1024 * 1024) throw providerError('INVALID_RESPONSE', '这次回复过长，请重新展开。');
           if (part.done) break;
         }
-        if (buffer.trim()) eventLine(buffer);
+        const result = eventLine(buffer);
         if (!result) throw providerError('INCOMPLETE', '连接已中断，已到达的经文仍可阅读，可以重试补全。');
         return result;
       } catch (error) {
@@ -128,7 +137,9 @@ export function createRemoteFlowProvider(options: { fetch?: typeof fetch; timeou
         if (error instanceof SyntaxError) throw providerError('INVALID_RESPONSE', '阅读服务的回复不完整，请重试。');
         throw error;
       } finally {
-        clearTimeout(timer); await reader?.cancel().catch(() => {}); reader?.releaseLock();
+        clearTimeout(timer);
+        void reader?.cancel().catch(() => {});
+        reader?.releaseLock();
       }
     })();
     return Object.assign(promise, { cancel: () => controller.abort() });
