@@ -135,49 +135,46 @@ function buildQueryTerms(query: string): QueryTerm[] {
   return uniqueByTerm(terms).filter((term) => !isStopped(term.term));
 }
 
-function scorePassage(passage: PassageRecord, terms: QueryTerm[], haystack = normalize(`${passage.source} ${passage.workTitle} ${passage.chapter} ${passage.text}`)): LexicalCandidate | null {
-  const matched = terms.filter(({ term }) => haystack.includes(term));
-
-  if (matched.length === 0) {
-    return null;
-  }
-
-  const sourceTerm = normalize(passage.source);
-  const titleTerm = normalize(passage.workTitle);
-  const chapterTerm = normalize(passage.chapter);
-  const exactSourceBoost = terms.some(({ term }) => term === sourceTerm || term === titleTerm) ? 0.2 : 0;
-  const exactChapterBoost = terms.some(({ term }) => term === chapterTerm) ? 0.12 : 0;
-  const matchedWeight = matched.reduce((score, term) => score + term.weight, 0);
+// The index and the linear scan supply the same ordered matches. Compute
+// query-wide weights once, even for phrases shared by hundreds of passages.
+function passageScorer(terms: QueryTerm[]) {
+  const keys = new Set(terms.map(({ term }) => term));
   const possibleWeight = terms.reduce((score, term) => score + term.weight, 0);
-  const domainEvidenceWeight = matched
-    .filter((term) => term.domainEvidence)
-    .reduce((score, term) => score + term.weight, 0);
-  const credibleMatchedWeight = matched
-    .filter((term) => term.domainEvidence || termLength(term.term) >= 3)
-    .reduce((score, term) => score + term.weight, 0);
-  const hasDomainEvidence = domainEvidenceWeight >= 0.9 || exactSourceBoost > 0 || exactChapterBoost > 0;
-  const coverageScore = matchedWeight / Math.max(1, possibleWeight);
-  const credibleCoverageScore = credibleMatchedWeight / Math.max(1, possibleWeight);
-  const bestTermScore = Math.max(...matched.map((term) => term.weight)) / 1.4;
-  const evidenceDensityScore = domainEvidenceWeight / Math.max(1, matchedWeight);
-  const densityBoost = Math.min(0.18, Math.max(0, matched.length - 1) * 0.045);
-  const unsupportedBigramOnly = !hasDomainEvidence && matched.length === 1 && matched[0]?.kind === "ngram";
-  const rawScore =
-    bestTermScore * 0.32 +
-    coverageScore * 0.28 +
-    credibleCoverageScore * 0.2 +
-    evidenceDensityScore * 0.12 +
-    densityBoost +
-    exactSourceBoost +
-    exactChapterBoost;
-  const lexicalScore = unsupportedBigramOnly ? Math.min(0.18, rawScore) : Math.min(1, rawScore);
+  return (passage: PassageRecord, matched: QueryTerm[]): LexicalCandidate | null => {
+    if (!matched.length) return null;
+    const exactSourceBoost = keys.has(normalize(passage.source)) || keys.has(normalize(passage.workTitle)) ? 0.2 : 0;
+    const exactChapterBoost = keys.has(normalize(passage.chapter)) ? 0.12 : 0;
+    let matchedWeight = 0, domainEvidenceWeight = 0, credibleMatchedWeight = 0, bestWeight = 0;
+    for (const item of matched) {
+      matchedWeight += item.weight;
+      if (item.domainEvidence) domainEvidenceWeight += item.weight;
+      if (item.domainEvidence || termLength(item.term) >= 3) credibleMatchedWeight += item.weight;
+      bestWeight = Math.max(bestWeight, item.weight);
+    }
+    const hasDomainEvidence = domainEvidenceWeight >= 0.9 || exactSourceBoost > 0 || exactChapterBoost > 0;
+    const coverageScore = matchedWeight / Math.max(1, possibleWeight);
+    const credibleCoverageScore = credibleMatchedWeight / Math.max(1, possibleWeight);
+    const bestTermScore = bestWeight / 1.4;
+    const evidenceDensityScore = domainEvidenceWeight / Math.max(1, matchedWeight);
+    const densityBoost = Math.min(0.18, Math.max(0, matched.length - 1) * 0.045);
+    const unsupportedBigramOnly = !hasDomainEvidence && matched.length === 1 && matched[0]?.kind === "ngram";
+    const rawScore =
+      bestTermScore * 0.32 +
+      coverageScore * 0.28 +
+      credibleCoverageScore * 0.2 +
+      evidenceDensityScore * 0.12 +
+      densityBoost +
+      exactSourceBoost +
+      exactChapterBoost;
+    const lexicalScore = unsupportedBigramOnly ? Math.min(0.18, rawScore) : Math.min(1, rawScore);
 
-  return {
-    ...passage,
-    lexicalScore: Number(lexicalScore.toFixed(4)),
-    matchedTerms: matched.map((term) => term.term),
-    evidenceScore: Number((domainEvidenceWeight + exactSourceBoost + exactChapterBoost).toFixed(4)),
-    hasDomainEvidence,
+    return {
+      ...passage,
+      lexicalScore: Number(lexicalScore.toFixed(4)),
+      matchedTerms: matched.map((term) => term.term),
+      evidenceScore: Number((domainEvidenceWeight + exactSourceBoost + exactChapterBoost).toFixed(4)),
+      hasDomainEvidence,
+    };
   };
 }
 
@@ -188,8 +185,12 @@ export function rankLexicalCandidates(corpus: PassageRecord[], query: string, li
     return [];
   }
 
+  const score = passageScorer(terms);
   return corpus
-    .map((passage) => scorePassage(passage, terms))
+    .map((passage) => {
+      const text = normalize(`${passage.source} ${passage.workTitle} ${passage.chapter} ${passage.text}`);
+      return score(passage, terms.filter(({ term }) => text.includes(term)));
+    })
     .filter((candidate): candidate is LexicalCandidate => candidate !== null)
     .sort(
       (left, right) =>
@@ -228,13 +229,23 @@ export function buildLexicalIndex(corpus: PassageRecord[]) {
     return smallest;
   }
   const rank = (query: string, limit: number): LexicalCandidate[] => {
-    const terms = buildQueryTerms(query), selected = new Set<number>();
-    for (const { term } of terms) {
-      const hits = narrowestPair(Array.from(term));
-      if (!hits) { corpus.forEach((_, i) => selected.add(i)); continue; }
-      for (const index of hits) selected.add(index);
+    const terms = buildQueryTerms(query), score = passageScorer(terms);
+    const matches = new Map<number, QueryTerm[]>();
+    for (const item of terms) {
+      const chars = Array.from(item.term);
+      const hits = narrowestPair(chars);
+      // A bigram posting is already an exact match. Longer terms require
+      // one substring check, and only in rows containing their rarest pair.
+      const add = (index: number) => {
+        if (chars.length !== 2 && !texts[index]!.includes(item.term)) return;
+        const prior = matches.get(index);
+        if (prior) prior.push(item);
+        else matches.set(index, [item]);
+      };
+      if (hits) hits.forEach(add);
+      else corpus.forEach((_, index) => add(index));
     }
-    return Array.from(selected, index => scorePassage(corpus[index]!, terms, texts[index]))
+    return Array.from(matches, ([index, matched]) => score(corpus[index]!, matched))
       .filter((candidate): candidate is LexicalCandidate => candidate !== null)
       .sort((a, b) => b.lexicalScore - a.lexicalScore || b.evidenceScore - a.evidenceScore || a.id.localeCompare(b.id))
       .slice(0, limit);

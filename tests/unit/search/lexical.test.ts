@@ -64,6 +64,19 @@ describe("rankLexicalCandidates", () => {
     }
   });
 
+  it("does not count every pair as a phrase when the original separates them", () => {
+    const rows = [
+      { ...corpus[0]!, id: "parts", text: "甲乙，乙丙，丙丁。𠮷甲，甲乙。" },
+      { ...corpus[0]!, id: "whole", text: "𠮷甲乙丙丁。甲乙丙丁。" },
+    ];
+    const rank = buildLexicalIndex(rows);
+    const hits = rank("𠮷甲乙丙丁", 2);
+    expect(hits).toEqual(rankLexicalCandidates(rows, "𠮷甲乙丙丁", 2));
+    expect(hits[0]!.id).toBe("whole");
+    expect(hits[0]!.matchedTerms).toEqual(["𠮷甲乙丙丁", "𠮷甲", "甲乙", "乙丙", "丙丁"]);
+    expect(hits[1]!.matchedTerms).not.toContain("𠮷甲乙丙丁");
+  });
+
   it("rewards exact source and text matches", () => {
     const results = rankLexicalCandidates(corpus, "大学 明德", 5);
 
