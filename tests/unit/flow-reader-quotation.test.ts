@@ -1,0 +1,144 @@
+/** @jest-environment node */
+import { randomUUID } from 'node:crypto';
+import { resolveContentScope } from '@/lib/content/scope';
+import { resetContentStore } from '@/lib/content/store';
+import { FlowError, type FlowEvent } from '@/lib/flow/contracts';
+import { flowJson } from '@/lib/flow/model';
+import { withFlowModelBudget } from '@/lib/flow/model-budget';
+import { readerQuotation } from '@/lib/flow/open-seed-quote';
+import { reviewRelations } from '@/lib/flow/relations';
+import { runFlow } from '@/lib/flow/service';
+
+jest.mock('@/lib/flow/model', () => ({ flowJson: jest.fn(), flowModelConfig: () => ({ model: 'reader-test' }) }));
+jest.mock('@/lib/flow/relations', () => ({ reviewRelations: jest.fn() }));
+
+const flag = process.env.FLOW_READER_QUOTATIONS;
+const seed = '學而不思則罔思而不學則殆';
+const canonical = '学而不思，则罔；思而不学，则殆。';
+const budget = { reserveModels: jest.fn(async () => {}), chargeModel: jest.fn(async () => {}) };
+const signal = new AbortController().signal;
+beforeEach(() => {
+  delete process.env.FLOW_READER_QUOTATIONS;
+  jest.resetAllMocks();
+  jest.mocked(reviewRelations).mockImplementation(async frames => frames);
+});
+afterEach(() => {
+  if (flag === undefined) delete process.env.FLOW_READER_QUOTATIONS;
+  else process.env.FLOW_READER_QUOTATIONS = flag;
+});
+afterAll(resetContentStore);
+
+test.each([seed, '「' + seed + '」', '学而不思则罔，思而不学则殆。'])('whole original %s arrives before prose and replays without a new hold', async input => {
+  const owner = randomUUID(), request = { op: 'open' as const, requestId: randomUUID(), graph: true as const, seed: input };
+  const events: FlowEvent[] = [], observer = jest.fn();
+  const run = () => withFlowModelBudget(budget, () => runFlow(request, owner, signal, event => events.push(event), undefined, observer));
+  jest.mocked(flowJson).mockImplementationOnce(async (_, prompt) => {
+    if (events[0]?.type !== 'head') throw new Error('Expected a canonical head before generation');
+    const frame = events[0].chain.frames[0]!;
+    expect(frame).toMatchObject({ ready: false, quote: canonical, reflection: '', meaning: '', source: '论语' });
+    expect(frame.fullText.slice(frame.quoteStart, frame.quoteEnd)).toBe(canonical);
+    expect(prompt).toMatchObject({ seed: input, head: { sourceId: frame.sourceId, quote: canonical },
+      candidates: [{ sourceId: frame.sourceId, text: expect.stringContaining(canonical) }] });
+    return { frames: [{ sourceId: frame.sourceId, quote: canonical, meaning: '', reflection: '两种偏失各有缘由。', relevance: .99, anchors: [] }] };
+  });
+  await run();
+  expect(budget.reserveModels).toHaveBeenCalledWith(2);
+  expect(flowJson).toHaveBeenCalledTimes(1);
+  expect(reviewRelations).toHaveBeenCalledTimes(1);
+  expect(observer.mock.calls[0]![0].compact).toHaveLength(1);
+  const done = events.at(-1);
+  if (done?.type !== 'done' || events[0]?.type !== 'head') throw new Error('Missing completion');
+  expect(done.chain.frames[0]).toMatchObject({ ready: true, quote: canonical, id: events[0].chain.frames[0]!.id });
+  events.length = 0;
+  await run();
+  expect(events).toEqual([done]);
+  expect(budget.reserveModels).toHaveBeenCalledTimes(1);
+  expect(flowJson).toHaveBeenCalledTimes(1);
+});
+
+test('without quota even a matched line is not streamed', async () => {
+  const emit = jest.fn();
+  budget.reserveModels.mockRejectedValueOnce(new FlowError('BUDGET_REACHED', '今日已满', 429));
+  await expect(withFlowModelBudget(budget, () => runFlow({ op: 'open', graph: true, requestId: randomUUID(), seed },
+    randomUUID(), signal, emit))).rejects.toMatchObject({ code: 'BUDGET_REACHED' });
+  expect(emit).not.toHaveBeenCalled();
+  expect(flowJson).not.toHaveBeenCalled();
+});
+
+test('a declined gloss cannot replace the original or publish the draft', async () => {
+  const events: FlowEvent[] = [];
+  jest.mocked(flowJson).mockImplementationOnce(async () => {
+    if (events[0]?.type !== 'head') throw new Error('Expected head');
+    return { frames: [{ sourceId: events[0].chain.frames[0]!.sourceId, quote: canonical,
+      meaning: '', reflection: '未核验的解释。', relevance: .99, anchors: [] }] };
+  });
+  jest.mocked(reviewRelations).mockResolvedValueOnce([]);
+  await expect(runFlow({ op: 'open', graph: true, seed, requestId: randomUUID() }, randomUUID(), signal, event => events.push(event)))
+    .rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(events.map(event => event.type)).toEqual(['head']);
+  expect(JSON.stringify(events)).not.toContain('未核验');
+});
+
+test.each([
+  '己所不欲，勿施于人', '知止而后有定', '穷则独善其', '如何看待挫折', '「学而不思则罔」与「思而不学则殆」',
+  '学而不思则罔，思而不学则殆。请聊聊实践', '「学而不思则罔」的下句呢？', '学而不思则罔\n思而不学则殆',
+])('does not preselect an ambiguous, partial, malformed or contextual input %s', async text => {
+  expect((await readerQuotation(text, await resolveContentScope())).direct).toBeUndefined();
+});
+
+test('a question keeps the plan and retrieves the whole edition around the reference without pinning an answer', async () => {
+  const events: FlowEvent[] = [], observer = jest.fn();
+  const question = '「穷则独善其身，达则兼善天下」前文说到什么？';
+  jest.mocked(flowJson).mockResolvedValueOnce({ focus: '读前文', terms: ['知止', '止于至善'] })
+    .mockResolvedValueOnce({ frames: [] });
+  await expect(withFlowModelBudget(budget, () => runFlow({ op: 'open', seed: question, graph: true, requestId: randomUUID() },
+    randomUUID(), signal, event => events.push(event), undefined, observer))).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  const snapshot = observer.mock.calls[0]![0];
+  expect(snapshot.force).toBeUndefined();
+  expect(snapshot.seedQuote.sourceId).toBe(snapshot.compact[0].sourceId);
+  expect(snapshot.seedQuote).not.toHaveProperty('text');
+  expect(budget.reserveModels).toHaveBeenCalledWith(3);
+  expect(events).toEqual([]);
+});
+
+test('one complete poetry line may include its short second half, only in an active pack', async () => {
+  const core = await resolveContentScope(), mixed = await resolveContentScope(['core', 'poetry']);
+  expect(await readerQuotation('春眠不觉晓', core)).toEqual({});
+  expect(await readerQuotation(seed, { ...core, unavailable: ['poetry'] })).toEqual({});
+  const { direct } = await readerQuotation('春眠不觉晓', mixed);
+  expect(direct!.quote).toBe('春眠不覺曉，處處聞啼鳥。');
+  expect(direct!.passage.text.slice(direct!.range.start, direct!.range.end)).toBe('春眠不覺曉，');
+});
+
+test('a single different glyph recovers a comparison, never an asserted correction or a pinned quote', async () => {
+  const mixed = await resolveContentScope(['core', 'poetry']);
+  const remembered = '床前明月光，疑是地上霜';
+  const { direct, comparison } = await readerQuotation(remembered, mixed);
+  expect(direct).toBeUndefined();
+  expect(comparison?.phrase).toBe('牀前看月光，疑是地上霜');
+  expect(comparison?.whole).toBe(true);
+  expect((await readerQuotation('「' + remembered + '」里写到什么？', mixed)).comparison?.whole).toBe(false);
+  expect(await readerQuotation(remembered, await resolveContentScope())).toEqual({});
+  expect(await readerQuotation('床前明月光，疑是天上霜', mixed)).toEqual({});
+  expect(await readerQuotation('床前明月光', mixed)).toEqual({});
+  const events: FlowEvent[] = [];
+  jest.mocked(flowJson).mockResolvedValueOnce({ focus: '辨别异文', terms: ['明月', '故乡'] })
+    .mockResolvedValueOnce({ frames: [] });
+  await expect(runFlow({ op: 'open', graph: true, seed: remembered, contentPacks: ['core', 'poetry'], requestId: randomUUID() },
+    randomUUID(), signal, event => events.push(event))).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(events).toEqual([]);
+  expect(flowJson).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({
+    head: null, focus: expect.stringContaining('一字之别'), comparison: { sourceId: comparison!.passage.id, phrase: comparison!.phrase },
+  }), signal);
+});
+
+test('the runtime opt-out keeps seeded web openings on the full path', async () => {
+  process.env.FLOW_READER_QUOTATIONS = '0';
+  const emit = jest.fn(), observer = jest.fn();
+  jest.mocked(flowJson).mockResolvedValueOnce({ focus: '平衡学与思', terms: ['学而不思', '思而不学'] })
+    .mockResolvedValueOnce({ frames: [] });
+  await expect(runFlow({ op: 'open', graph: true, seed, requestId: randomUUID() }, randomUUID(), signal, emit, undefined, observer))
+    .rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(emit).not.toHaveBeenCalled();
+  expect(observer.mock.calls[0]![0].seedQuote).toBeUndefined();
+});

@@ -20,7 +20,7 @@ import { poemEvidenceFor } from './poem-evidence';
 import { linkedReading } from './reading-links';
 import { OPENING_QUOTE } from './opening';
 import { completeOpening, isOpeningSource, openingLink, OPENING_EDITION } from './curated-opening';
-import { applyOpenSeedQuote, resolveOpenSeedQuote } from './open-seed-quote';
+import { applyOpenSeedQuote, readerQuotation, resolveOpenSeedQuote } from './open-seed-quote';
 import { verifiedBranchSignature, type VerifiedBranch, type VerifiedBranchDraft } from './verified-branch';
 async function lookupPassage(id: string, version?: string) {
   return id.startsWith('poetry-') ? findFlowPassage(id, version) : (await flowCorpus()).find(row => row.id === id);
@@ -197,6 +197,7 @@ function explainsHead(batch: GeneratedBatch, head: unknown) {
 async function generateNode(input: Record<string, unknown>, signal: AbortSignal, verify: (batch: GeneratedBatch) => FlowFrame[], previousQuotes: string[]) {
   const prompt = NODE_PROMPT + '\n' + familyDecisionGuidance(typeof input.seed === 'string' && !input.readingContext ? input.seed : '') + '\n默认只输出最相关的一个主选。有head时frames最多1项，仅解释head并保持引文不变。没有head且主选联系存在原义歧义时，才提供至多一个有实质区别的备选（frames最多2项），主选在前；备选的anchors=[]，省略knowledge，只写简短原义和具体联系。它们是同一次核验的候选，最终只交付一个节点，不为备选凑数。' +
     '\nreadingContext是本次主动选择的词及其语境，focus是它要继续理解的问题；seed仅为来路，不得覆盖新方向。以原义明确的相近观点或有理由的对照回应当前词，不能只搜索同字。候选text是完整原文中的局部片段。avoidQuote和avoidQuotes是本次不能直接复写的经句（含已核实的异写）；主选不能返回相同、截短或扩长的引文，也不能换出处、标点或异写重复。经典汇编可能重收同一句，另一个sourceId不代表新内容。' +
+    (input.comparison ? '\ncomparison 是与输入接近的一段底本文字。先核对它与输入的关系，确实相应时逐字引用该段，点出一字之别，不改原文，不推断源流。读者另有提问时优先回答提问。' : '') +
     (input.graph ? '\ngraph=true：这是可循环的阅读图。visitedQuotes是更早读过的节点，不是排除清单；若当前词与旧经句有明确语义联系，可以重访该句，reflection必须说明本次具体联系。预备anchor也可以指向更早经句，包括来路中的经句，也允许同一个sourceId内另一条不同的经句，但不能指向本节点本身。不要为了循环而牵强连线，也不必为了新颖刻意避开相关旧句。' : '') +
     '\n长度是硬性要求：quote和target.quote各为2–80字，meaning、reflection、sense及target.meaning各不超过100字，direction不超过80字。候选原文可能很长，只选完整可读的短句，不抄整段。';
   try {
@@ -514,7 +515,14 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     }
     // Completed replays return above. New work needs generation + review,
     // and one planning call only when no stored plan/anchor is available.
-    const needsPlan = !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
+    // Only a new web reading can start with the original itself. A question
+    // about a quotation must still choose an answer, possibly its next line.
+    const quoteLookup = (process.env.FLOW_READER_QUOTATIONS ?? (graph ? '1' : '0')) === '1';
+    const opening = quoteLookup && graph && seed && !state && !parent && request.op === 'open' && !request.chainId && !request.restartFrom && !request.rebaseFrom
+      ? await measureFlowPhase('retrieve', () => readerQuotation(seed, scope)) : undefined;
+    const direct = opening?.direct;
+    assertCurrent();
+    const needsPlan = !direct && !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
     // Check that three foreground calls remain available without holding
     // them: the reader can spend those calls even while preparation finishes.
     if (!reservedOpening) await reserveFlowModels(needsPlan ? 3 : 2, request.prefetch ? 3 : undefined);
@@ -557,6 +565,12 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         focus = plan.focus; terms = plan.terms; fromQuote = plan.fromQuote;
         readingContext = 'readingContext' in plan ? plan.readingContext : undefined;
         poetrySelection = 'poetrySelection' in plan ? plan.poetrySelection : undefined;
+      } else if (direct) {
+        const { passage, range, quote } = direct;
+        head = frameFrom(passage, quote, '', 1, undefined, range.start);
+        focus = '从《' + passage.workTitle + '》的原句出发，读清其中的用字、意象或转折，不代读者设定处境。';
+        terms = Array.from(quote.matchAll(/\p{Script=Han}{2,20}/gu), match => match[0]).slice(0, 5);
+        if (!terms.length) terms = [Array.from(quotationKey(quote)).slice(0, 10).join('')];
       } else {
         const plan = seed ? await measureFlowPhase('plan', () => planFocus(seed, signal, scope.packIds)) : { focus: '辨明方向，再安顿当下', terms: ['知止而后有定', '物有本末', '存其心'] };
         focus = plan.focus; terms = plan.terms;
@@ -605,6 +619,8 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     const previousQuotes = [...new Set([...inherited, state.fromQuote, ...completedFrames.map(frame => frame.quote), ...(reservation.declined ?? [])]
       .filter((quote): quote is string => Boolean(quote)))];
     const { recalled, samePoem, quoteRange, seedQuote, word } = await measureFlowPhase('retrieve', async () => {
+      if (direct) return { recalled: [direct.passage], seedQuote: direct.range,
+        samePoem: undefined, quoteRange: undefined, word: undefined };
       const terms = state!.terms;
       // The model can only explain the checked head. In the first curated
       // branch its full source is already known, so skip speculative ranking.
@@ -675,8 +691,17 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       }
       const initialOpen = !head && !request.chainId && request.op === 'open' && !request.restartFrom && !request.rebaseFrom &&
         !state!.initial && !state!.chain.parentChainId && !state!.readingContext;
-      const resolution = initialOpen && state!.chain.seed && process.env.FLOW_READER_QUOTATIONS === '1'
-        ? await resolveOpenSeedQuote(state!.chain.seed, scope) : undefined;
+      if (initialOpen && opening?.comparison && !excluded.has(opening.comparison.passage.id)) {
+        // Show the close reading first, with the surrounding passage, but
+        // never send it as a head or record it as an exact match.
+        const { passage, start, phrase } = opening.comparison;
+        const added = !baseline.some(row => row.id === passage.id);
+        return { recalled: added ? [...baseline.slice(0, 39), passage] : baseline, samePoem: undefined,
+          quoteRange: { sourceId: passage.id, corpusVersion: passage.corpusVersion, textHash: passage.textHash,
+            start, end: start + phrase.length, added }, seedQuote: undefined, word: undefined };
+      }
+      const resolution = initialOpen && state!.chain.seed && quoteLookup && !scope.unavailable.length
+        ? opening ? opening.resolution : await resolveOpenSeedQuote(state!.chain.seed, scope) : undefined;
       return { ...applyOpenSeedQuote(baseline, resolution, excluded, previousQuotes), samePoem: undefined, word: undefined };
     });
     const compact = compactCandidates(recalled, state.terms, head, previousQuotes, samePoem, quoteRange, word), candidates = compact.passages;
@@ -707,7 +732,11 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       candidates, nextOrdinal, head, previousQuotes, !!graph).filter(frame => !repeated(frame));
     // Preserve the original plan on the chain. Only the current next step
     // narrows its focus to the last completed reading.
-    const focus = continuing && recentReadings.length
+    const comparison = opening?.comparison && compact.input.some(row =>
+      row.sourceId === opening.comparison?.passage.id && row.text.includes(opening.comparison.phrase)) ? opening.comparison : undefined;
+    const focus = comparison?.whole
+      ? '读者只给了一联。先看《' + comparison.passage.workTitle + '》中相近的这一联，若语境相合，就读清输入与底本一字之别带来的变化。不得断言读者记错或推测版本源流，不因同字转引别篇。'
+      : continuing && recentReadings.length
       ? (last?.provenance === 'curated' && last.ordinal > 1 ? last.reflection : state.chain.focus) + '\n沿此意继续，紧接最近一段中的具体意象、做法或疑问，再多走一步。可补足条件、转换视角或提出对照。仅仅同题、同字或换句话重讲都不算接续。'
       : state.chain.focus;
     const turn = contextForTurn(state, continuing, nextOrdinal);
@@ -718,6 +747,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       ...(graph ? { graph: true, visitedQuotes: state!.priorQuotes || [] } : {}),
       ...(turn ? { readingContext: turn } : {}),
       ...(recentReadings.length ? { recentReadings } : {}),
+      ...(comparison ? { comparison: { sourceId: comparison.passage.id, phrase: comparison.phrase } } : {}),
       avoidQuote: state!.fromQuote || null,
       avoidQuotes: [...new Set(previousQuotes.flatMap(quotationSpellings))],
       candidates: compact.input,

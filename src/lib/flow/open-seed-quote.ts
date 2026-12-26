@@ -19,7 +19,10 @@ export function explicitOpenQuotation(seed: string) {
   if (seed.length > 120) return;
   const matches = [...seed.matchAll(quotation)], match = matches[0];
   if (!match || matches.length !== 1 || quoteMark.test(seed.slice(0, match.index) + seed.slice(match.index + match[0].length))) return;
-  const text = match.slice(1).find(part => part !== undefined)!.trim();
+  return quotationCue(match.slice(1).find(part => part !== undefined)!.trim());
+}
+
+function quotationCue(text: string) {
   if (text.length > 80 || lineBreak.test(text)) return;
   const letters = [...text.replace(separators, '')];
   if (letters.length < 5 || letters.length > 60 || !letters.every(char => han.test(char))) return;
@@ -46,7 +49,87 @@ export type OpenSeedQuoteResolution = { hit: OpenSeedQuote } | { reason: 'missin
 
 export async function resolveOpenSeedQuote(seed: string, scope: ContentScope): Promise<OpenSeedQuoteResolution | undefined> {
   const cue = explicitOpenQuotation(seed);
-  if (!cue) return;
+  return cue ? resolveCue(cue, scope) : undefined;
+}
+
+type ReaderQuotation = {
+  direct?: OpenSeedQuote & { quote: string };
+  resolution?: OpenSeedQuoteResolution;
+  comparison?: { passage: PassageRecord; phrase: string; start: number; whole: boolean };
+};
+
+// A remembered couplet can differ by a character from this edition. One
+// half must survive intact. FTS only narrows the search; inspect bounded
+// clauses in the original, and never treat a near match as a verified head.
+async function nearbyCouplet(key: string, version: string | undefined, whole: boolean): Promise<ReaderQuotation['comparison']> {
+  const wanted = Array.from(key);
+  if (wanted.length < 9 || wanted.length > 32) return;
+  const half = Math.floor(wanted.length / 2);
+  const parts = [wanted.slice(0, half).join(''), wanted.slice(half).join('')];
+  const rows = await poetryBodyMatches(parts, version).catch(() => undefined);
+  let result: ReaderQuotation['comparison'];
+  for (const passage of rows ?? []) {
+    if (!passage.work || /[\p{Co}\uFFFD]/u.test(passage.text)) continue;
+    const letters = [...passage.text.matchAll(/\p{Script=Han}/gu)];
+    for (let i = 0; i + wanted.length <= letters.length; i++) {
+      const start = letters[i]!.index, last = letters[i + wanted.length - 1]!;
+      const end = last.index + last[0].length;
+      if (end - start > 80 || (start && !clauseBoundary.test(passage.text[start - 1]!)) ||
+          (end < passage.text.length && !clauseBoundary.test(passage.text[end]!))) continue;
+      const phrase = passage.text.slice(start, end);
+      if (paragraphBreak.test(phrase)) continue;
+      const chars = Array.from(normalize(phrase.replace(separators, '')));
+      if (chars.length !== wanted.length || !chars.every(char => han.test(char))) continue;
+      const differences = chars.filter((char, j) => char !== wanted[j]).length;
+      if (differences > 1) continue;
+      if (!differences || result) return;
+      result = { passage, phrase, start, whole };
+    }
+  }
+  return result;
+}
+
+function readingLine({ passage, range }: OpenSeedQuote) {
+  // The displayed line can include its short second clause. Keep the
+  // matched range independent for diagnostics and surrounding-text lookup.
+  const line = passage.text.slice(range.start, range.end);
+  const tail = /[，,；;]$/u.test(line) &&
+    /^[\p{Script=Han}、]{1,24}[。！？!?]/u.exec(passage.text.slice(range.end))?.[0];
+  if (tail && line.length + tail.length <= 80) return line + tail;
+  // A matched clause inside reported speech may end in the closing marks
+  // of a quotation that started before this clause. Keep balanced pairs.
+  return line.replace(/[“”‘’「」『』《》〈〉（）"']+$/u, (end) => {
+    const pairs = ['“”', '‘’', '「」', '『』', '《》', '〈〉', '（）', '""', "''"];
+    const body = line.slice(0, -end.length);
+    let kept = '';
+    for (const mark of end) {
+      const pair = pairs.find(item => item[1] === mark);
+      if (!pair || !(body + kept).includes(pair[0]!)) break;
+      kept += mark;
+    }
+    return kept;
+  });
+}
+
+// Only a whole, independently located quotation can be read immediately.
+// Even one extra question outside the quotation keeps the ordinary planner.
+export async function readerQuotation(seed: string, scope: ContentScope): Promise<ReaderQuotation> {
+  if (seed.length > 120 || scope.unavailable.length) return {};
+  const text = seed.trim();
+  const quoted = explicitOpenQuotation(text);
+  const whole = !quoted || text.match(quotation)?.[0] === text;
+  const cue = quoted ?? (/^[\p{Script=Han}，。！？；：、,.!?;:\p{Z}\t]+$/u.test(text) ? quotationCue(text) : undefined);
+  if (!cue) return {};
+  const result = await resolveCue(cue, scope);
+  if ('hit' in result) return whole ? { direct: { ...result.hit, quote: readingLine(result.hit) } } : { resolution: result };
+  if (result.reason === 'missing' && scope.packIds.includes('poetry')) {
+    const comparison = await nearbyCouplet(cue.key, scope.versions.poetry, whole);
+    if (comparison) return { comparison };
+  }
+  return quoted ? { resolution: result } : {};
+}
+
+async function resolveCue(cue: { text: string; key: string }, scope: ContentScope): Promise<OpenSeedQuoteResolution> {
   const forms = equivalentHan();
   // Filter on a required glyph before looking for whole phrases. Indexing
   // whitespace-stripped text would lose the original UTF-16 positions.

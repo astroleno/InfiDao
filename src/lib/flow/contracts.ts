@@ -2,7 +2,7 @@ import { z } from "zod";
 import { contentPackIdsSchema, type ContentScope, type WorkReference } from '@/lib/content/contracts';
 
 export const FLOW_VERSION = "flow-v1";
-export const FLOW_PROMPT_VERSION = "connected-text-v19-source-recall";
+export const FLOW_PROMPT_VERSION = "connected-text-v20-reader-quotation";
 export const flowRelationTypeSchema = z.enum(['related', 'similar', 'contrast', 'elaboration', 'application', 'cause']);
 export type FlowRelationType = z.infer<typeof flowRelationTypeSchema>;
 export const flowKnowledgeSchema = z.object({
