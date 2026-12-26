@@ -1,0 +1,168 @@
+{
+  "cases": [
+    {
+      "id": "C01",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "seed": "我记的是「质胜文则野，文胜质则史」。孔子随后拿什么样的文质关系来形容君子？",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-lunyu-6-16",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+            "start": 35,
+            "end": 44,
+            "quote": "文质彬彬，然后君子"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "seed": "在“见其生，不忍见其死”后，听见声音又会怎样？找出紧接着的原话。",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-mengzi-1-7",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+            "start": 305,
+            "end": 314,
+            "quote": "闻其声，不忍食其肉"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C03",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "seed": "「故木受绳则直」这句后又用了一个打磨器物的比方，原文怎么说？",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-xunzi-1-1",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+            "start": 71,
+            "end": 76,
+            "quote": "金就砺则利"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "C04",
+      "op": "open",
+      "scope": [
+        "core"
+      ],
+      "seed": "我记下「道虽迩，不行不至」。这一句说路不走就到不了，后半句怎么说做小事？",
+      "gold": [
+        [
+          {
+            "sourceId": "rysxguji-xunzi-2-8",
+            "corpusVersion": "guji-core-v1",
+            "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+            "start": 313,
+            "end": 321,
+            "quote": "事虽小，不为不成"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P01",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "seed": "记得“野旷天低树”。接着人在江上看什么东西显得很近？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+            "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+            "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+            "start": 19,
+            "end": 24,
+            "quote": "江清月近人"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "seed": "「姑苏城外寒山寺」后面，半夜的声音传到哪里了？照原作找下句。",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+            "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+            "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+            "start": 25,
+            "end": 32,
+            "quote": "夜半鐘聲到客船"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P03",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "seed": "“烟笼寒水月笼沙”接下来的泊船地点，是怎么写的？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+            "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+            "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+            "start": 8,
+            "end": 15,
+            "quote": "夜泊秦淮近酒家"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "P04",
+      "op": "open",
+      "scope": [
+        "core",
+        "poetry"
+      ],
+      "seed": "我记得「春潮带雨晚来急」，紧接着渡口的船和人是什么情形？",
+      "gold": [
+        [
+          {
+            "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+            "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+            "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+            "start": 25,
+            "end": 32,
+            "quote": "野渡無人舟自橫"
+          }
+        ]
+      ]
+    }
+  ]
+}
