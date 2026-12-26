@@ -57,9 +57,10 @@ async function readModelStream(response: Response, signal: AbortSignal, onProgre
   const reader = response.body.getReader(), decoder = new TextDecoder('utf-8', { fatal: true });
   let buffer = '', content = '', finish: string | null = null, previous = '';
   async function line(value: string) {
-    if (!value.startsWith('data:')) return;
+    if (!value.startsWith('data:')) return false;
     const data = value.slice(5).trim();
-    if (!data || data === '[DONE]') return;
+    if (data === '[DONE]') return true;
+    if (!data) return false;
     const part = JSON.parse(data) as { error?: unknown; choices?: Array<{ delta?: { content?: string }; finish_reason?: string | null }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number } };
     if (part.error) throw new FlowError('MODEL_UNAVAILABLE', '这条联系还没展开，可以稍后再试。', 502);
@@ -67,7 +68,7 @@ async function readModelStream(response: Response, signal: AbortSignal, onProgre
     if (choice?.finish_reason) finish = choice.finish_reason;
     if (part.usage) recordFlowCounts({ ...(part.usage.prompt_tokens !== undefined ? { promptTokens: part.usage.prompt_tokens } : {}),
       ...(part.usage.completion_tokens !== undefined ? { completionTokens: part.usage.completion_tokens } : {}) });
-    if (!choice?.delta?.content) return;
+    if (!choice?.delta?.content) return false;
     content += choice.delta.content;
     if (content.length > 128 * 1024) throw new FlowError('MODEL_INVALID', '这次回复过长，请重新展开。', 502);
     const prefix = jsonPrefix(content), serialized = JSON.stringify(prefix);
@@ -77,22 +78,28 @@ async function readModelStream(response: Response, signal: AbortSignal, onProgre
       signal.throwIfAborted();
       previous = serialized;
     }
+    return false;
   }
   try {
-    for (;;) {
+    // A provider can keep its HTTP connection open after the terminal
+    // event. Commit only a complete JSON value with an explicit stop.
+    events: for (;;) {
       signal.throwIfAborted();
       const part = await reader.read();
       signal.throwIfAborted();
       buffer += part.done ? decoder.decode() : decoder.decode(part.value, { stream: true });
       let boundary: number;
       while ((boundary = buffer.indexOf('\n')) >= 0) {
-        await line(buffer.slice(0, boundary).replace(/\r$/u, ''));
+        if (await line(buffer.slice(0, boundary).replace(/\r$/u, ''))) break events;
         buffer = buffer.slice(boundary + 1);
       }
       if (buffer.length > 256 * 1024) throw new FlowError('MODEL_INVALID', '这次回复过长，请重新展开。', 502);
-      if (part.done) break;
+      if (part.done) {
+        if (buffer.trim()) await line(buffer);
+        break;
+      }
     }
-    if (buffer.trim()) await line(buffer);
+    signal.throwIfAborted();
     if (finish === 'length') throw new FlowError('MODEL_TRUNCATED', '这条联系还未完整到来，可以再试一次。', 502);
     if (finish !== 'stop') throw new FlowError('MODEL_INVALID', '这条联系还未完整到来，可以再试一次。', 502);
     return JSON.parse(content);
@@ -100,7 +107,7 @@ async function readModelStream(response: Response, signal: AbortSignal, onProgre
     if (error instanceof SyntaxError || error instanceof TypeError) throw new FlowError('MODEL_INVALID', '这条联系还不完整，可以换个入口。', 502);
     throw error;
   } finally {
-    await reader.cancel().catch(() => {});
+    void reader.cancel().catch(() => {});
     reader.releaseLock();
   }
 }
