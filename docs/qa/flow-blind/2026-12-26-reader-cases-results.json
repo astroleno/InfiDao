@@ -1,0 +1,483 @@
+[
+  {
+    "index": 0,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 2701,
+    "first": {
+      "sourceId": "rysxguji-liji-29-22",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "07311ab29cb2dbf2b50501fba71aba1a78d02c5f4987401a1d58ca92ceeb46b4",
+      "quoteStart": 122,
+      "quoteEnd": 142,
+      "quote": "博学之，审问之，慎思之，明辨之，笃行之。"
+    },
+    "done": {
+      "sourceId": "rysxguji-liji-29-22",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "07311ab29cb2dbf2b50501fba71aba1a78d02c5f4987401a1d58ca92ceeb46b4",
+      "quoteStart": 122,
+      "quoteEnd": 142,
+      "quote": "博学之，审问之，慎思之，明辨之，笃行之。"
+    },
+    "reflection": "“学而不思则罔”提醒只学不思会迷惘；这里则把“慎思”安放在博学、审问之后，又引向明辨、笃行。思不是脱离所学的空想，而是把所学所问辨明，再落到实行。",
+    "link": "“慎思”承接博学审问并通向明辨笃行，为学与思相互依存提供次序上的具体说明。",
+    "totalMs": 3370
+  },
+  {
+    "index": 0,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 2,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 23,
+    "first": {
+      "sourceId": "rysxguji-lunyu-2-12",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+      "quoteStart": 4,
+      "quoteEnd": 20,
+      "quote": "学而不思，则罔；思而不学，则殆。"
+    },
+    "done": {
+      "sourceId": "rysxguji-lunyu-2-12",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+      "quoteStart": 4,
+      "quoteEnd": 20,
+      "quote": "学而不思，则罔；思而不学，则殆。"
+    },
+    "reflection": "“学而不思”与“思而不学”各以“则”引出后果，句式对称而落点不同：前者是学来的东西无所归着，后者是思虑悬空而难安。两个“不”字把学与思摆成彼此牵制的关系，缺哪一边，另一边都会走偏。",
+    "link": "“学而不思”与“思而不学”以对称句式各引一果，罔与殆分指两种失衡，正对学思互依的阅读角度。",
+    "totalMs": 2304
+  },
+  {
+    "index": 1,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 2,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 44,
+    "first": {
+      "sourceId": "poetry-e809cc11ba34ec01868e203847f44040-0",
+      "corpusVersion": "poetry:1a6a4c96a95a29f7a7fd5eff",
+      "textHash": "3d4b104ee65c7cb4a431f7617c52832f56d701fa0d3989cffe4bf246f50a4c55",
+      "quoteStart": 13,
+      "quoteEnd": 25,
+      "quote": "明月松間照，清泉石上流。"
+    },
+    "done": {
+      "sourceId": "poetry-e809cc11ba34ec01868e203847f44040-0",
+      "corpusVersion": "poetry:1a6a4c96a95a29f7a7fd5eff",
+      "textHash": "3d4b104ee65c7cb4a431f7617c52832f56d701fa0d3989cffe4bf246f50a4c55",
+      "quoteStart": 13,
+      "quoteEnd": 25,
+      "quote": "明月松間照，清泉石上流。"
+    },
+    "reflection": "“照”是月光穿过松枝的静，“流”是泉水漫过石面的动；一静一动并置，秋夜山居便有了清朗的层次。",
+    "link": "“明月松间照”写月光静照，“清泉石上流”写泉水流动，一静一动共同构成秋夜山居的清朗画面。",
+    "totalMs": 1696
+  },
+  {
+    "index": 1,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 4383,
+    "first": {
+      "sourceId": "rysxguji-daxue-1-2",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "2d3448b7e6ce9e07e50fd76c13c3b1e61aec75f9b1dc98fcc6e6a1bb557affa7",
+      "quoteStart": 0,
+      "quoteEnd": 31,
+      "quote": "知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。"
+    },
+    "done": {
+      "sourceId": "rysxguji-daxue-1-2",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "2d3448b7e6ce9e07e50fd76c13c3b1e61aec75f9b1dc98fcc6e6a1bb557affa7",
+      "quoteStart": 0,
+      "quoteEnd": 31,
+      "quote": "知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。"
+    },
+    "reflection": "松间月、石上泉的澄澈，是景物自成的清幽；此句却把“静”放在“知止”之后，静不是空无一念，而是先有可止之处，再由定而静、由静而虑。",
+    "link": "由清幽澄澈的静观转向经典中“知止而后能静”的次第，说明静有其前提与层次。",
+    "totalMs": 9616
+  },
+  {
+    "index": 2,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 4185,
+    "first": {
+      "sourceId": "rysxguji-mengzi-11-8",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "73a6ce7fc5bc5a71993f78fe990edc430ca6d5d122c8fb7b18b72d458a6fd150",
+      "quoteStart": 40,
+      "quoteEnd": 63,
+      "quote": "穷不失义，故士得己焉；达不离道，故民不失望焉。"
+    },
+    "done": {
+      "sourceId": "rysxguji-mengzi-11-8",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "73a6ce7fc5bc5a71993f78fe990edc430ca6d5d122c8fb7b18b72d458a6fd150",
+      "quoteStart": 40,
+      "quoteEnd": 63,
+      "quote": "穷不失义，故士得己焉；达不离道，故民不失望焉。"
+    },
+    "reflection": "“得己”与“民不失望”并置，说明穷达各有其守：穷时先守住自身，达时才谈得上不负他人。",
+    "totalMs": 4879
+  },
+  {
+    "index": 2,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 2,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 35,
+    "first": {
+      "sourceId": "rysxguji-mengzi-11-8",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "73a6ce7fc5bc5a71993f78fe990edc430ca6d5d122c8fb7b18b72d458a6fd150",
+      "quoteStart": 85,
+      "quoteEnd": 99,
+      "quote": "穷则独善其身，达则兼善天下。"
+    },
+    "done": {
+      "sourceId": "rysxguji-mengzi-11-8",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "73a6ce7fc5bc5a71993f78fe990edc430ca6d5d122c8fb7b18b72d458a6fd150",
+      "quoteStart": 85,
+      "quoteEnd": 99,
+      "quote": "穷则独善其身，达则兼善天下。"
+    },
+    "reflection": "“穷”与“达”是两种处境，“独”与“兼”是两种范围，而“善”字贯穿两端：不得志时把修养收在自身，得志时把好处推及天下。读来可留意，孟子并未把修身与济世分成两套标准，只是随处境改变“善”所及的范围。",
+    "link": "“穷”“达”两种处境对应“独”“兼”两种范围，而“善”字贯穿两端，构成修身与济世的对照。",
+    "totalMs": 3040
+  },
+  {
+    "index": 3,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 2,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 47,
+    "first": {
+      "sourceId": "rysxguji-lunyu-2-12",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+      "quoteStart": 12,
+      "quoteEnd": 20,
+      "quote": "思而不学，则殆。"
+    },
+    "done": {
+      "sourceId": "rysxguji-lunyu-2-12",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+      "quoteStart": 12,
+      "quoteEnd": 20,
+      "quote": "思而不学，则殆。"
+    },
+    "reflection": "上句说只学不思会迷惘，这句反过来指出只思不学也会疑惑。两句用同样的“而”字对举，把学与思摆成彼此支撑的两端，缺哪一边都走不稳。",
+    "link": "上句讲“学而不思”的迷惘，下句以“思而不学”对举，补出只思不学的疑惑，两句合看才见学思相须。",
+    "totalMs": 2212
+  },
+  {
+    "index": 3,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 2748,
+    "first": {
+      "sourceId": "rysxguji-lunyu-2-12",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+      "quoteStart": 12,
+      "quoteEnd": 20,
+      "quote": "思而不学，则殆。"
+    },
+    "done": {
+      "sourceId": "rysxguji-lunyu-2-12",
+      "corpusVersion": "guji-core-v1",
+      "textHash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+      "quoteStart": 12,
+      "quoteEnd": 20,
+      "quote": "思而不学，则殆。"
+    },
+    "reflection": "“罔”与“殆”各指一种偏失：只学不思会迷惘，只思不学则危疑。两句并置，学与思不是先后步骤，而是彼此校正的两端。",
+    "link": "当前阅读角度由“学而不思则罔”转向其下句，本句以“思而不学则殆”补出另一端的偏失，形成对照。",
+    "totalMs": 3312
+  },
+  {
+    "index": 4,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 2143,
+    "first": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "quoteStart": 17,
+      "quoteEnd": 33,
+      "quote": "姑蘇城外寒山寺，夜半鐘聲到客船。"
+    },
+    "done": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "quoteStart": 17,
+      "quoteEnd": 33,
+      "quote": "姑蘇城外寒山寺，夜半鐘聲到客船。"
+    },
+    "reflection": "寒山寺的钟声从城外传来，越过水面落到客船上。愁眠本已静寂，这一声远响却让静夜有了被触动的层次：不是钟声打破寂静，而是寂静中忽然有了可听的来处。",
+    "link": "钟声越过水面抵达客船，使愁眠的静夜多一层被远声触动的意境。",
+    "totalMs": 2704
+  },
+  {
+    "index": 4,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 2,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 17,
+    "first": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "quoteStart": 25,
+      "quoteEnd": 33,
+      "quote": "夜半鐘聲到客船。"
+    },
+    "done": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "quoteStart": 25,
+      "quoteEnd": 33,
+      "quote": "夜半鐘聲到客船。"
+    },
+    "reflection": "上一句只点出寒山寺在姑苏城外，这一句让夜半钟声越过城与江，落到客船上。寺名是地点，钟声才是抵达；由静的地名转到动的声响，客船也由此被听见。",
+    "link": "寒山寺点出城外地点，夜半钟声把这一地名化为抵达客船的声音，由静转响。",
+    "totalMs": 2244
+  },
+  {
+    "index": 5,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 2,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 30,
+    "first": {
+      "sourceId": "poetry-2ab6fd52dde7ebc33c830a566fa26bd7-0",
+      "corpusVersion": "poetry:f8b048cacd6a4e9b8287c665",
+      "textHash": "db45781aef486e524f00310e9f3989d2fa4ffa629181282918c1d9bf9b36e84c",
+      "quoteStart": 6,
+      "quoteEnd": 12,
+      "quote": "處處聞啼鳥。"
+    },
+    "done": {
+      "sourceId": "poetry-2ab6fd52dde7ebc33c830a566fa26bd7-0",
+      "corpusVersion": "poetry:f8b048cacd6a4e9b8287c665",
+      "textHash": "db45781aef486e524f00310e9f3989d2fa4ffa629181282918c1d9bf9b36e84c",
+      "quoteStart": 6,
+      "quoteEnd": 12,
+      "quote": "處處聞啼鳥。"
+    },
+    "reflection": "上句写春睡未觉天已亮，此句转写醒来后处处听见鸟鸣，由“不觉”到“闻”，从睡意过渡到听觉中的春晨。",
+    "link": "“不觉晓”写睡中不知天亮，“处处闻啼鸟”以听觉接续，把春晨从朦胧睡意转到鸟声之中。",
+    "totalMs": 2495
+  },
+  {
+    "index": 5,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 2265,
+    "first": {
+      "sourceId": "poetry-2ab6fd52dde7ebc33c830a566fa26bd7-0",
+      "corpusVersion": "poetry:f8b048cacd6a4e9b8287c665",
+      "textHash": "db45781aef486e524f00310e9f3989d2fa4ffa629181282918c1d9bf9b36e84c",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "春眠不覺曉，處處聞啼鳥。"
+    },
+    "done": {
+      "sourceId": "poetry-2ab6fd52dde7ebc33c830a566fa26bd7-0",
+      "corpusVersion": "poetry:f8b048cacd6a4e9b8287c665",
+      "textHash": "db45781aef486e524f00310e9f3989d2fa4ffa629181282918c1d9bf9b36e84c",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "春眠不覺曉，處處聞啼鳥。"
+    },
+    "reflection": "“不觉晓”写睡意之深，天光已亮而人未察；“处处闻啼鸟”则让春意从听觉里漫开。两句一静一动，先有朦胧的眠，再有满耳的鸟声，春晓不是看见的，而是被声音唤醒的。",
+    "link": "当前阅读角度由“春眠”的睡意转向“啼鸟”的听觉，本句正以鸟声点醒春晓，承接这一意象层次。",
+    "totalMs": 3021
+  },
+  {
+    "index": 6,
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 2713,
+    "first": {
+      "sourceId": "poetry-ada9a92cae1afc927bb42284efd3a96b-0",
+      "corpusVersion": "poetry:a123a2c604d58a4d8d4f4a48",
+      "textHash": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "牀前看月光，疑是地上霜。"
+    },
+    "done": {
+      "sourceId": "poetry-ada9a92cae1afc927bb42284efd3a96b-0",
+      "corpusVersion": "poetry:a123a2c604d58a4d8d4f4a48",
+      "textHash": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "牀前看月光，疑是地上霜。"
+    },
+    "reflection": "“看”是主动凝望，“疑”却让目光迟疑：月光铺地，白得近乎霜。错觉先于抬头，清寒先于思乡，月夜的静由此有了层次。",
+    "link": "由月光似霜的视觉误认，读月夜清寒如何引出抬头低头的思乡转折。",
+    "totalMs": 3252
+  },
+  {
+    "index": 6,
+    "arm": "after",
+    "revision": "b4ee16a61e5ebc107af561a4392efdadb0ca1a1f",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "events": [
+      "head",
+      "progress",
+      "progress",
+      "frame",
+      "done"
+    ],
+    "firstMs": 5672,
+    "first": {
+      "sourceId": "poetry-ada9a92cae1afc927bb42284efd3a96b-0",
+      "corpusVersion": "poetry:a123a2c604d58a4d8d4f4a48",
+      "textHash": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "牀前看月光，疑是地上霜。"
+    },
+    "done": {
+      "sourceId": "poetry-ada9a92cae1afc927bb42284efd3a96b-0",
+      "corpusVersion": "poetry:a123a2c604d58a4d8d4f4a48",
+      "textHash": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2",
+      "quoteStart": 0,
+      "quoteEnd": 12,
+      "quote": "牀前看月光，疑是地上霜。"
+    },
+    "reflection": "“看月光”先有一个凝望的动作，随后才生出“疑是地上霜”的错觉；若作“明月光”，月光先以明亮之态呈现，再被误认。一字之别，让“看”与“疑”的先后更清楚。",
+    "link": "“看月光”以主动凝望引出“疑是地上霜”，与“明月光”的直陈相比，更显出看见与误认的先后。",
+    "totalMs": 6213
+  }
+]
