@@ -856,6 +856,40 @@ test('appending a long continuation keeps focus, waits for the real tail and nev
   }
 });
 
+test('an anchored restore mounts the reading and its preceding layout before the unseen tail', () => {
+  const callbacks = new Map<number, FrameRequestCallback>();
+  let serial = 0;
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { callbacks.set(++serial, fn); return serial; });
+  const cancel = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => { callbacks.delete(id); });
+  const entries = Array.from({ length: 63 }, (_, i) => ({ ...entry, frame: { ...first, id: String(i) } }));
+  // The same frame id can occur on two paths. Restore the requested one.
+  entries[2] = { ...entries[2]!, pathId: 'other', frame: { ...first, id: '19' } };
+  const anchor = entries[19]!;
+  const target = { ...props, entries, activeKey: entryKey(anchor),
+    restore: { revision: 1, top: 500, frameId: anchor.frame.id, entryKey: entryKey(anchor) } };
+  const view = render(<FlowStream {...target} />);
+  const count = () => view.container.querySelectorAll('[data-flow-frame]').length;
+  try {
+    expect(count()).toBe(28);
+    const word = view.container.querySelector<HTMLButtonElement>('[data-stream-key="root-path:19"] button')!;
+    act(() => word.focus());
+    act(() => { const queue = [...callbacks.values()]; callbacks.clear(); queue.forEach(fn => fn(16)); });
+    expect(count()).toBe(32);
+    expect(word).toHaveFocus();
+    view.rerender(<FlowStream {...target} activeKey={entryKey(entries[60]!)} />);
+    expect(count()).toBe(63);
+    expect(word).toHaveFocus();
+    view.rerender(<FlowStream {...props} />);
+    view.rerender(<FlowStream {...target} restore={{ revision: 3, top: 300, frameId: 'missing' }} />);
+    expect(count()).toBe(63);
+    view.rerender(<FlowStream {...props} />);
+    view.rerender(<FlowStream {...target} restore={{ revision: 4, top: 300 }} />);
+    expect(count()).toBe(63);
+  } finally {
+    view.unmount(); raf.mockRestore(); cancel.mockRestore();
+  }
+});
+
 test('a long jump measures only nearby word geometry and revisiting reuses it until a relevant font arrives', () => {
   const host = window as Window & { __INFIDAO_FLOW_RENDER_PROBE__?: (frame: Record<string, unknown>) => void };
   const frames: Record<string, any>[] = [];

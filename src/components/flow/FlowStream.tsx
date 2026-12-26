@@ -34,16 +34,28 @@ const RetainedLinkedText = memo(LinkedText);
 
 // A continuation can bring hundreds of buttons at once. Mount the next
 // screen immediately, then spread only the unseen suffix over a few frames.
-// Restores, replacement paths and explicit destinations must be synchronous.
+// A saved position needs all preceding layout, the anchor and enough room
+// below it. A pixel-only restore can be anywhere, so it still needs the tail.
 const APPEND_STEP = 4;
-function useReadingPrefix(entries: StreamEntry[], revision: number, destination?: string) {
-  const [batch, setBatch] = useState({ entries, revision, count: entries.length });
+type StreamRestore = { revision: number; top: number; frameId?: string; entryKey?: string; source?: boolean };
+function restoredPrefix(entries: StreamEntry[], restore: StreamRestore) {
+  if (!restore.frameId || entries.length <= APPEND_STEP * 2) return entries.length;
+  const index = entries.findIndex(entry => restore.entryKey
+    ? entryKey(entry) === restore.entryKey : entry.frame.id === restore.frameId);
+  return index < 0 ? entries.length : Math.min(entries.length, index + 1 + APPEND_STEP * 2);
+}
+
+function useReadingPrefix(entries: StreamEntry[], restore: StreamRestore, destination?: string) {
+  const { revision } = restore;
+  const [batch, setBatch] = useState(() => ({ entries, revision, count: restoredPrefix(entries, restore) }));
   let count = batch.count;
   const changed = batch.entries !== entries || batch.revision !== revision;
   if (changed) {
     const appending = batch.revision === revision && count > 0 && entries.length > count &&
       batch.entries.slice(0, count).every((old, i) => entryKey(old) === entryKey(entries[i]!));
-    count = appending ? Math.min(entries.length, count + APPEND_STEP) : entries.length;
+    if (appending) count = Math.min(entries.length, count + APPEND_STEP);
+    else if (batch.revision !== revision && batch.entries !== entries) count = restoredPrefix(entries, restore);
+    else count = entries.length;
   }
   if (destination && count < entries.length && entries.slice(count).some(entry => entryKey(entry) === destination)) count = entries.length;
   if (changed || count !== batch.count) setBatch({ entries, revision, count });
@@ -126,7 +138,7 @@ type Props = {
   arrivalFailed?: boolean;
   waiting?: ReactNode;
   errorNotice?: ReactNode;
-  restore: { revision: number; top: number; frameId?: string; entryKey?: string; source?: boolean };
+  restore: StreamRestore;
   canContinue: boolean;
   onContinue: () => void;
   onPrepareNext: () => void;
@@ -253,7 +265,7 @@ export function FlowStream(props: Props) {
       return bound;
     };
   }, [dismissMeaning, noteNativeScroll, scrollMotion]);
-  const rendered = useReadingPrefix(props.entries, props.restore.revision, props.arrival?.targetKey ?? props.activeKey);
+  const rendered = useReadingPrefix(props.entries, props.restore, props.arrival?.targetKey ?? props.activeKey);
   const contentEntries = useMemo(() => props.entries.slice(0, rendered).map(bindSelection), [props.entries, rendered, bindSelection]);
   const meaningEntry = meaningFor ? contentEntries.find(({ entry }) => entryKey(entry) === meaningFor && explanationLabel(entry.frame)) : undefined;
   const previous = meaningEntry && previousReading(props.entries, meaningEntry.entry, props.records);

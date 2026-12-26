@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from 'react';
 import type { FlowFrame } from '@/lib/flow/contracts';
-import { displayClassicQuote } from '@/lib/flow-browser/classic-display';
+import { ClassicExcerpt } from './LinkedText';
 import { useFlowDialog } from './useFlowDialog';
 import styles from './flow.module.css';
 
@@ -28,7 +28,8 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
   const dialogRef = useFlowDialog(onClose, true, undefined, returnFocus);
   const title = useId();
   const label = explanationLabel(frame), relation = connection(frame);
-  const sense = previous?.word && relation && frame.knowledge?.sense?.trim();
+  const gloss = frame.knowledge?.sense;
+  const sense = previous?.word && relation && typeof gloss === 'string' && gloss.trim();
   return <div className={styles.meaningBackdrop} data-flow-meaning-backdrop role="presentation"
     onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className={styles.meaningPopover} role="dialog" aria-modal="true" aria-labelledby={title}>
@@ -39,7 +40,7 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
         </button>
       </header>
       <div className={styles.meaningBody} data-flow-meaning-content tabIndex={0}>
-        <blockquote className={styles.meaningQuote} lang="zh-Hant">{displayClassicQuote(frame)}</blockquote>
+        <blockquote className={styles.meaningQuote} lang="zh-Hant"><ClassicExcerpt frame={frame} /></blockquote>
         {children && <>
           <h3 className={styles.sectionLabel}>释义</h3>
           <p>{children}</p>
@@ -54,7 +55,7 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12h-2" /></svg>
             回看上句 · {previous.frame.source}
           </span>
-          <span lang="zh-Hant">{displayClassicQuote(previous.frame)}</span>
+          <ClassicExcerpt frame={previous.frame} />
         </button>}
       </div>
     </section>

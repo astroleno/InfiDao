@@ -17,8 +17,11 @@ const props = { entries: [entry], activeKey: entryKey(entry), paused: true, redu
   onScroll: jest.fn(), onVisualReady: jest.fn(), onBranch: jest.fn(), sourceOpen: false,
   onToggleSource: jest.fn(), bookmarkKeys: new Set<string>(), onBookmark: jest.fn(), notesFrameId: null, notes: [],
   savingNote: false, onSaveNote: async () => {}, onDeleteNote: async () => {}, onUndoNote: async () => {}, onUpdateNote: async () => {} };
-const pointer = (element: Element, type: string, x = 150, y = 300) =>
-  fireEvent(element, new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: y }));
+const pointer = (element: Element, type: string, x = 150, y = 300, at?: number) => {
+  const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: y });
+  if (at !== undefined) Object.defineProperty(event, 'timeStamp', { value: at });
+  return fireEvent(element, event);
+};
 
 beforeEach(() => { jest.clearAllMocks(); jest.useFakeTimers(); });
 afterEach(() => jest.useRealTimers());
@@ -138,9 +141,10 @@ test('unmount cancels a held press', () => {
 test.each([false, true])('meaning opened from a swipe restores the original paused=%s state', paused => {
   const view = render(<FlowStream {...props} paused={paused} reducedMotion={false} />);
   const word = screen.getByRole('button', { name: '知' });
-  pointer(word, 'pointerdown', 300, 300);
+  // Model a short swipe independently of how long React takes to render in CI.
+  pointer(word, 'pointerdown', 300, 300, 0);
   view.rerender(<FlowStream {...props} paused reducedMotion={false} />);
-  pointer(word, 'pointermove', 220, 302); pointer(word, 'pointerup', 220, 302);
+  pointer(word, 'pointermove', 220, 302, 16); pointer(word, 'pointerup', 220, 302, 20);
   expect(screen.getByRole('dialog', { name: '阅读选项' })).toBeInTheDocument();
   act(() => jest.advanceTimersByTime(500));
   expect(screen.queryByRole('dialog', { name: /释义/ })).not.toBeInTheDocument();
@@ -172,6 +176,26 @@ test('a checked link without a gloss is available from the menu and the original
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
   expect(word).toHaveFocus();
   expect(props.onBranch).not.toHaveBeenCalled();
+});
+
+test('the explanation shows the reader glyphs but a copied selection retains canonical characters', () => {
+  const quote = '学而时习之。';
+  const original = { ...entry, frame: { ...frame, fullText: quote, quote, quoteEnd: quote.length, lexicalBreaks: [0, 1, 2, 3, 4, 5, 6] } };
+  render(<FlowStream {...props} entries={[original]} />);
+  fireEvent.click(screen.getByRole('button', { name: '更多阅读选项' }));
+  fireEvent.click(screen.getByRole('button', { name: '释义' }));
+  const part = screen.getByRole('dialog').querySelector('blockquote [data-flow-classic-part]')!;
+  expect(part).toHaveTextContent('學而時習之。');
+  const range = document.createRange();
+  range.setStart(part.firstChild!, 2);
+  range.setEnd(part.firstChild!, 4);
+  const selection = window.getSelection()!;
+  selection.removeAllRanges();
+  selection.addRange(range);
+  const setData = jest.fn();
+  fireEvent.copy(part, { clipboardData: { setData } });
+  selection.removeAllRanges();
+  expect(setData).toHaveBeenCalledWith('text/plain', '时习');
 });
 
 test('pending or duplicate explanations never create an extra action', () => {

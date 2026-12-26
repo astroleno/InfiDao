@@ -3,7 +3,7 @@
 import { Fragment, useId, useRef, useState, type ClipboardEvent } from 'react';
 import type { FlowFrame, FlowSelection } from '@/lib/flow/contracts';
 import styles from './flow.module.css';
-import { projectClassicText } from '@/lib/flow-browser/classic-display';
+import { displayClassicQuote, projectClassicText } from '@/lib/flow-browser/classic-display';
 
 const { classicSpans } = require('../../../shared/flow/classic-text') as {
   classicSpans: (frame: FlowFrame, surface?: 'quote' | 'fullText') => Array<{ text: string; anchorId?: string; selection?: { start: number; end: number; textHash: string; corpusVersion: string }; selected?: boolean }>;
@@ -65,6 +65,14 @@ function copyCanonical(event: ClipboardEvent<HTMLSpanElement>) {
     event.clipboardData.setData('text/plain', copied);
     event.preventDefault();
   }
+}
+
+/** A read-only quotation uses the same glyphs and source-copy behaviour as the stream. */
+export function ClassicExcerpt({ frame }: { frame: FlowFrame }) {
+  const displayed = displayClassicQuote(frame);
+  return <span className={styles.classicText} lang="zh-Hant" onCopy={copyCanonical}>
+    <span data-flow-classic-part data-flow-source-text={displayed !== frame.quote ? frame.quote : undefined}>{displayed}</span>
+  </span>;
 }
 
 const tokenText = (group: TokenGroup) => group.map(item => item.part.text).join('');

@@ -26,22 +26,31 @@ jest.mock('@/lib/flow-browser/storage', () => ({
 
 const mockRetry = jest.fn(async () => {});
 let mockHost: any;
+let mockReadNext: () => void;
+let mockScroll: (top: number) => void;
+const mockCheckpoint = jest.fn(async () => {});
 let mockVisualReady: (surface: 'native' | 'canvas') => void;
 jest.mock('@/lib/flow-browser/controller-host', () => ({
   createBrowserController: (host: any) => {
     mockHost = host;
+    let record = mockRecord;
     return {
       async start() {
         await host.present(mockRecord, { current: () => true, navigation: 'replace' });
         host.state({ record: mockRecord, busy: false, pending: false, error: null, storageWarning: false });
       },
-      retry: mockRetry, branch: async () => {}, getState: () => ({ record: mockRecord }),
-      checkpoint: async () => {}, dispose() {}, setVisible() {}, cancelPreparation() {},
+      retry: mockRetry, branch: async () => {}, getState: () => ({ record }),
+      async checkpoint() {
+        record = { ...record, snapshot: host.capture() };
+        await mockCheckpoint();
+      }, dispose() {}, setVisible() {}, cancelPreparation() {},
     };
   },
 }));
 jest.mock('@/components/flow/FlowStream', () => ({ FlowStream: (props: any) => {
   mockVisualReady = props.onVisualReady;
+  mockReadNext = () => props.onRead(props.entries[1]);
+  mockScroll = props.onScroll;
   // Any press inside the stream holds the reading still, including a press
   // that lands on the error's own buttons.
   return <section data-testid="stream" data-paused={String(props.paused)} onPointerDown={() => props.onPause()}>
@@ -56,6 +65,7 @@ const media = (matches: boolean) => Object.defineProperty(window, 'matchMedia', 
   value: () => ({ matches, addEventListener() {}, removeEventListener() {} }) });
 beforeEach(() => {
   mockRetry.mockClear();
+  mockCheckpoint.mockClear();
   media(false);
   jest.spyOn(readingStorage, 'hintSeen').mockResolvedValue(true);
   jest.spyOn(readingStorage, 'listBookmarks').mockResolvedValue([]);
@@ -88,6 +98,32 @@ test('with reduced motion a retry never starts automatic movement', async () => 
   await failContinuation();
   expect(mockRetry).toHaveBeenCalledTimes(1);
   expect(screen.getByTestId('stream')).toHaveAttribute('data-paused', 'true');
+});
+
+test('idle ticks skip unchanged paths, but failed saves, motion and final cleanup still checkpoint', async () => {
+  jest.useFakeTimers();
+  try {
+    media(true);
+    const view = render(<FlowExperience />);
+    await screen.findByText('知止。', { selector: 'p' });
+    act(() => mockVisualReady('native'));
+    const tick = () => act(async () => { await jest.advanceTimersByTimeAsync(2500); });
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(1);
+    await tick();
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(1);
+    mockCheckpoint.mockRejectedValueOnce(new Error('disk full'));
+    act(() => mockScroll(440));
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(2);
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(3);
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(3);
+    view.unmount();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(4);
+  } finally { jest.useRealTimers(); }
 });
 
 test('the first hint waits for the outgoing overlay, yields to connection status, and remembers dismissal', async () => {
@@ -129,6 +165,25 @@ test('native reduced-motion reveal provides only usable reading gestures', async
   act(() => mockVisualReady('native'));
   expect(screen.queryByText('知止。', { selector: 'p' })).not.toBeInTheDocument();
   expect(screen.getByText('上下滑动阅读，点词接续。')).toBeInTheDocument();
+});
+
+test('prefetched entries do not swallow the gesture hint while the opening rises', async () => {
+  media(true);
+  jest.mocked(readingStorage.hintSeen).mockResolvedValue(false);
+  const dismiss = jest.spyOn(readingStorage, 'dismissHint').mockResolvedValue({ persisted: true });
+  render(<FlowExperience />);
+  await screen.findByText('知止。', { selector: 'p' });
+  const record = { ...mockRecord, chain: { ...mockRecord.chain, frames: [
+    { ...mockRecord.chain.frames[0]!, meaning: '知道所向。', ready: true },
+    { ...mockChild.chain.frames[0]!, ready: true, continuation: { fromFrameId: 'first', labels: ['知'] } },
+  ] } };
+  act(() => mockHost.update(record));
+  expect(screen.queryByText('长按原文看释义。')).toBeNull();
+  act(() => mockVisualReady('native'));
+  expect(screen.getByText('长按原文看释义。')).toBeVisible();
+  await act(async () => mockReadNext());
+  expect(screen.queryByRole('button', { name: '知道了' })).toBeNull();
+  expect(dismiss).not.toHaveBeenCalled();
 });
 
 test('a second paragraph quietly hides the opening hint without marking a word gesture as learned', async () => {

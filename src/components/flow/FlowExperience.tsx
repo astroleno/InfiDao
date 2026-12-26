@@ -311,10 +311,24 @@ export function FlowExperience() {
     const draftVersion = draftVersionRef.current;
     void loadDraft().then(draft => { if (alive && draftVersion === draftVersionRef.current && draft !== null) setSeed(draft); });
     void controller.start();
-    const checkpoint = () => { void controller.checkpoint().catch(() => { if (alive) setStorageWarning(true); }); };
+    let retryCheckpoint = false;
+    const checkpoint = () => {
+      void controller.checkpoint().then(() => { retryCheckpoint = false; }, () => {
+        retryCheckpoint = true;
+        if (alive) setStorageWarning(true);
+      });
+    };
     const hide = () => controller.setVisible(false);
     const show = () => controller.setVisible(document.visibilityState !== 'hidden');
-    const interval = window.setInterval(checkpoint, 2500);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      const { record, storageWarning } = controller.getState();
+      // A timer only saves the viewport. Deliveries, navigation and pagehide
+      // own their writes even if the reader hasn't moved. Comparing this tiny
+      // snapshot avoids cloning and rewriting every frame while parked.
+      if (record && (retryCheckpoint || storageWarning ||
+        JSON.stringify(record.snapshot) !== JSON.stringify(captureSnapshot()))) checkpoint();
+    }, 2500);
     window.addEventListener('pagehide', hide);
     window.addEventListener('pageshow', show);
     document.addEventListener('visibilitychange', show);
@@ -384,6 +398,7 @@ export function FlowExperience() {
 
   function handleReadEntry(entry: StreamEntry) {
     if (entryKey(entry) === (activeEntryRef.current && entryKey(activeEntryRef.current))) return;
+    if (entry !== entriesRef.current[0]) setHint(false);
     activeEntryRef.current = entry;
     frameRef.current = entry.frame;
     setActive(entry.frame);
@@ -592,7 +607,11 @@ export function FlowExperience() {
   const loadingQuote = currentFrame ? displayClassicQuote(currentFrame) : preparingQuote;
   const handoff = useLoadingHandoff(loadingQuote, reducedMotion);
   const loadingActive = !handoff.ready && !flowError;
-  const showHint = hint && entries.length === 1 && handoff.revealed && !loadingOverlayVisible && !loading && !pending && !flowError &&
+  // A prepared continuation can arrive during the very first rise. It
+  // shouldn't take the gesture hint away before the reader sees the text.
+  const atOpening = entries.length === 1 || (entries.length > 1 && activeEntryRef.current === entries[0] &&
+    entries[1]!.pathId === entries[0]!.pathId && entries[1]!.frame.continuation?.fromFrameId === entries[0]!.frame.id);
+  const showHint = hint && atOpening && handoff.revealed && !loadingOverlayVisible && !loading && !pending && !flowError &&
     !seedOpen && !libraryOpen && !keepsakeSource && !sourceOpen && !storageWarning && !feedback;
   const readingOrigins = records.flatMap(record => {
     const origin = record.parentEntry, parentPathId = record.parentPathId;
