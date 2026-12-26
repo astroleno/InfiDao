@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from 'node:util';
 import { z } from "zod";
-import { createSessionStore, MemoryDocumentBackend, type StoredChain, type FlowSessionStore, type PoetrySelection } from "./session-store";
+import { createSessionStore, FRAME_WINDOW, MemoryDocumentBackend, type StoredChain, type FlowSessionStore, type PoetrySelection } from "./session-store";
 import type { PassageRecord } from "@/types";
 import { parallelReading, candidatesFor, continuationEvidence, checkedQuote, flowCorpus, planFocus, findFlowPassage, wordEvidenceFor } from "./candidates";
 import { resolveContentScope } from '@/lib/content/scope';
@@ -51,7 +51,7 @@ async function precedingQuotes(parent: StoredChain, owner: string, store: FlowSe
     // The server may already have prepared the next paragraph. A graph
     // branch inherits only the path through the word the reader chose.
     const nodes = framesThrough(current, through);
-    if (current.priorQuotesComplete === false || Object.keys(current.nodes).length >= 64 || (current.priorQuotes?.length ?? 0) >= 64) retainedAll = false;
+    if (current.priorQuotesComplete === false || Object.keys(current.nodes).length >= FRAME_WINDOW || (current.priorQuotes?.length ?? 0) >= FRAME_WINDOW) retainedAll = false;
     quotes.unshift(...(current.fromQuote ? [current.fromQuote] : []), ...nodes.map(frame => frame.quote));
     if (current.priorQuotes) {
       quotes.unshift(...current.priorQuotes);
@@ -60,14 +60,14 @@ async function precedingQuotes(parent: StoredChain, owner: string, store: FlowSe
     }
     if (!current.chain.parentChainId) { complete = true; break; }
     const entry = current.chain.entry;
-    try { current = await store.getChain(owner, current.chain.parentChainId); }
+    try { current = await store.getChain(owner, current.chain.parentChainId, through ? entry?.fromFrameId : undefined); }
     catch (error) { if (error instanceof FlowError && error.code === 'CHAIN_EXPIRED') break; throw error; }
     through = through && entry ? current.nodes[entry.fromFrameId] : undefined;
   }
   // Match the existing 64-node retention bound; never turn path depth into
   // an unbounded generation prompt or a new storage schema.
   const unique = [...new Map(quotes.map(quote => [quotationKey(quote), quote])).values()];
-  return { quotes: unique.slice(-64), complete: complete && retainedAll && unique.length < 64 };
+  return { quotes: unique.slice(-FRAME_WINDOW), complete: complete && retainedAll && unique.length < FRAME_WINDOW };
 }
 
 function verifiedBranchVersion() {
@@ -109,7 +109,7 @@ function linkedFrames(source: FlowFrame, word: ReturnType<typeof selectedLexeme>
   const frames: FlowFrame[] = [];
   const avoid = [...previous];
   let current = source;
-  // Keep the complete opening walk within four passive reads. Never batch
+  // Keep the complete opening walk within five passive reads. Never batch
   // across a deliberate choice or generate speculative model answers.
   while (frames.length < (word ? 1 : 16)) {
     const link = linkedReading(current, word, avoid, rows);
@@ -313,10 +313,11 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
   let parent: StoredChain | undefined, parentFrame: FlowFrame | undefined;
   let anchor: FlowAnchor | undefined, lexical: ReturnType<typeof selectedLexeme> | undefined;
   let resumed: StoredChain | undefined;
+  let earlier: string[] = [];
   let operationKey = 'open:' + request.requestId;
   if (request.rebaseFrom) {
     try {
-      parent = await store.getChain(owner, request.rebaseFrom.chainId);
+      parent = await store.getChain(owner, request.rebaseFrom.chainId, request.rebaseFrom.frameId);
       parentFrame = parent.nodes[request.rebaseFrom.frameId];
       const target = request.restartFrom && await lookupPassage(request.restartFrom.sourceId, request.restartFrom.corpusVersion);
       const sameWork = parentFrame?.work && target?.work && parentFrame.work.workId === target.work.workId && parentFrame.work.revision === target.work.revision;
@@ -327,7 +328,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     resumed = await store.getChain(owner, request.chainId);
     operationKey = resumed.generationKey;
   } else if (request.op === 'branch') {
-    parent = await store.getChain(owner, request.chainId);
+    parent = await store.getChain(owner, request.chainId, request.fromFrameId);
     parentFrame = parent.nodes[request.fromFrameId || ''];
     if (!parentFrame) throw new FlowError('ANCHOR_EXPIRED', '这个入口已不在当前经句中，请重新选择。', 409);
     lexical = request.selection ? selectedLexeme(parentFrame, request.selection) : undefined;
@@ -338,7 +339,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     if (!lexical && !anchor) throw new FlowError('ANCHOR_EXPIRED', '这个入口已不在当前经句中，请重新选择。', 409);
     operationKey = 'branch:' + parent.chain.chainId + ':' + parentFrame.id + ':' + (lexical || anchor!).id;
   } else if (request.op === 'next') {
-    resumed = await store.getChain(owner, request.chainId);
+    ({ chain: resumed, earlier } = await store.getContinuation(owner, request.chainId));
     if (!resumed.initial) throw new FlowError('CHAIN_NOT_READY', '当前经句的联系仍在展开，请稍后继续。', 409);
     operationKey = 'next:' + resumed.chain.chainId + ':' + (request.cursor || '');
   }
@@ -396,8 +397,8 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     }
     if (state && !state.priorQuotes && state.chain.parentChainId) {
       try {
-        const ancestor = await store.getChain(owner, state.chain.parentChainId);
         const entry = state.chain.entry;
+        const ancestor = await store.getChain(owner, state.chain.parentChainId, graph ? entry?.fromFrameId : undefined);
         const previous = await precedingQuotes(ancestor, owner, store, graph && entry ? ancestor.nodes[entry.fromFrameId] : undefined);
         state.priorQuotes = previous.quotes;
         state.priorQuotesComplete = state.priorQuotesComplete !== false && previous.complete;
@@ -464,7 +465,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         from.chain.version.endsWith(':' + OPENING_EDITION) && !scope.unavailable.length && scope.packIds.length === 1 &&
         scope.packIds[0] === 'core' && from.chain.contentScope?.fingerprint === scope.fingerprint && !reused) {
       const prior = inheritedQuotes ?? await precedingQuotes(from, owner, store, source);
-      const frames = linkedFrames(source, lexical, [...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
+      const frames = linkedFrames(source, lexical, [...earlier, ...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
       let frame = frames.at(-1);
       // The seven pinned opening words normally receive a fresh, reviewed
       // gloss. If the model hold is declined before generation, the exact
@@ -491,7 +492,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
             if (!state.seen.includes(item.sourceId)) state.seen.push(item.sourceId);
           }
           const nodes = Object.keys(state.nodes);
-          while (nodes.length > 64) delete state.nodes[nodes.shift()!];
+          while (nodes.length > FRAME_WINDOW) delete state.nodes[nodes.shift()!];
           state.terms = terms;
           state.chain = { ...state.chain, frames, cursor: randomUUID(), exhausted: false };
           complete = await store.commitComplete(owner, lease, state, cursor, undefined, signal);
@@ -622,6 +623,9 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     const inherited = graph && !continuing ? [] : [...(state.priorQuotes || []), ...recentReadings.map(reading => reading.quote)];
     const previousQuotes = [...new Set([...inherited, state.fromQuote, ...completedFrames.map(frame => frame.quote), ...(reservation.declined ?? [])]
       .filter((quote): quote is string => Boolean(quote)))];
+    // Use older deliveries only for local duplicate detection. The existing
+    // prompt window stays bounded and a deliberate turn may revisit a line.
+    const avoid = earlier.length ? [...earlier, ...previousQuotes] : previousQuotes;
     const { recalled, samePoem, quoteRange, seedQuote, word } = await measureFlowPhase('retrieve', async () => {
       if (direct) return { recalled: [direct.passage], seedQuote: direct.range,
         samePoem: undefined, quoteRange: undefined, word: undefined };
@@ -636,7 +640,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         // give previously hidden sources a chance to supply the other slots.
         const recalled = reservation.declined && baseline.length > 12
           ? [...baseline.slice(0, 6), ...baseline.slice(12), ...baseline.slice(6, 12)] : baseline;
-        const word = await continuationEvidence(last, scope, excluded, previousQuotes);
+        const word = await continuationEvidence(last, scope, excluded, avoid);
         return { recalled, word, samePoem: undefined, quoteRange: undefined, seedQuote: undefined };
       }
       const version = scope.versions.poetry;
@@ -708,7 +712,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         ? opening ? opening.resolution : await resolveOpenSeedQuote(state!.chain.seed, scope) : undefined;
       return { ...applyOpenSeedQuote(baseline, resolution, excluded, previousQuotes), samePoem: undefined, word: undefined };
     });
-    const compact = compactCandidates(recalled, state.terms, head, previousQuotes, samePoem, quoteRange, word), candidates = compact.passages;
+    const compact = compactCandidates(recalled, state.terms, head, avoid, samePoem, quoteRange, word), candidates = compact.passages;
     const windows = compact.windows;
     if (onRetrieval) onRetrieval({
       op: request.op, terms: [...state.terms], focus: state.chain.focus, exclude: [...excluded],
@@ -720,7 +724,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     });
     recordFlowCounts({ candidateCount: candidates.length, candidateChars: compact.input.reduce((total, row) => total + row.text.length, 0) });
     if (!candidates.length && recalled.length && previousQuotes.length) throw new FlowError('RELATION_UNVERIFIED', '当前方向还没有找到合适的联系，可以换个词继续。', 422);
-    const repeated = (frame: FlowFrame) => repeatsQuotation(frame.quote, previousQuotes);
+    const repeated = (frame: FlowFrame) => repeatsQuotation(frame.quote, avoid);
     // Resolve repeated prose in the exact window shown to the model. Poetry
     // still needs an explicit position when the line occurs more than once.
     const verify = (draft: GeneratedBatch) => verifyGenerated({ frames: draft.frames.slice(0, head ? 1 : 2).flatMap(item => {
@@ -758,7 +762,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     }, signal, verify, previousQuotes)) : { parsed: { frames: [] }, verified: [] };
     recordFlowCounts({ proposed: parsed.frames.length, verified: verified.length });
     if (!verified.length && parsed.frames.length) throw new FlowError('RELATION_UNVERIFIED',
-      parsed.frames.some(frame => repeatsQuotation(frame.quote, previousQuotes)) ? '这次接续与已读经文重复，可以换一个词继续。' : '这次生成的联系未通过核验，可以换个词，或重试。', 422);
+      parsed.frames.some(frame => repeatsQuotation(frame.quote, avoid)) ? '这次接续与已读经文重复，可以换一个词继续。' : '这次生成的联系未通过核验，可以换个词，或重试。', 422);
     const progressCursor = state.chain.cursor;
     const publish = async (partial: FlowFrame) => {
       assertCurrent();
@@ -831,7 +835,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       state.nodes[frame.id] = frame;
     }
     const nodes = Object.keys(state.nodes);
-    while (nodes.length > 64) delete state.nodes[nodes.shift()!];
+    while (nodes.length > FRAME_WINDOW) delete state.nodes[nodes.shift()!];
     state.chain = { ...state.chain, frames, cursor: frames.length ? randomUUID() : null, exhausted: !frames.length };
     if (request.op !== 'next') {
       state.initial = clone(state.chain);

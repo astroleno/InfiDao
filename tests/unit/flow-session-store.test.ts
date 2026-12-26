@@ -196,6 +196,44 @@ test('saved completion replays without a lease, even after a lost response and n
   const replay = await restarted.reserve(owner, opening);
   expect(replay.lease).toBeNull(); expect(replay.result?.cursor).toBe('ready');
 });
+test('a long graph can revisit a retired passage without storing a second history or leaking its future', async () => {
+  const f = fixture(), initial = state('a'), lease = (await f.store.reserve(owner, opening)).lease!;
+  const frames = Array.from({ length: 70 }, (_, i) => ({
+    ...verifiedFrame('f' + (i + 1)), ordinal: i + 1, quote: '句' + (i + 1),
+  }));
+  initial.chain.graph = true;
+  await f.store.commitHead(owner, lease, initial);
+  initial.chain.frames = frames.slice(0, 6);
+  initial.chain.cursor = 'ready';
+  initial.initial = structuredClone(initial.chain);
+  await f.store.commitComplete(owner, lease, initial, '0');
+  f.advance(1000);
+  const next = (await f.store.reserve(owner, { key: 'next:a:ready', requestId: 'n', fingerprint: 'next:ready' })).lease!;
+  initial.chain.frames = frames.slice(-16);
+  initial.nodes = Object.fromEntries(frames.slice(-64).map(frame => [frame.id, frame]));
+  initial.chain.cursor = 'end';
+  await f.store.commitComplete(owner, next, initial, 'ready');
+  const restarted = createSessionStore(f.backend, { createId: () => 'worker' });
+  const stored = await f.backend.read('flow:session:' + owner);
+  const old = await restarted.getChain(owner, 'a', 'f4');
+  expect(Object.keys(old.nodes)).toEqual(['f1', 'f2', 'f3', 'f4']);
+  old.nodes.f4!.quote = 'mutated';
+  const boundary = await restarted.getChain(owner, 'a', 'f7');
+  expect(Object.keys(boundary.nodes)).toHaveLength(7);
+  expect(boundary.nodes.f4?.quote).toBe('句4');
+  expect(boundary.nodes.f8).toBeUndefined();
+  const { earlier, chain } = await restarted.getContinuation(owner, 'a');
+  expect(earlier).toEqual(frames.slice(0, 6).map(frame => frame.quote));
+  expect(Object.keys(chain.nodes)).toHaveLength(64);
+  expect((await restarted.getChain(owner, 'a', 'other')).nodes.other).toBeUndefined();
+  await expect(restarted.getChain('another', 'a', 'f2')).rejects.toMatchObject({ code: 'CHAIN_EXPIRED' });
+  expect(await f.backend.read('flow:session:' + owner)).toEqual(stored);
+  // The chain outlives the opening receipt. Its retired frames must expire.
+  f.advance(SESSION_TTL_MS - 1000);
+  expect((await restarted.getChain(owner, 'a', 'f4')).nodes.f4).toBeUndefined();
+  expect((await restarted.getContinuation(owner, 'a')).earlier).toEqual([]);
+});
+
 test('a wrong expected cursor cannot commit or replace the current checkpoint', async () => {
   const f = fixture(), lease = (await f.store.reserve(owner, opening)).lease!;
   await f.store.commitHead(owner, lease, state('a'));

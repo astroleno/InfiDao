@@ -7,6 +7,7 @@ import type { WorkReference } from '@/lib/content/contracts';
 export const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 export const OPERATION_LEASE_MS = 45_000;
 const VERIFIED_BRANCH_LIMIT = 24;
+export const FRAME_WINDOW = 64;
 export type PoetrySelection = Pick<FlowFrame, 'sourceId' | 'corpusVersion' | 'textHash' | 'quoteStart' | 'quoteEnd'> & {
   work: WorkReference;
   word: { start: number; end: number; label: string };
@@ -115,17 +116,53 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
     }
     throw new FlowError('CHAIN_BUSY', '这条联系正在展开，请稍后再试。', 409);
   }
-  async function getChain(owner: string, id: string | undefined) {
+  async function readChain(owner: string, id: string | undefined, lookup?: 'next' | { through: string }) {
     if (!id) throw expired();
     const { value, now } = await backend.read(prefix + owner);
     const document: SessionDocument | null = value ? JSON.parse(value) : null;
     if (document && document.schemaVersion !== 1) throw new FlowError('SESSION_VERSION', '这次在线阅读的格式已经变化，已保存的经文仍可阅读。', 409);
     const chain = document?.chains[id];
     if (!chain || chain.owner !== owner || chain.updated + SESSION_TTL_MS <= now) throw expired();
-    return clone(chain);
+    // JSON.parse gave this read its own copy. Never persist reconstructed
+    // frames or put an unbounded history into the model's context.
+    const earlier: string[] = [];
+    const live = Object.values(chain.nodes);
+    if (lookup && chain.chain.graph && live.length >= FRAME_WINDOW && live[0]!.ordinal > 1) {
+      // Each completed batch already has a replay receipt for lost responses.
+      // Consult only this reader's still-live receipts for this exact path.
+      const first = live[0]!.ordinal, retired = new Map<string, FlowFrame>();
+      for (const op of Object.values(document!.operations)) {
+        const result = op.result;
+        if (!result || op.chainId !== id || result.chainId !== id || op.updated + SESSION_TTL_MS <= now ||
+            result.version !== chain.chain.version || result.contentScope?.fingerprint !== chain.chain.contentScope?.fingerprint) continue;
+        for (const frame of result.frames) {
+          if (frame.ready && frame.ordinal < first && !chain.nodes[frame.id]) retired.set(frame.id, frame);
+        }
+      }
+      const older = [...retired.values()].sort((a, b) => a.ordinal - b.ordinal);
+      if (lookup === 'next') {
+        earlier.push(...older.slice(-FRAME_WINDOW).map(frame => frame.quote));
+      } else {
+        // A branch may start in the retired prefix or at the new left edge.
+        // Restore only its predecessors, never the prepared future.
+        const history = [...older, ...live];
+        const index = history.findIndex(frame => frame.id === lookup.through);
+        if (index >= 0) {
+          const prefix = history.slice(Math.max(0, index + 1 - FRAME_WINDOW), index + 1);
+          chain.nodes = Object.fromEntries(prefix.map(frame => [frame.id, frame]));
+          if (prefix.some((frame, i) => frame.ordinal !== i + 1)) chain.priorQuotesComplete = false;
+        }
+      }
+    }
+    return { chain, earlier };
   }
   return {
-    getChain,
+    async getChain(owner: string, id: string | undefined, through?: string) {
+      return (await readChain(owner, id, through ? { through } : undefined)).chain;
+    },
+    getContinuation(owner: string, id: string | undefined) {
+      return readChain(owner, id, 'next');
+    },
     reserve(owner: string, input: { requestId: string; fingerprint: string; key: string; includeVerifiedBranches?: boolean }) {
       return mutate<Reservation>(owner, (document, now) => {
         const requestKey = 'request:' + input.requestId;

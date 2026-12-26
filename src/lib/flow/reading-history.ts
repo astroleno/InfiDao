@@ -69,7 +69,7 @@ export async function recentReadingsFor(state: StoredChain, owner: string, store
     if (groups.flat().filter(reading => reading.reflection.trim()).length >= MAX_RECENT_READINGS || !current.chain.parentChainId) break;
     try {
       const fromFrameId = current.chain.entry?.fromFrameId;
-      current = await store.getChain(owner, current.chain.parentChainId);
+      current = await store.getChain(owner, current.chain.parentChainId, fromFrameId);
       cutoff = fromFrameId ? current.nodes[fromFrameId] : undefined;
     }
     catch (error) {

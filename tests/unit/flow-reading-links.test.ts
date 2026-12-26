@@ -118,11 +118,11 @@ test('only deliberate turns add words and the opening angle returns occasionally
   expect(contextForTurn(state, true, 5)?.trail?.firstFocus).toBeUndefined();
 });
 
-test('five requests carry a reader past the old stop and through twenty minutes at 20s per passage', async () => {
+test('six requests retain the first 63 readings and carry the opening to 80 without model calls', async () => {
   const budget = { reserveModels: jest.fn(async () => { throw new Error('unexpected hold'); }), chargeModel: jest.fn() };
   const owner = randomUUID(), frames: FlowFrame[] = [];
   let current: FlowChain | undefined;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const step: FlowRequest = current
       ? { op: 'next', requestId: randomUUID(), chainId: current.chainId, cursor: current.cursor, graph: true, prefetch: true }
       : { op: 'open', requestId: randomUUID(), graph: true, seed: '' };
@@ -134,12 +134,14 @@ test('five requests carry a reader past the old stop and through twenty minutes 
     current = done.chain;
     frames.push(...current.frames);
   }
-  expect(frames.length).toBe(63);
+  expect(frames.length).toBe(80);
   expect(frames.slice(22, 26).map(f => f.quote)).toEqual([
     linkedPassages.teacher[1], linkedPassages.eager[1], linkedPassages.corner[1], linkedPassages.guide[1],
   ]);
-  expect(frames.at(-1)?.quote).toBe(linkedPassages.assist[1]);
-  expect(frames.length * 20).toBeGreaterThanOrEqual(20 * 60);
+  expect(frames.slice(62).map(frame => frame.quote)).toEqual(([
+    'assist', 'steps', 'ripples', 'present', 'shao', 'dance', 'forget', 'age', 'measure',
+    'harmony', 'limits', 'rest', 'plan', 'act', 'promise', 'discern', 'mind', 'night',
+  ] as Name[]).map(name => linkedPassages[name][1]));
   expect(budget.reserveModels).not.toHaveBeenCalled();
   expect(new Set(frames.map(f => f.quote)).size).toBe(frames.length);
   expect(frames.every((f, i) => f.ready && f.ordinal === i + 1 && f.provenance === 'curated')).toBe(true);
@@ -170,6 +172,13 @@ test('five requests carry a reader past the old stop and through twenty minutes 
   expect(loadedContinuation(entries, end, click, { ...leaf, pathId: 'child' })).toBeUndefined();
   expect(loadedContinuation(entries, end, click, { ...leaf, chain: { ...leaf.chain, seed: '我的问题' } })).toBeUndefined();
   expect(loadedContinuation([end, entries[4]!], end, click, leaf)).toBeUndefined();
+  // The end of this walk points back at a much earlier reading. It must
+  // yield to ordinary continuation, not loop after the 64-node window.
+  const after = jest.fn(async () => { throw new Error('walk complete'); });
+  await expect(withFlowModelBudget({ reserveModels: after, chargeModel: jest.fn() }, () => runFlow({
+    op: 'next', requestId: randomUUID(), chainId: current!.chainId, graph: true, cursor: current!.cursor!,
+  }, owner, new AbortController().signal, () => {}))).rejects.toThrow('walk complete');
+  expect(after).toHaveBeenCalledTimes(1);
   const water = frames[7]!, token = visible(water).find(w => w.text === '静')!;
   const events: FlowEvent[] = [];
   await runFlow({ op: 'branch', requestId: randomUUID(), chainId: current!.chainId, graph: true, fromFrameId: water.id,
@@ -181,6 +190,8 @@ test('five requests carry a reader past the old stop and through twenty minutes 
 });
 
 test.each([
+  ['assist', '达', 'steps'], ['steps', '之道', 'ripples'], ['ripples', '观', 'present'],
+  ['limits', '行', 'rest'], ['rest', '语', 'plan'], ['promise', '义', 'discern'], ['discern', '慎思', 'mind'],
   ['end', '靡', 'basket'], ['end', '鲜', 'basket'], ['spring', '混混', 'ripples'], ['spring', '科', 'ripples'],
   ['autumn', '萧', 'gathering'], ['reeds', '蒹', 'meadow'], ['reeds', '洄', 'upstream'], ['reeds', '阻', 'upstream'],
   ['upstream', '坻', 'island'], ['island', '雎鸠', 'restless'], ['bird', '乔木', 'trees'], ['bird', '幽谷', 'trees'],
