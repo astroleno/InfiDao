@@ -166,14 +166,45 @@ test('a single different glyph recovers a comparison, never an asserted correcti
   expect(await readerQuotation('床前明月光，疑是天上霜', mixed)).toEqual({});
   expect(await readerQuotation('床前明月光', mixed)).toEqual({});
   const events: FlowEvent[] = [];
-  jest.mocked(flowJson).mockResolvedValueOnce({ focus: '辨别异文', terms: ['明月', '故乡'] })
-    .mockResolvedValueOnce({ frames: [] });
-  await expect(runFlow({ op: 'open', graph: true, seed: remembered, contentPacks: ['core', 'poetry'], requestId: randomUUID() },
-    randomUUID(), signal, event => events.push(event))).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(comparison?.pair).toEqual(['牀前看月光', '疑是地上霜']);
+  const other = await readerQuotation('姑苏城外寒山寺，夜半钟声到渔船。', mixed);
+  expect(other.comparison?.pair).toEqual(['姑蘇城外寒山寺', '夜半鐘聲到客船']);
+  expect(other.direct).toBeUndefined();
+  expect((await readerQuotation('床前明月光疑是地上霜', mixed)).comparison?.pair).toBeUndefined();
+  const observer = jest.fn();
+  jest.mocked(flowJson).mockResolvedValueOnce({ frames: [] });
+  await expect(withFlowModelBudget(budget, () => runFlow({ op: 'open', graph: true, seed: remembered,
+    contentPacks: ['core', 'poetry'], requestId: randomUUID() }, randomUUID(), signal,
+    event => events.push(event), undefined, observer))).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(budget.reserveModels).toHaveBeenCalledWith(2);
+  expect(flowJson).toHaveBeenCalledTimes(1);
+  expect(observer.mock.calls[0]![0].force).toBeUndefined();
+  expect(observer.mock.calls[0]![0].compact).toHaveLength(1);
   expect(events).toEqual([]);
   expect(flowJson).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({
     head: null, focus: expect.stringContaining('一字之别'), comparison: { sourceId: comparison!.passage.id, phrase: comparison!.phrase },
   }), signal);
+});
+
+test('a declined comparison cannot reveal the close original and a related question still plans', async () => {
+  const seed = '床前明月光，疑是地上霜';
+  const mixed = await resolveContentScope(['core', 'poetry']);
+  const { comparison } = await readerQuotation(seed, mixed);
+  const request = { op: 'open' as const, graph: true as const, seed, contentPacks: mixed.packIds, requestId: randomUUID() };
+  const events: FlowEvent[] = [];
+  jest.mocked(flowJson).mockResolvedValueOnce({ frames: [{ sourceId: comparison!.passage.id, quote: comparison!.phrase,
+    meaning: '', reflection: '这联的看字值得留意。', anchors: [], relevance: .99 }] });
+  jest.mocked(reviewRelations).mockResolvedValueOnce([]);
+  await expect(runFlow(request, randomUUID(), signal, e => events.push(e))).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(reviewRelations).toHaveBeenCalledTimes(1);
+  expect(events).toEqual([]);
+  const question = '「' + seed + '」里的月光和霜有何关联？';
+  jest.mocked(flowJson).mockResolvedValueOnce({ focus: '辨别异文', terms: ['明月', '故乡'] })
+    .mockResolvedValueOnce({ frames: [] });
+  await expect(withFlowModelBudget(budget, () => runFlow({ ...request, seed: question, requestId: randomUUID() },
+    randomUUID(), signal, e => events.push(e)))).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  expect(budget.reserveModels).toHaveBeenCalledWith(3);
+  expect(events).toEqual([]);
 });
 
 test('the runtime opt-out keeps seeded web openings on the full path', async () => {

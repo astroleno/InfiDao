@@ -57,8 +57,16 @@ type ReaderQuotation = {
   direct?: ReaderLine;
   adjacent?: ReaderLine;
   resolution?: OpenSeedQuoteResolution;
-  comparison?: { passage: PassageRecord; phrase: string; start: number; whole: boolean };
+  comparison?: { passage: PassageRecord; phrase: string; start: number; whole: boolean; pair?: [string, string] };
 };
+
+// Only two self-contained lines in the same metre can supply a plan of
+// their own. Keep an ordinary planner for prose, questions and fragments.
+function versePair(text: string): [string, string] | undefined {
+  const match = /^(\p{Script=Han}{5}|\p{Script=Han}{7})[，,](\p{Script=Han}{5}|\p{Script=Han}{7})[。.!！?？]?$/u.exec(text);
+  if (!match || Array.from(match[1]!).length !== Array.from(match[2]!).length) return;
+  return [match[1]!, match[2]!];
+}
 
 // A remembered couplet can differ by a character from this edition. One
 // half must survive intact. FTS only narrows the search; inspect bounded
@@ -160,7 +168,11 @@ export async function readerQuotation(seed: string, scope: ContentScope): Promis
   } : { resolution: result };
   if (result.reason === 'missing' && scope.packIds.includes('poetry')) {
     const comparison = await nearbyCouplet(cue.key, scope.versions.poetry, whole);
-    if (comparison) return { comparison };
+    if (comparison) {
+      const pair = comparison.whole && versePair(cue.text) && versePair(comparison.phrase);
+      if (pair) comparison.pair = pair;
+      return { comparison };
+    }
   }
   return quoted ? { resolution: result } : {};
 }

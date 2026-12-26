@@ -525,7 +525,8 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       ? await measureFlowPhase('retrieve', () => readerQuotation(seed, scope)) : undefined;
     const direct = opening?.direct ?? opening?.adjacent;
     assertCurrent();
-    const needsPlan = !direct && !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
+    const pair = opening?.comparison?.pair;
+    const needsPlan = !direct && !pair && !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
     // Check that three foreground calls remain available without holding
     // them: the reader can spend those calls even while preparation finishes.
     if (!reservedOpening) await reserveFlowModels(needsPlan ? 3 : 2, request.prefetch ? 3 : undefined);
@@ -576,6 +577,11 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
           : '从《' + passage.workTitle + '》的原句出发，读清其中的用字、意象或转折，不代读者设定处境。';
         terms = Array.from(quote.matchAll(/\p{Script=Han}{2,20}/gu), match => match[0]).slice(0, 5);
         if (!terms.length) terms = [Array.from(quotationKey(quote)).slice(0, 10).join('')];
+      } else if (pair) {
+        // Unlike a literal match, this is only a proposal. No head is
+        // committed or streamed until generation and independent review.
+        terms = pair;
+        focus = '对照输入和底本，细读同一联中不同的字怎样改变眼前的情景。';
       } else {
         const plan = seed ? await measureFlowPhase('plan', () => planFocus(seed, signal, scope.packIds)) : { focus: '辨明方向，再安顿当下', terms: ['知止而后有定', '物有本末', '存其心'] };
         focus = plan.focus; terms = plan.terms;
@@ -632,8 +638,9 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       const terms = state!.terms;
       // The model can only explain the checked head. In the first curated
       // branch its full source is already known, so skip speculative ranking.
-      const baseline = editorialTarget && head?.sourceId === editorialTarget.id
-        ? [editorialTarget]
+      const located = editorialTarget && head?.sourceId === editorialTarget.id ? editorialTarget :
+        pair ? opening?.comparison?.passage : undefined;
+      const baseline = located ? [located]
         : await candidatesFor(terms, state!.chain.focus, excluded, head?.sourceId, semantics, scope.packIds);
       if (last?.ready) {
         // On the provider's one retry, retain the six strongest results and
@@ -729,6 +736,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     // still needs an explicit position when the line occurs more than once.
     const verify = (draft: GeneratedBatch) => verifyGenerated({ frames: draft.frames.slice(0, head ? 1 : 2).flatMap(item => {
       if (head && item.sourceId === head.sourceId) return [item];
+      if (pair && opening?.comparison && !item.quote.includes(opening.comparison.phrase)) return [];
       if (samePoem?.sourceId === item.sourceId && repeatsQuotation(item.quote, samePoem.avoid)) return [];
       const index = compact.input.findIndex(row => row.sourceId === item.sourceId);
       const candidate = compact.input[index], range = windows[index];

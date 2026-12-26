@@ -102,20 +102,32 @@ export function readingCues(terms: string[], focus: string, pack: 'core' | 'poet
 // Require two different ideas close together in the original as well.
 // Two aliases for one idea, or two readings of the same glyph, count once.
 export function cueStrength(text: string, groups: string[][]) {
-  const hits = groups.flatMap((keys, group) => keys.flatMap(key => {
-    const start = text.indexOf(key);
-    return start < 0 ? [] : [{ start, end: start + key.length, group }];
-  })).sort((a, b) => a.start - b.start || a.end - b.end);
+  if (groups.length < 2) return 0;
+  // A motif can recur closer to a different image later in the same text.
+  // Check every occurrence, but only compare within the 64-unit window.
+  const hits: { start: number; end: number; group: number }[] = [];
+  for (const [group, keys] of groups.entries()) {
+    for (const key of keys) {
+      if (!key) continue;
+      for (let start = text.indexOf(key); start >= 0; start = text.indexOf(key, start + 1)) {
+        hits.push({ start, end: start + key.length, group });
+      }
+    }
+  }
+  hits.sort((a, b) => a.start - b.start || a.end - b.end);
   let best = 0;
-  for (const first of hits) {
+  for (const [i, first] of hits.entries()) {
     let end = first.end;
     const seen = new Set([first.group]);
-    for (const hit of hits) {
+    for (let j = i + 1; j < hits.length; j++) {
+      const hit = hits[j]!;
+      if (hit.start >= first.start + 64) break;
       if (hit.start < end || hit.end - first.start > 64 || seen.has(hit.group)) continue;
       seen.add(hit.group);
       end = hit.end;
     }
     // Earlier groups come from planned terms before the broader focus.
+    if (seen.size === groups.length) return seen.size * 10 - (groups.length - 1);
     if (seen.size >= 2) best = Math.max(best, seen.size * 10 - Math.max(...seen));
   }
   return best;

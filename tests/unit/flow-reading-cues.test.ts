@@ -13,6 +13,18 @@ test('aliases need independent input and nearby, distinct evidence on the same o
   expect(cueStrength('学而时习', [['学而'], ['而时']])).toBe(0);
 });
 
+test('a second occurrence can meet another idea even when the earlier one is too far away', () => {
+  const groups = [['夜雨', '雨夜'], ['归期'], ['共话']];
+  const distant = '夜雨' + '远'.repeat(65);
+  expect(cueStrength(distant + '归期', groups)).toBe(0);
+  expect(cueStrength(distant + '归期未有期，巴山夜雨', groups)).toBe(19);
+  expect(cueStrength(distant + '归期未有期，巴山夜雨，共话', groups)).toBe(28);
+  expect(cueStrength(distant + '夜雨，雨夜，夜雨', groups)).toBe(0);
+  expect(cueStrength('夜雨' + '远'.repeat(60) + '归期', groups)).toBe(19);
+  expect(cueStrength('夜雨' + '远'.repeat(61) + '归期', groups)).toBe(0);
+  expect(cueStrength('夜雨', [['夜雨'], ['']])).toBe(0);
+});
+
 test('a colloquial question can suggest a comparison without replacing a pinned head or reviving excluded evidence', async () => {
   const terms = ['雕刻', '持之以恒'];
   const rows = await candidatesFor(terms, '每天只做一点', new Set());
