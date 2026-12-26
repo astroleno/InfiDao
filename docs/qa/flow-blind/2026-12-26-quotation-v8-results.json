@@ -1,0 +1,2116 @@
+[
+  {
+    "id": "C01",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "质胜文则野",
+      "文胜质则史",
+      "文质彬彬",
+      "然后君子"
+    ],
+    "focus": "查《论语·雍也》中“文质彬彬”一段，看孔子如何以文质相称形容君子。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-lunyu-6-16",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+        "start": 0,
+        "end": 46
+      },
+      {
+        "sourceId": "rysxguji-xunzi-8-9",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "f59ac48d4404d680b7da0c31f3bdfb36d144950011094d0fb85046203752938c",
+        "start": 0,
+        "end": 308
+      },
+      {
+        "sourceId": "rysxguji-xunzi-9-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "c9955c2a8fe4a612aadb5d3cef107c8f663cf59cf52689bfda80fdbaa2811fc6",
+        "start": 0,
+        "end": 260
+      },
+      {
+        "sourceId": "rysxguji-mengzi-7-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "148ba7d91ac61702ffa52743d731aa0cacd9ea97c3a198b2938e754b2ff6ec36",
+        "start": 0,
+        "end": 121
+      },
+      {
+        "sourceId": "rysxguji-liji-11-10",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "d33885ba39b8b48a98b4b43f0ed65993d4a1dcfab4d3dd504b4b9493521f99b2",
+        "start": 0,
+        "end": 93
+      },
+      {
+        "sourceId": "rysxguji-liji-11-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e8866ceaa62918df2e29db6fd0f69b4b39ed9377eeb4e3ba065e0dac26f31c75",
+        "start": 0,
+        "end": 206
+      },
+      {
+        "sourceId": "rysxguji-mozi-19-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b4335c5ea93352e1e6459557431170f582a7ca8e18b1c255fa7aa8c1337c84c5",
+        "start": 0,
+        "end": 344
+      },
+      {
+        "sourceId": "rysxguji-yili-16-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "60b2f8d4cd3c99144b615f8c8b0eeb9ac9beafc16f3100eedbcf995f24bc5703",
+        "start": 0,
+        "end": 90
+      },
+      {
+        "sourceId": "rysxguji-liji-11-29",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "def2a7adf026925a16240be524498670b339930edb5adf668a1793b91b8828e2",
+        "start": 0,
+        "end": 82
+      },
+      {
+        "sourceId": "rysxguji-lunyu-9-11",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cac23b0580d9c2564e51262c0a84883c4d973b901a31784c087fbf897ec50676",
+        "start": 0,
+        "end": 60
+      },
+      {
+        "sourceId": "rysxguji-mengzi-5-12",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "884db573bac915099749e2087d6d0deffd457e43c253d35be229760187975b2d",
+        "start": 0,
+        "end": 349
+      },
+      {
+        "sourceId": "rysxguji-mozi-21-13",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "15bec9020a7360e9be254fe02a5c03d9f3e2bdc33bc0cbe1ec2b5889abb730c3",
+        "start": 0,
+        "end": 343
+      }
+    ],
+    "firstMs": 2219,
+    "head": {
+      "sourceId": "rysxguji-lunyu-6-16",
+      "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+      "corpusVersion": "guji-core-v1",
+      "start": 35,
+      "end": 45,
+      "quote": "文质彬彬，然后君子。",
+      "source": "论语",
+      "chapterLabel": "第6章 雍也第六"
+    },
+    "done": {
+      "sourceId": "rysxguji-lunyu-6-16",
+      "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+      "corpusVersion": "guji-core-v1",
+      "start": 35,
+      "end": 45,
+      "quote": "文质彬彬，然后君子。",
+      "source": "论语",
+      "chapterLabel": "第6章 雍也第六"
+    },
+    "reflection": "“彬彬”不是文质各占一半，而是二者相称。前句的“野”与“史”各偏一端，君子则让质朴与文采彼此成全，避免任何一方压倒另一方。",
+    "totalMs": 2752,
+    "stages": {
+      "planMs": 780.6,
+      "retrieveMs": 7.1,
+      "generateMs": 841.6,
+      "reviewToFirstQuoteMs": 587.2
+    }
+  },
+  {
+    "id": "C01",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "文质彬彬",
+      "然后君子",
+      "质胜文则野",
+      "文胜质则史"
+    ],
+    "focus": "查《论语·雍也》中“文质彬彬”一句，理解文与质相称如何形容君子。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-lunyu-6-16",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+        "start": 0,
+        "end": 46
+      },
+      {
+        "sourceId": "rysxguji-xunzi-8-9",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "f59ac48d4404d680b7da0c31f3bdfb36d144950011094d0fb85046203752938c",
+        "start": 0,
+        "end": 308
+      },
+      {
+        "sourceId": "rysxguji-xunzi-9-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "c9955c2a8fe4a612aadb5d3cef107c8f663cf59cf52689bfda80fdbaa2811fc6",
+        "start": 0,
+        "end": 260
+      },
+      {
+        "sourceId": "rysxguji-mengzi-7-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "148ba7d91ac61702ffa52743d731aa0cacd9ea97c3a198b2938e754b2ff6ec36",
+        "start": 0,
+        "end": 121
+      },
+      {
+        "sourceId": "rysxguji-liji-11-10",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "d33885ba39b8b48a98b4b43f0ed65993d4a1dcfab4d3dd504b4b9493521f99b2",
+        "start": 0,
+        "end": 93
+      },
+      {
+        "sourceId": "rysxguji-liji-11-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e8866ceaa62918df2e29db6fd0f69b4b39ed9377eeb4e3ba065e0dac26f31c75",
+        "start": 0,
+        "end": 206
+      },
+      {
+        "sourceId": "rysxguji-mozi-19-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b4335c5ea93352e1e6459557431170f582a7ca8e18b1c255fa7aa8c1337c84c5",
+        "start": 0,
+        "end": 344
+      },
+      {
+        "sourceId": "rysxguji-yili-16-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "60b2f8d4cd3c99144b615f8c8b0eeb9ac9beafc16f3100eedbcf995f24bc5703",
+        "start": 0,
+        "end": 90
+      },
+      {
+        "sourceId": "rysxguji-liji-11-29",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "def2a7adf026925a16240be524498670b339930edb5adf668a1793b91b8828e2",
+        "start": 0,
+        "end": 82
+      },
+      {
+        "sourceId": "rysxguji-lunyu-9-11",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cac23b0580d9c2564e51262c0a84883c4d973b901a31784c087fbf897ec50676",
+        "start": 0,
+        "end": 60
+      },
+      {
+        "sourceId": "rysxguji-mengzi-5-12",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "884db573bac915099749e2087d6d0deffd457e43c253d35be229760187975b2d",
+        "start": 0,
+        "end": 349
+      },
+      {
+        "sourceId": "rysxguji-mozi-21-13",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "15bec9020a7360e9be254fe02a5c03d9f3e2bdc33bc0cbe1ec2b5889abb730c3",
+        "start": 0,
+        "end": 343
+      }
+    ],
+    "firstMs": 2236,
+    "head": {
+      "sourceId": "rysxguji-lunyu-6-16",
+      "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+      "corpusVersion": "guji-core-v1",
+      "start": 35,
+      "end": 45,
+      "quote": "文质彬彬，然后君子。",
+      "source": "论语",
+      "chapterLabel": "第6章 雍也第六"
+    },
+    "done": {
+      "sourceId": "rysxguji-lunyu-6-16",
+      "textHash": "cd615e210ba815dda8f5f431a25f4db30db7056544438b78f25da22ef9afc964",
+      "corpusVersion": "guji-core-v1",
+      "start": 35,
+      "end": 45,
+      "quote": "文质彬彬，然后君子。",
+      "source": "论语",
+      "chapterLabel": "第6章 雍也第六"
+    },
+    "reflection": "“质胜文则野，文胜质则史”先摆出两种偏失，随后用“彬彬”收束：君子不是二者择一，而是让内在质朴与外在文采彼此相称、互相成全。",
+    "connection": "“质胜文则野，文胜质则史”指出偏胜之弊，“文质彬彬”则给出文与质相称的君子形象。",
+    "totalMs": 2789,
+    "stages": {
+      "planMs": 628.8,
+      "retrieveMs": 18.1,
+      "generateMs": 941.5,
+      "reviewToFirstQuoteMs": 643.6
+    }
+  },
+  {
+    "id": "C02",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "见其生不忍见其死",
+      "闻其声不忍食其肉",
+      "君子远庖厨",
+      "齐宣王问曰"
+    ],
+    "focus": "追问“见其生，不忍见其死”之后紧接的下一句，核对《孟子》原文中由见生到闻声的递进。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-mengzi-1-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+        "start": 0,
+        "end": 354
+      },
+      {
+        "sourceId": "rysxguji-liji-11-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e8866ceaa62918df2e29db6fd0f69b4b39ed9377eeb4e3ba065e0dac26f31c75",
+        "start": 0,
+        "end": 206
+      },
+      {
+        "sourceId": "rysxguji-mengzi-1-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "0a0149fee1d73589c7c6a1713675aefc2a361761e9fda008af960677599833b3",
+        "start": 0,
+        "end": 355
+      },
+      {
+        "sourceId": "rysxguji-mengzi-2-11",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cb7b2d447c668eaa8fc4ab171897776a763c27224b617d999521fa1b56407500",
+        "start": 0,
+        "end": 91
+      },
+      {
+        "sourceId": "rysxguji-mengzi-2-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "fb63fbf2359964d3a231ed0528849c02a1087c853f1c436d7bf1b81b164f8e4b",
+        "start": 0,
+        "end": 283
+      },
+      {
+        "sourceId": "rysxguji-mengzi-2-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1f4c38a3b46c1c5012f2c1f9f93f2a1e00b38833a19849ea44f2d31fbf8127f6",
+        "start": 0,
+        "end": 339
+      },
+      {
+        "sourceId": "rysxguji-xunzi-22-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "2237933934e8a30ff4c9522a2ddde447b9de20f1e0f53870b7d215945ed24964",
+        "start": 0,
+        "end": 130
+      },
+      {
+        "sourceId": "lunyu-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1a5eb80288b08db40d73ca005f567150962d220f4381294f903a5104bf7b6a69",
+        "start": 0,
+        "end": 36
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-100-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b26f49ad0b7aa44c2c52dc0a32fceb48c90260f4d9d9c6dc3888787cac43b608",
+        "start": 0,
+        "end": 134
+      },
+      {
+        "sourceId": "rysxguji-liji-28-39",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "9e92aa4c24e11fbf1d2d038bf32a9c5bc09d5311b8db55f450326d40f68b0f2c",
+        "start": 0,
+        "end": 96
+      },
+      {
+        "sourceId": "lunyu-1-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "21c0e39bb6346f73f8f58b490f0a9d7e4bdfea9d467d0955ced611200cc91a3c",
+        "start": 0,
+        "end": 43
+      },
+      {
+        "sourceId": "lunyu-1-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "a83b5e292ad81e3936591320d6a0cd868504bfb75ee2b808d7f39e1d54c73e81",
+        "start": 0,
+        "end": 30
+      }
+    ],
+    "firstMs": 2686,
+    "head": {
+      "sourceId": "rysxguji-mengzi-1-7",
+      "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+      "corpusVersion": "guji-core-v1",
+      "start": 305,
+      "end": 315,
+      "quote": "闻其声，不忍食其肉。",
+      "source": "孟子",
+      "chapterLabel": "第1章 卷一 梁惠王上"
+    },
+    "done": {
+      "sourceId": "rysxguji-mengzi-1-7",
+      "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+      "corpusVersion": "guji-core-v1",
+      "start": 305,
+      "end": 315,
+      "quote": "闻其声，不忍食其肉。",
+      "source": "孟子",
+      "chapterLabel": "第1章 卷一 梁惠王上"
+    },
+    "reflection": "“见其生”是目睹活着的禽兽，不忍看它死去；“闻其声”则把不忍推进到耳闻哀鸣，连它的肉也不忍吃。君子远庖厨，正是让这种由眼到耳的不忍不被日常宰杀所磨钝。",
+    "connection": "由“见其生”到“闻其声”，不忍从目睹生命转向耳闻哀声，并落到不食其肉。",
+    "totalMs": 3493,
+    "stages": {
+      "planMs": 1221,
+      "retrieveMs": 28.799999999999997,
+      "generateMs": 831.2,
+      "reviewToFirstQuoteMs": 596.9
+    }
+  },
+  {
+    "id": "C02",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "见其生不忍见其死",
+      "闻其声不忍食其肉",
+      "君子远庖厨",
+      "是以君子远庖厨也"
+    ],
+    "focus": "由“见其生，不忍见其死”追问闻声之后的反应，检索《孟子》中紧接其后的原话。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-mengzi-1-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+        "start": 0,
+        "end": 354
+      },
+      {
+        "sourceId": "rysxguji-liji-11-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e8866ceaa62918df2e29db6fd0f69b4b39ed9377eeb4e3ba065e0dac26f31c75",
+        "start": 0,
+        "end": 206
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-103-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "305f3075326b0af71471892af943db2ccd79e11679c6a49495320be3f417c8ba",
+        "start": 0,
+        "end": 302
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-100-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b26f49ad0b7aa44c2c52dc0a32fceb48c90260f4d9d9c6dc3888787cac43b608",
+        "start": 0,
+        "end": 134
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-101-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "638c92ad910c2e4aca354f69232af720df170d4c0418b3d7753fbd4942c166c5",
+        "start": 0,
+        "end": 94
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-103-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "6e21b0907a20009aef462b8176e0c419e0a028f6a0e879c90a9086247aac6a9c",
+        "start": 0,
+        "end": 207
+      },
+      {
+        "sourceId": "rysxguji-daxue-1-21",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1cd2108bf0c3c1c01e9854d7ecf99c4628dc8ab611ae480e7ca0ef92bf7b4fa6",
+        "start": 0,
+        "end": 46
+      },
+      {
+        "sourceId": "rysxguji-lunyu-19-16",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "49d3b689ec40370a7e1d5337bd509c5c82e7a567e61d0d3945efe2bc28cab9e4",
+        "start": 0,
+        "end": 35
+      },
+      {
+        "sourceId": "rysxguji-zhouyi-1-28",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "5db08fb40faf564737f5372c63e777988d145c7a1f2c90f1b81e53cfe3e1b736",
+        "start": 0,
+        "end": 69
+      },
+      {
+        "sourceId": "rysxguji-xunzi-22-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "2237933934e8a30ff4c9522a2ddde447b9de20f1e0f53870b7d215945ed24964",
+        "start": 0,
+        "end": 130
+      },
+      {
+        "sourceId": "rysxguji-liji-1-11",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b5fbb8310fa8484b22d97abb543458bfcab39dac2af185281caea5713b7d75ec",
+        "start": 0,
+        "end": 108
+      },
+      {
+        "sourceId": "rysxguji-liji-17-16",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "828d473f8ec56a0c9978e50cf045ab1dfe45a4b7009f33851447332e87377945",
+        "start": 0,
+        "end": 235
+      }
+    ],
+    "firstMs": 2328,
+    "head": {
+      "sourceId": "rysxguji-mengzi-1-7",
+      "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+      "corpusVersion": "guji-core-v1",
+      "start": 305,
+      "end": 324,
+      "quote": "闻其声，不忍食其肉。是以君子远庖厨也。",
+      "source": "孟子",
+      "chapterLabel": "第1章 卷一 梁惠王上"
+    },
+    "done": {
+      "sourceId": "rysxguji-mengzi-1-7",
+      "textHash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+      "corpusVersion": "guji-core-v1",
+      "start": 305,
+      "end": 324,
+      "quote": "闻其声，不忍食其肉。是以君子远庖厨也。",
+      "source": "孟子",
+      "chapterLabel": "第1章 卷一 梁惠王上"
+    },
+    "reflection": "“见其生”是不忍见其死，“闻其声”则是不忍食其肉：不忍从眼前的景象延伸到耳中的声音，并落实为“远庖厨”的回避。孟子并未要求废除衅钟，而是承认这种不忍之心有其限度与位置。",
+    "connection": "“见其生，不忍见其死”之后紧接“闻其声，不忍食其肉”，把不忍从视觉推进到听觉，并以“远庖厨”说明其落实方式。",
+    "totalMs": 3078,
+    "stages": {
+      "planMs": 846.1,
+      "retrieveMs": 18.8,
+      "generateMs": 791.9,
+      "reviewToFirstQuoteMs": 664.2
+    }
+  },
+  {
+    "id": "C03",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "故木受绳则直",
+      "金就砺则利",
+      "君子博学而日参省乎己",
+      "则知明而行无过矣"
+    ],
+    "focus": "《荀子·劝学》以绳墨、磨砺喻学，紧接“木受绳则直”的打磨器物之喻，可查原文。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-xunzi-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+        "start": 0,
+        "end": 213
+      },
+      {
+        "sourceId": "rysxguji-liji-29-20",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "42aea11cea765a93f52a69bb7deffbbe2ae38a7fcb8d6a6977aff93a27779e64",
+        "start": 0,
+        "end": 353
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-112-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "af9d54c91f3126fadfc2d70b3291e0e61115d4f7188684eea8a9e5a08023ccc6",
+        "start": 0,
+        "end": 170
+      },
+      {
+        "sourceId": "rysxguji-lunyu-6-25",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "6ebb76c6c11d2100130aa90452171806ef30fe06a6ffa0f2182a12c620034b21",
+        "start": 0,
+        "end": 78
+      },
+      {
+        "sourceId": "rysxguji-xunzi-28-81",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "adcb4e296643c24777f3a7a83ff3cb5ccd6ea1e7ea7f95b370ed2f7c12099365",
+        "start": 0,
+        "end": 24
+      },
+      {
+        "sourceId": "rysxguji-xunzi-29-9",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "62878981bd5ec183a432ba1bb9e3e3a5c46b1934257c13d6a0241726de086b52",
+        "start": 0,
+        "end": 348
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-37-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "132242e587cb5f1cebb9d35ce320cab68122420661ed1953ac7dc3340a4245d7",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "rysxguji-mengzi-11-42",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ac0123587eb4fb1aefda6d0d88c0b396813ecbfb52f1de36ce36ff240aac9e6b",
+        "start": 0,
+        "end": 89
+      },
+      {
+        "sourceId": "rysxguji-mozi-40-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e5063bf5f10c1a6d6f2aabbdc25af16fbec1119ed7fec1c514244dee01c6c72e",
+        "start": 0,
+        "end": 58
+      },
+      {
+        "sourceId": "rysxguji-zhongyong-1-47",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "83f9c2ef02d112f5d582bda129cd68644dbf45f8a34614116c28bbf5f91a21c3",
+        "start": 0,
+        "end": 313
+      },
+      {
+        "sourceId": "rysxguji-shijing-238-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "d2925be8609e109d6eb94047497ed0a6575c7ab258169598f412cf4a0ada32b2",
+        "start": 0,
+        "end": 30
+      },
+      {
+        "sourceId": "lunyu-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1a5eb80288b08db40d73ca005f567150962d220f4381294f903a5104bf7b6a69",
+        "start": 0,
+        "end": 36
+      }
+    ],
+    "firstMs": 2379,
+    "head": {
+      "sourceId": "rysxguji-xunzi-1-1",
+      "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+      "corpusVersion": "guji-core-v1",
+      "start": 64,
+      "end": 97,
+      "quote": "故木受绳则直，金就砺则利，君子博学而日参省乎己，则知明而行无过矣。",
+      "source": "荀子",
+      "chapterLabel": "第1章 劝学篇第一"
+    },
+    "done": {
+      "sourceId": "rysxguji-xunzi-1-1",
+      "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+      "corpusVersion": "guji-core-v1",
+      "start": 64,
+      "end": 97,
+      "quote": "故木受绳则直，金就砺则利，君子博学而日参省乎己，则知明而行无过矣。",
+      "source": "荀子",
+      "chapterLabel": "第1章 劝学篇第一"
+    },
+    "reflection": "“木受绳则直”讲校正，“金就砺则利”讲磨砺：前者靠外在准绳，后者靠反复砥砺。荀子把两者并置，再落到“博学而日参省乎己”，可见学不只是积累知识，也包含持续自省与修正。",
+    "connection": "当前阅读角度关注绳墨与磨砺之喻，本句以“金就砺则利”承接“木受绳则直”，并引出博学与日参省。",
+    "totalMs": 3171,
+    "stages": {
+      "planMs": 869.8,
+      "retrieveMs": 8.9,
+      "generateMs": 921.1,
+      "reviewToFirstQuoteMs": 574.4
+    }
+  },
+  {
+    "id": "C03",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "故木受绳则直",
+      "金就砺则利",
+      "君子博学而日参省乎己",
+      "则知明而行无过矣"
+    ],
+    "focus": "查《荀子·劝学》中“木受绳则直”之后以打磨器物作比的原文，看其如何接续说明学习与修身。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-xunzi-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+        "start": 0,
+        "end": 213
+      },
+      {
+        "sourceId": "rysxguji-liji-29-20",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "42aea11cea765a93f52a69bb7deffbbe2ae38a7fcb8d6a6977aff93a27779e64",
+        "start": 0,
+        "end": 353
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-112-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "af9d54c91f3126fadfc2d70b3291e0e61115d4f7188684eea8a9e5a08023ccc6",
+        "start": 0,
+        "end": 170
+      },
+      {
+        "sourceId": "rysxguji-lunyu-6-25",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "6ebb76c6c11d2100130aa90452171806ef30fe06a6ffa0f2182a12c620034b21",
+        "start": 0,
+        "end": 78
+      },
+      {
+        "sourceId": "rysxguji-xunzi-28-81",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "adcb4e296643c24777f3a7a83ff3cb5ccd6ea1e7ea7f95b370ed2f7c12099365",
+        "start": 0,
+        "end": 24
+      },
+      {
+        "sourceId": "rysxguji-xunzi-29-9",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "62878981bd5ec183a432ba1bb9e3e3a5c46b1934257c13d6a0241726de086b52",
+        "start": 0,
+        "end": 348
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-37-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "132242e587cb5f1cebb9d35ce320cab68122420661ed1953ac7dc3340a4245d7",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "rysxguji-mengzi-11-42",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ac0123587eb4fb1aefda6d0d88c0b396813ecbfb52f1de36ce36ff240aac9e6b",
+        "start": 0,
+        "end": 89
+      },
+      {
+        "sourceId": "rysxguji-mozi-40-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e5063bf5f10c1a6d6f2aabbdc25af16fbec1119ed7fec1c514244dee01c6c72e",
+        "start": 0,
+        "end": 58
+      },
+      {
+        "sourceId": "rysxguji-zhongyong-1-47",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "83f9c2ef02d112f5d582bda129cd68644dbf45f8a34614116c28bbf5f91a21c3",
+        "start": 0,
+        "end": 313
+      },
+      {
+        "sourceId": "rysxguji-shijing-238-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "d2925be8609e109d6eb94047497ed0a6575c7ab258169598f412cf4a0ada32b2",
+        "start": 0,
+        "end": 30
+      },
+      {
+        "sourceId": "lunyu-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1a5eb80288b08db40d73ca005f567150962d220f4381294f903a5104bf7b6a69",
+        "start": 0,
+        "end": 36
+      }
+    ],
+    "firstMs": 2502,
+    "head": {
+      "sourceId": "rysxguji-xunzi-1-1",
+      "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+      "corpusVersion": "guji-core-v1",
+      "start": 64,
+      "end": 97,
+      "quote": "故木受绳则直，金就砺则利，君子博学而日参省乎己，则知明而行无过矣。",
+      "source": "荀子",
+      "chapterLabel": "第1章 劝学篇第一"
+    },
+    "done": {
+      "sourceId": "rysxguji-xunzi-1-1",
+      "textHash": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d",
+      "corpusVersion": "guji-core-v1",
+      "start": 64,
+      "end": 97,
+      "quote": "故木受绳则直，金就砺则利，君子博学而日参省乎己，则知明而行无过矣。",
+      "source": "荀子",
+      "chapterLabel": "第1章 劝学篇第一"
+    },
+    "reflection": "“金就砺则利”把学习从“受绳”的被动校正推进到反复磨砺：博学是取材，日参省乎己才是让所学真正落到行为上的持续打磨。",
+    "connection": "“木受绳则直”讲外在校正，“金就砺则利”接以磨石反复打磨，落到君子博学而日参省乎己的持续修身。",
+    "totalMs": 3291,
+    "stages": {
+      "planMs": 911,
+      "retrieveMs": 19.799999999999997,
+      "generateMs": 993,
+      "reviewToFirstQuoteMs": 571.7
+    }
+  },
+  {
+    "id": "C04",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "道虽迩 不行不至",
+      "事虽小 不为不成",
+      "行远必自迩",
+      "登高必自卑",
+      "天下大事 必作于细"
+    ],
+    "focus": "查《荀子·修身》中“道虽迩”的完整对句，并对照《大学》《中庸》里由近及远、由小及大的原文。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-xunzi-2-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+        "start": 0,
+        "end": 338
+      },
+      {
+        "sourceId": "rysxguji-liji-29-15",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "56703e82ab1fb1fb3b46784e1b68fad9dbeaa8ca6f4eed68323f3bd56ed71069",
+        "start": 0,
+        "end": 68
+      },
+      {
+        "sourceId": "rysxguji-zhongyong-1-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "546060bbde4659520ca091ab9072dd1e75e3957ec46c4be4bcfae7086fec1446",
+        "start": 0,
+        "end": 70
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-7-2",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e1213f57dc2dfe3565bec423ece5b876aa06598a1d7e30e610c1100b00cba301",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-2-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "c30c3e39ca9253af9288a54bfc241114e16b92fdea7e15ce4e660f1efdb3731f",
+        "start": 0,
+        "end": 243
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-155-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7ab846ed346270dd942925bc57ea7949c78161f8223de7148ab1f2c7cd9db6da",
+        "start": 0,
+        "end": 337
+      },
+      {
+        "sourceId": "rysxguji-shangshu-13-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "553477c7bf032639ebff367d985ae9dca08c3924766be20718af352985ce1b6f",
+        "start": 0,
+        "end": 173
+      },
+      {
+        "sourceId": "rysxguji-daxue-1-28",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1cc51cbed4c43fb959a52936a3be34ae31bab95094d26989d9f7a9fa7ae4b6f0",
+        "start": 0,
+        "end": 206
+      },
+      {
+        "sourceId": "rysxguji-mengzi-4-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ea5a1b1e7e417e289fc45a4998ea369bcf412291505dbe6e728967c62d8c0f82",
+        "start": 0,
+        "end": 210
+      },
+      {
+        "sourceId": "rysxguji-mozi-23-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cab303156e616768ef9ff80017bc858e7df25746fa175581cbb7df9a43f2d1a5",
+        "start": 0,
+        "end": 226
+      },
+      {
+        "sourceId": "rysxguji-zhouli-6-18",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b9fb6012d63037998e3b0f1a7653c94bb03755d29c78597c7bba38cda6a6f392",
+        "start": 0,
+        "end": 195
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-195-15",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "9b21d5cab4b8564638e053edc28a6708c2b2bf27942ed476664201cc24f842d4",
+        "start": 0,
+        "end": 59
+      }
+    ],
+    "firstMs": 2776,
+    "head": {
+      "sourceId": "rysxguji-xunzi-2-8",
+      "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+      "corpusVersion": "guji-core-v1",
+      "start": 304,
+      "end": 322,
+      "quote": "道虽迩，不行不至；事虽小，不为不成。",
+      "source": "荀子",
+      "chapterLabel": "第2章 修身篇第二"
+    },
+    "done": {
+      "sourceId": "rysxguji-xunzi-2-8",
+      "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+      "corpusVersion": "guji-core-v1",
+      "start": 304,
+      "end": 322,
+      "quote": "道虽迩，不行不至；事虽小，不为不成。",
+      "source": "荀子",
+      "chapterLabel": "第2章 修身篇第二"
+    },
+    "reflection": "“迩”与“小”看似容易，却仍以“行”“为”为条件；距离近、事情小并不自动等于完成。对句把“行”具体落到“为”，提醒人别把容易误当成已经做到。",
+    "connection": "“道虽迩”以近路设问，对句用“事虽小”并列，把不行不至落到不为不成，强调实际去做。",
+    "totalMs": 3567,
+    "stages": {
+      "planMs": 1178.9,
+      "retrieveMs": 46.1,
+      "generateMs": 1102.3,
+      "reviewToFirstQuoteMs": 431.7
+    }
+  },
+  {
+    "id": "C04",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "道虽迩 不行不至",
+      "事虽小 不为不成",
+      "不积跬步 无以至千里",
+      "行远必自迩",
+      "登高必自卑"
+    ],
+    "focus": "查《荀子·修身》中“道虽迩”的完整对句，并对照儒家论“行”与“积小”的原文。",
+    "windows": [
+      {
+        "sourceId": "rysxguji-xunzi-2-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+        "start": 0,
+        "end": 338
+      },
+      {
+        "sourceId": "rysxguji-liji-29-15",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "56703e82ab1fb1fb3b46784e1b68fad9dbeaa8ca6f4eed68323f3bd56ed71069",
+        "start": 0,
+        "end": 68
+      },
+      {
+        "sourceId": "rysxguji-zhongyong-1-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "546060bbde4659520ca091ab9072dd1e75e3957ec46c4be4bcfae7086fec1446",
+        "start": 0,
+        "end": 70
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-7-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "29ba22b0e9dca29211db39dc51ae63f0f9dc75c8936c48f72017e6aaf2c8bdf6",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-2-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "c30c3e39ca9253af9288a54bfc241114e16b92fdea7e15ce4e660f1efdb3731f",
+        "start": 0,
+        "end": 243
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-155-4",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7ab846ed346270dd942925bc57ea7949c78161f8223de7148ab1f2c7cd9db6da",
+        "start": 0,
+        "end": 337
+      },
+      {
+        "sourceId": "rysxguji-shangshu-13-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "553477c7bf032639ebff367d985ae9dca08c3924766be20718af352985ce1b6f",
+        "start": 0,
+        "end": 173
+      },
+      {
+        "sourceId": "rysxguji-daxue-1-28",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1cc51cbed4c43fb959a52936a3be34ae31bab95094d26989d9f7a9fa7ae4b6f0",
+        "start": 0,
+        "end": 206
+      },
+      {
+        "sourceId": "rysxguji-mengzi-4-6",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ea5a1b1e7e417e289fc45a4998ea369bcf412291505dbe6e728967c62d8c0f82",
+        "start": 0,
+        "end": 210
+      },
+      {
+        "sourceId": "rysxguji-mozi-23-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "cab303156e616768ef9ff80017bc858e7df25746fa175581cbb7df9a43f2d1a5",
+        "start": 0,
+        "end": 226
+      },
+      {
+        "sourceId": "rysxguji-zhouli-6-18",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "b9fb6012d63037998e3b0f1a7653c94bb03755d29c78597c7bba38cda6a6f392",
+        "start": 0,
+        "end": 195
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-195-15",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "9b21d5cab4b8564638e053edc28a6708c2b2bf27942ed476664201cc24f842d4",
+        "start": 0,
+        "end": 59
+      }
+    ],
+    "firstMs": 2413,
+    "head": {
+      "sourceId": "rysxguji-xunzi-2-8",
+      "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+      "corpusVersion": "guji-core-v1",
+      "start": 304,
+      "end": 322,
+      "quote": "道虽迩，不行不至；事虽小，不为不成。",
+      "source": "荀子",
+      "chapterLabel": "第2章 修身篇第二"
+    },
+    "done": {
+      "sourceId": "rysxguji-xunzi-2-8",
+      "textHash": "82b7db130e63e7ba67e1e6d90027f6f1497ea98ea7da0f8384030fd51296526f",
+      "corpusVersion": "guji-core-v1",
+      "start": 304,
+      "end": 322,
+      "quote": "道虽迩，不行不至；事虽小，不为不成。",
+      "source": "荀子",
+      "chapterLabel": "第2章 修身篇第二"
+    },
+    "reflection": "对句把“行”具体化为“为”：跛鳖千里、累土成山，靠的不是一次猛进，而是不停下。小事之所以不成，常不在事小，而在未做或做做停停。",
+    "totalMs": 3099,
+    "stages": {
+      "planMs": 940,
+      "retrieveMs": 17.4,
+      "generateMs": 774.8,
+      "reviewToFirstQuoteMs": 673
+    }
+  },
+  {
+    "id": "P01",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "江清月近人",
+      "野旷天低树",
+      "江清月近",
+      "月近人",
+      "天低树"
+    ],
+    "focus": "由“野旷天低树”的江上远景，接读“江清月近人”的月影近人，体会旷远与亲近相映。",
+    "windows": [
+      {
+        "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+        "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+        "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+        "start": 0,
+        "end": 25
+      },
+      {
+        "sourceId": "rysxguji-liji-30-27",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "f259bf0a0ef060c61d56b6bc5c1b4f89b5765989044a6b59a09d47bb62c1976a",
+        "start": 0,
+        "end": 153
+      },
+      {
+        "sourceId": "poetry-55c946f8925d80310ef973be6fc1a1a6-0",
+        "corpusVersion": "poetry:70176c8b39b8a84d25b23069",
+        "textHash": "8878687896d6a6a54b4c7a693c07d9a709a1ae8546259f9d4115a84b0bcd9498",
+        "start": 0,
+        "end": 155
+      },
+      {
+        "sourceId": "rysxguji-liji-39-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "38d82b48f0bf88849bfd6936ccc133d86b131616468cdf733ef4fbdb1b3974a0",
+        "start": 0,
+        "end": 94
+      },
+      {
+        "sourceId": "poetry-8a3ba74dd422e2d2078e15608ea987f6-0",
+        "corpusVersion": "poetry:26d3a70ad46d2a8acc2a5012",
+        "textHash": "11c01819516c6a47a48db5c132422474fc91072b6a5d7606bcd7c8afefb6d68d",
+        "start": 0,
+        "end": 233
+      },
+      {
+        "sourceId": "rysxguji-liji-8-27",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "27f15895977f7a9e03b884bcf3dcb6821f7e90956d5653d15371cd7a1b5834fc",
+        "start": 0,
+        "end": 153
+      },
+      {
+        "sourceId": "poetry-a960925e874d1d2dee8438326893f64e-0",
+        "corpusVersion": "poetry:96c5e02207e96d466ab091b8",
+        "textHash": "91baeb2b7c025a027ab0c36a1740113313a5b96a5bc08c00d1ef3c230a03a53d",
+        "start": 0,
+        "end": 420
+      },
+      {
+        "sourceId": "poetry-49de89fe4bbafece4cf2dfdc42098da2-0",
+        "corpusVersion": "poetry:848c5dae4304e9485ba6cedb",
+        "textHash": "c6485831d387a9df0bc14c448069aa522df299d34ed707406eaf4c7ef738ef43",
+        "start": 0,
+        "end": 125
+      },
+      {
+        "sourceId": "poetry-a1be3eb5d117f239f1bf8c8da4d34dfd-0",
+        "corpusVersion": "poetry:263b47c3fbc744344359e94c",
+        "textHash": "3f87231e642a03e30ba2a0218496121d89bc131e9776c7703f6d61cfb826a425",
+        "start": 0,
+        "end": 416
+      },
+      {
+        "sourceId": "poetry-47c69d3e24c1e0ae2acf6e146240b4d4-0",
+        "corpusVersion": "poetry:e2154f207580f0da4f4d982b",
+        "textHash": "4bedfb8c6ae427751452eacc38a94ec3b5dd439748c31e3c6dfd1ba9a9a06945",
+        "start": 0,
+        "end": 50
+      },
+      {
+        "sourceId": "poetry-3dce6ad615a26f0f685e82fa140eae23-0",
+        "corpusVersion": "poetry:584621be70b32f53b9783fbb",
+        "textHash": "8430f7a3b8006304554b634c13d88e78a1b9adda3599c4ecd75373683794720d",
+        "start": 0,
+        "end": 173
+      },
+      {
+        "sourceId": "poetry-9f8e1e1bb7422087b4b48f1482c77c22-0",
+        "corpusVersion": "poetry:635bc171bb17518a6101659a",
+        "textHash": "970a362455f39a8acf7e1bfbdcce1b03e1ab6f89cb7f03e1552c1c7fdbfd93c0",
+        "start": 0,
+        "end": 169
+      }
+    ],
+    "firstMs": 3475,
+    "head": {
+      "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+      "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+      "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+      "start": 13,
+      "end": 25,
+      "quote": "野曠天低樹，江清月近人。",
+      "source": "宿建德江",
+      "chapterLabel": "唐 · 孟浩然"
+    },
+    "done": {
+      "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+      "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+      "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+      "start": 13,
+      "end": 25,
+      "quote": "野曠天低樹，江清月近人。",
+      "source": "宿建德江",
+      "chapterLabel": "唐 · 孟浩然"
+    },
+    "reflection": "旷野让天显得低垂，是向远处铺开的空阔；江水清澈，月影便贴近舟边，是近处的清亮。一远一近同在一处江景里，旷远不只剩孤寂，亲近也不必靠人声。",
+    "connection": "由野旷天低的远景，转到江清月近的近景，体会旷远与亲近在同一江景中相映。",
+    "totalMs": 4550,
+    "stages": {
+      "planMs": 1455.8,
+      "retrieveMs": 443.5,
+      "generateMs": 962.5,
+      "reviewToFirstQuoteMs": 572
+    }
+  },
+  {
+    "id": "P01",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "江清月近人",
+      "野旷天低树",
+      "江月",
+      "月近人",
+      "舟中看月"
+    ],
+    "focus": "由“野旷天低树”的江上远景，转向江面近景：人在舟中看月，月影随水而近，可对照孟浩然原诗与江月意象。",
+    "windows": [
+      {
+        "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+        "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+        "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+        "start": 0,
+        "end": 25
+      },
+      {
+        "sourceId": "rysxguji-liji-30-27",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "f259bf0a0ef060c61d56b6bc5c1b4f89b5765989044a6b59a09d47bb62c1976a",
+        "start": 0,
+        "end": 153
+      },
+      {
+        "sourceId": "poetry-9bb7ed7160a52271b8fcd3fd7be2e7b5-1a0",
+        "corpusVersion": "poetry:5d27352e69a1078268dfd0ad",
+        "textHash": "7ac3996073e5e3b196065b0b01fe73999f20401d34b694607c089e378013a3d9",
+        "start": 0,
+        "end": 285
+      },
+      {
+        "sourceId": "rysxguji-liji-39-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "38d82b48f0bf88849bfd6936ccc133d86b131616468cdf733ef4fbdb1b3974a0",
+        "start": 0,
+        "end": 94
+      },
+      {
+        "sourceId": "poetry-49081b580b09b2a2c25e522b4ead64ac-0",
+        "corpusVersion": "poetry:3f7d5376ca8f001b6e5015a3",
+        "textHash": "80292446dbe91b54bfa2c5700958d2c1d702f7a2d4f2c76c51edb7cfe2cce0f5",
+        "start": 0,
+        "end": 271
+      },
+      {
+        "sourceId": "rysxguji-liji-8-27",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "27f15895977f7a9e03b884bcf3dcb6821f7e90956d5653d15371cd7a1b5834fc",
+        "start": 0,
+        "end": 153
+      },
+      {
+        "sourceId": "poetry-6bdb9e71ce69179b803736a6859592b1-1a0",
+        "corpusVersion": "poetry:1883ca87908f6ec821152393",
+        "textHash": "eb70c21a30f95f733da775e085780c5311a713e5413264ad3fab6e7a28e0b17f",
+        "start": 0,
+        "end": 416
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-127-18",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "c2a1acbd742195a751963cdf043a0d870c34a98f25d40f76fd25942304631277",
+        "start": 0,
+        "end": 37
+      },
+      {
+        "sourceId": "poetry-ddc51ec41f198393d5ac93435ca82ada-0",
+        "corpusVersion": "poetry:f403bbd5a29d69f08364a540",
+        "textHash": "2deafb4dc8e043cc6aaf1cca0da1613c2b7b0fdbc27d5025dfb7df4fc4c370d3",
+        "start": 0,
+        "end": 285
+      },
+      {
+        "sourceId": "poetry-a1be3eb5d117f239f1bf8c8da4d34dfd-0",
+        "corpusVersion": "poetry:263b47c3fbc744344359e94c",
+        "textHash": "3f87231e642a03e30ba2a0218496121d89bc131e9776c7703f6d61cfb826a425",
+        "start": 0,
+        "end": 416
+      },
+      {
+        "sourceId": "rysxguji-mozi-35-27",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "53f318a51a97946d51dc9cadc83b2673fdd9c09adba8a69b8c1e493fe5dca2df",
+        "start": 0,
+        "end": 128
+      },
+      {
+        "sourceId": "poetry-9f8e1e1bb7422087b4b48f1482c77c22-0",
+        "corpusVersion": "poetry:635bc171bb17518a6101659a",
+        "textHash": "970a362455f39a8acf7e1bfbdcce1b03e1ab6f89cb7f03e1552c1c7fdbfd93c0",
+        "start": 0,
+        "end": 169
+      }
+    ],
+    "firstMs": 2751,
+    "head": {
+      "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+      "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+      "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+      "start": 13,
+      "end": 25,
+      "quote": "野曠天低樹，江清月近人。",
+      "source": "宿建德江",
+      "chapterLabel": "唐 · 孟浩然"
+    },
+    "done": {
+      "sourceId": "poetry-58e56121714f7fd9ef2ff11e9afe5e45-0",
+      "textHash": "780dce093cdf8da6121f84f8fd941b607c11daac956bbae4c647793ba3819573",
+      "corpusVersion": "poetry:a302dc290d5fdfa627ef99af",
+      "start": 13,
+      "end": 25,
+      "quote": "野曠天低樹，江清月近人。",
+      "source": "宿建德江",
+      "chapterLabel": "唐 · 孟浩然"
+    },
+    "reflection": "“野旷天低树”把视线推向远处，天地在树梢处压低；到“江清月近人”，视线收回舟边，清江映月，月影随水贴近。远与近、空阔与亲近，构成江夜的两层空间。",
+    "connection": "由“野旷天低树”的远望，转到“江清月近人”的近景：清江映月，月影贴近舟人，远近形成空间层次。",
+    "totalMs": 3571,
+    "stages": {
+      "planMs": 1016.7,
+      "retrieveMs": 141.3,
+      "generateMs": 966.9,
+      "reviewToFirstQuoteMs": 581.6
+    }
+  },
+  {
+    "id": "P02",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "夜半钟声到客船",
+      "姑苏城外寒山寺",
+      "枫桥夜泊",
+      "月落乌啼霜满天"
+    ],
+    "focus": "寻找张继《枫桥夜泊》中承接“姑苏城外寒山寺”的下一句，确认夜半钟声传至客船。",
+    "windows": [
+      {
+        "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+        "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+        "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-180-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "512f2ec0a36b5763e11e20f4fa33bb7b06740a48bf9dcdfa61e8ffacf913094b",
+        "start": 0,
+        "end": 101
+      },
+      {
+        "sourceId": "poetry-9aeb825021ea601edcd3ed379a818806-0",
+        "corpusVersion": "poetry:8777d07cc7de7cb05f3e379b",
+        "textHash": "416cf83ee8805a867ac9dce99a90eadca057b673e07dec8824613433b15e716e",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-186-21",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1d37bb11f986649d74701c8a551bad2658c69dc74b3b94a4bd814a42f7c19258",
+        "start": 0,
+        "end": 144
+      },
+      {
+        "sourceId": "poetry-2d007f1f55d5572ef5f7e07d52d6f99b-0",
+        "corpusVersion": "poetry:a7d97cb45fc44efffa1a0c8e",
+        "textHash": "0083a866d23d30f697105a5b62e28d34e71a5fc166d2d24144131cd575c912fc",
+        "start": 0,
+        "end": 69
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-236-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "81bb43d14b589886aecff10805cba2bd5d8be496125cea0db7fbb00efa1d1642",
+        "start": 0,
+        "end": 262
+      },
+      {
+        "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+        "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+        "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "poetry-6c8bae8451fb6678f46826790ffb889a-0",
+        "corpusVersion": "poetry:5d8c60be2dd680db4465e97b",
+        "textHash": "48bfcc96683f4318db247a62210699795db769ffdf0e3cdfedb7866c321fa334",
+        "start": 0,
+        "end": 133
+      },
+      {
+        "sourceId": "poetry-8c2dbec2cdd90f48ada04bdba16ee341-0",
+        "corpusVersion": "poetry:a24c56200214ddb518d669ee",
+        "textHash": "caa2c2472c000917f746b6f1dafafed40bf9f992fae8781c185c8acba431dea0",
+        "start": 0,
+        "end": 67
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-61-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "47bf9ed342c4f332bf16a70a962e871e5929b115b6beb8162386b30cf803e9ee",
+        "start": 0,
+        "end": 210
+      },
+      {
+        "sourceId": "poetry-c25c1782e2fb664e0a62de8e7c51719c-0",
+        "corpusVersion": "poetry:c9986643d2ef2cabac546677",
+        "textHash": "7c3d8672fca165cc19c438edd0ccaf8b7170c43e1d17a0829f02f208ca4592e3",
+        "start": 0,
+        "end": 34
+      },
+      {
+        "sourceId": "rysxguji-liji-17-28",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e9a1dfae1a5c78306eac9d6216699566b9aaab5c1c8df879491c59e8f3093a51",
+        "start": 0,
+        "end": 357
+      }
+    ],
+    "firstMs": 3617,
+    "head": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "start": 25,
+      "end": 33,
+      "quote": "夜半鐘聲到客船。",
+      "source": "楓橋夜泊",
+      "chapterLabel": "唐 · 張繼"
+    },
+    "done": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "start": 25,
+      "end": 33,
+      "quote": "夜半鐘聲到客船。",
+      "source": "楓橋夜泊",
+      "chapterLabel": "唐 · 張繼"
+    },
+    "reflection": "上句点出寒山寺的位置，这句让钟声越过水面，落到停泊的客船上。声音的终点正是旅人所在的船，夜半的静与远，都收在这一“到”字里。",
+    "connection": "寒山寺点明钟声来处，夜半钟声到客船则交代声音的去处，一问一答，落点正是旅人所在。",
+    "totalMs": 4257,
+    "stages": {
+      "planMs": 1015.7,
+      "retrieveMs": 945,
+      "generateMs": 1025.3,
+      "reviewToFirstQuoteMs": 609.6
+    }
+  },
+  {
+    "id": "P02",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "夜半钟声到客船",
+      "姑苏城外寒山寺",
+      "枫桥夜泊",
+      "江枫渔火对愁眠"
+    ],
+    "focus": "寻找《枫桥夜泊》中承接“姑苏城外寒山寺”的下一句，确认半夜钟声传至客船。",
+    "windows": [
+      {
+        "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+        "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+        "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-180-19",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "512f2ec0a36b5763e11e20f4fa33bb7b06740a48bf9dcdfa61e8ffacf913094b",
+        "start": 0,
+        "end": 101
+      },
+      {
+        "sourceId": "poetry-9aeb825021ea601edcd3ed379a818806-0",
+        "corpusVersion": "poetry:8777d07cc7de7cb05f3e379b",
+        "textHash": "416cf83ee8805a867ac9dce99a90eadca057b673e07dec8824613433b15e716e",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-186-21",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1d37bb11f986649d74701c8a551bad2658c69dc74b3b94a4bd814a42f7c19258",
+        "start": 0,
+        "end": 144
+      },
+      {
+        "sourceId": "poetry-2d007f1f55d5572ef5f7e07d52d6f99b-0",
+        "corpusVersion": "poetry:a7d97cb45fc44efffa1a0c8e",
+        "textHash": "0083a866d23d30f697105a5b62e28d34e71a5fc166d2d24144131cd575c912fc",
+        "start": 0,
+        "end": 69
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-236-8",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "81bb43d14b589886aecff10805cba2bd5d8be496125cea0db7fbb00efa1d1642",
+        "start": 0,
+        "end": 262
+      },
+      {
+        "sourceId": "poetry-6c8bae8451fb6678f46826790ffb889a-0",
+        "corpusVersion": "poetry:5d8c60be2dd680db4465e97b",
+        "textHash": "48bfcc96683f4318db247a62210699795db769ffdf0e3cdfedb7866c321fa334",
+        "start": 0,
+        "end": 133
+      },
+      {
+        "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+        "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+        "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "poetry-c25c1782e2fb664e0a62de8e7c51719c-0",
+        "corpusVersion": "poetry:c9986643d2ef2cabac546677",
+        "textHash": "7c3d8672fca165cc19c438edd0ccaf8b7170c43e1d17a0829f02f208ca4592e3",
+        "start": 0,
+        "end": 34
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-61-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "47bf9ed342c4f332bf16a70a962e871e5929b115b6beb8162386b30cf803e9ee",
+        "start": 0,
+        "end": 210
+      },
+      {
+        "sourceId": "poetry-8c2dbec2cdd90f48ada04bdba16ee341-0",
+        "corpusVersion": "poetry:a24c56200214ddb518d669ee",
+        "textHash": "caa2c2472c000917f746b6f1dafafed40bf9f992fae8781c185c8acba431dea0",
+        "start": 0,
+        "end": 67
+      },
+      {
+        "sourceId": "rysxguji-liji-17-28",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "e9a1dfae1a5c78306eac9d6216699566b9aaab5c1c8df879491c59e8f3093a51",
+        "start": 0,
+        "end": 357
+      }
+    ],
+    "firstMs": 2677,
+    "head": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "start": 25,
+      "end": 33,
+      "quote": "夜半鐘聲到客船。",
+      "source": "楓橋夜泊",
+      "chapterLabel": "唐 · 張繼"
+    },
+    "done": {
+      "sourceId": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "textHash": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e",
+      "corpusVersion": "poetry:8f9ef03622d2c3e497e3af27",
+      "start": 25,
+      "end": 33,
+      "quote": "夜半鐘聲到客船。",
+      "source": "楓橋夜泊",
+      "chapterLabel": "唐 · 張繼"
+    },
+    "reflection": "“夜半鐘聲到客船”正是承接上句的下一句。钟声从城外寒山寺传来，越过江面，落在夜泊的客船上；“到”字让声音有了明确的落点，也把寺与船、远处与近处连在一起。",
+    "connection": "当前阅读角度是寻找“姑苏城外寒山寺”的下一句，本句直接承接，写明夜半钟声传到客船。",
+    "totalMs": 3664,
+    "stages": {
+      "planMs": 750.1,
+      "retrieveMs": 250.9,
+      "generateMs": 1016.7,
+      "reviewToFirstQuoteMs": 639.8
+    }
+  },
+  {
+    "id": "P03",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "夜泊秦淮近酒家",
+      "烟笼寒水月笼沙",
+      "商女不知亡国恨",
+      "隔江犹唱后庭花"
+    ],
+    "focus": "寻找杜牧《泊秦淮》中承接“烟笼寒水月笼沙”的泊船地点原句，并核对全诗上下文。",
+    "windows": [
+      {
+        "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+        "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+        "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-18-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "8769ecbfb969478f2a035f7aa17fefc7cc9f77a0a19e195e08a680ab4f95889e",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "poetry-6c8bae8451fb6678f46826790ffb889a-0",
+        "corpusVersion": "poetry:5d8c60be2dd680db4465e97b",
+        "textHash": "48bfcc96683f4318db247a62210699795db769ffdf0e3cdfedb7866c321fa334",
+        "start": 0,
+        "end": 133
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-71-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1d57960369bb9d9889d1b7741df0070362ab0560b7e418c1a695f7c8d0ed0d6d",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "poetry-2d007f1f55d5572ef5f7e07d52d6f99b-0",
+        "corpusVersion": "poetry:a7d97cb45fc44efffa1a0c8e",
+        "textHash": "0083a866d23d30f697105a5b62e28d34e71a5fc166d2d24144131cd575c912fc",
+        "start": 0,
+        "end": 69
+      },
+      {
+        "sourceId": "rysxguji-xunzi-17-12",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ba06bd751438f2bd81764af0c29d6a8a95d025765da4bb656073185d4b71e780",
+        "start": 0,
+        "end": 236
+      },
+      {
+        "sourceId": "poetry-9aeb825021ea601edcd3ed379a818806-0",
+        "corpusVersion": "poetry:8777d07cc7de7cb05f3e379b",
+        "textHash": "416cf83ee8805a867ac9dce99a90eadca057b673e07dec8824613433b15e716e",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-zhouyi-1-33",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "4114aadb2ce26783ac2248d6402ae4e6175444fe0a76416582e441ec386607c6",
+        "start": 0,
+        "end": 53
+      },
+      {
+        "sourceId": "poetry-609e18037e3b883cf20764a09046e7af-0",
+        "corpusVersion": "poetry:d9c08319b8f9b72ec6b161da",
+        "textHash": "fc30900ff8c611ff33fa8ca34b5c88b40f9e362ac48da2d54db6f43611f72776",
+        "start": 0,
+        "end": 338
+      },
+      {
+        "sourceId": "lunyu-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1a5eb80288b08db40d73ca005f567150962d220f4381294f903a5104bf7b6a69",
+        "start": 0,
+        "end": 36
+      },
+      {
+        "sourceId": "poetry-01c14dc0a2a8b6060eb3c2874a52d228-0",
+        "corpusVersion": "poetry:67eaec5f4f3e2c15b5b8759b",
+        "textHash": "b65adf7dd654f58f8feb6870fd842b437dc2f434e8cdf4980d94ff22348d6f87",
+        "start": 0,
+        "end": 51
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-109-13",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7c4a54e104afcac668c633ad1582d1ac0518596b678aa0f12b3f75b968ebc71b",
+        "start": 0,
+        "end": 140
+      }
+    ],
+    "firstMs": 2648,
+    "head": {
+      "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+      "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+      "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+      "start": 8,
+      "end": 16,
+      "quote": "夜泊秦淮近酒家。",
+      "source": "泊秦淮",
+      "chapterLabel": "唐 · 杜牧"
+    },
+    "done": {
+      "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+      "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+      "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+      "start": 8,
+      "end": 16,
+      "quote": "夜泊秦淮近酒家。",
+      "source": "泊秦淮",
+      "chapterLabel": "唐 · 杜牧"
+    },
+    "reflection": "首句只写烟月笼着寒水与沙，空间是朦胧的；这一句把船落在秦淮河畔、酒家近旁，地点一下具体起来。后文“隔江犹唱”的歌声，正是从这近酒家的泊处听去，景、地、声由此连成一片。",
+    "connection": "首句写烟月笼罩水沙的朦胧景致，此句点明夜泊秦淮、靠近酒家的具体地点，为后文隔江闻曲提供空间。",
+    "totalMs": 3530,
+    "stages": {
+      "planMs": 711.4,
+      "retrieveMs": 76,
+      "generateMs": 1243.4,
+      "reviewToFirstQuoteMs": 611.8
+    }
+  },
+  {
+    "id": "P03",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "夜泊秦淮近酒家",
+      "烟笼寒水月笼沙",
+      "商女不知亡国恨",
+      "隔江犹唱后庭花"
+    ],
+    "focus": "查杜牧《泊秦淮》中“烟笼寒水月笼沙”之后的泊船地点，并核对原句写法。",
+    "windows": [
+      {
+        "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+        "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+        "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-18-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "8769ecbfb969478f2a035f7aa17fefc7cc9f77a0a19e195e08a680ab4f95889e",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "poetry-6c8bae8451fb6678f46826790ffb889a-0",
+        "corpusVersion": "poetry:5d8c60be2dd680db4465e97b",
+        "textHash": "48bfcc96683f4318db247a62210699795db769ffdf0e3cdfedb7866c321fa334",
+        "start": 0,
+        "end": 133
+      },
+      {
+        "sourceId": "rysxguji-hanfeizi-71-7",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1d57960369bb9d9889d1b7741df0070362ab0560b7e418c1a695f7c8d0ed0d6d",
+        "start": 0,
+        "end": 360
+      },
+      {
+        "sourceId": "poetry-9aeb825021ea601edcd3ed379a818806-0",
+        "corpusVersion": "poetry:8777d07cc7de7cb05f3e379b",
+        "textHash": "416cf83ee8805a867ac9dce99a90eadca057b673e07dec8824613433b15e716e",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-xunzi-17-12",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "ba06bd751438f2bd81764af0c29d6a8a95d025765da4bb656073185d4b71e780",
+        "start": 0,
+        "end": 236
+      },
+      {
+        "sourceId": "poetry-2d007f1f55d5572ef5f7e07d52d6f99b-0",
+        "corpusVersion": "poetry:a7d97cb45fc44efffa1a0c8e",
+        "textHash": "0083a866d23d30f697105a5b62e28d34e71a5fc166d2d24144131cd575c912fc",
+        "start": 0,
+        "end": 69
+      },
+      {
+        "sourceId": "rysxguji-zhouyi-1-33",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "4114aadb2ce26783ac2248d6402ae4e6175444fe0a76416582e441ec386607c6",
+        "start": 0,
+        "end": 53
+      },
+      {
+        "sourceId": "poetry-609e18037e3b883cf20764a09046e7af-0",
+        "corpusVersion": "poetry:d9c08319b8f9b72ec6b161da",
+        "textHash": "fc30900ff8c611ff33fa8ca34b5c88b40f9e362ac48da2d54db6f43611f72776",
+        "start": 0,
+        "end": 338
+      },
+      {
+        "sourceId": "lunyu-1-1",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "1a5eb80288b08db40d73ca005f567150962d220f4381294f903a5104bf7b6a69",
+        "start": 0,
+        "end": 36
+      },
+      {
+        "sourceId": "poetry-fec53c4afe04129ba78a07ba0c5ae98f-0",
+        "corpusVersion": "poetry:70356a580aaf0eea5d794885",
+        "textHash": "f12d1757751f56d327454e7ae109bcea7c95316da7e8425fc7c6ff41ee98f7a7",
+        "start": 0,
+        "end": 51
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-109-13",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7c4a54e104afcac668c633ad1582d1ac0518596b678aa0f12b3f75b968ebc71b",
+        "start": 0,
+        "end": 140
+      }
+    ],
+    "firstMs": 2456,
+    "head": {
+      "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+      "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+      "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+      "start": 8,
+      "end": 16,
+      "quote": "夜泊秦淮近酒家。",
+      "source": "泊秦淮",
+      "chapterLabel": "唐 · 杜牧"
+    },
+    "done": {
+      "sourceId": "poetry-1a780b3dbc6cbe11b47c3c74e0e32802-0",
+      "textHash": "a2dffd2184ff0f2910ee5dbc0e79de5a4fd861a29a5bd3acf3c540f64a0b9289",
+      "corpusVersion": "poetry:2eb75a401b1816c9c9f68838",
+      "start": 8,
+      "end": 16,
+      "quote": "夜泊秦淮近酒家。",
+      "source": "泊秦淮",
+      "chapterLabel": "唐 · 杜牧"
+    },
+    "reflection": "“近酒家”把泊船处落在秦淮河畔的市井灯火旁，与上句烟月笼沙的朦胧水景相接；船既靠近酒家，隔江传来的歌声才显得近在耳边，也为后文“不知亡国恨”的听曲之叹留出空间。",
+    "connection": "“烟笼寒水月笼沙”写秦淮夜景的朦胧，紧接的“夜泊秦淮近酒家”点明停船处靠近酒家，为隔江听曲提供空间位置。",
+    "totalMs": 3330,
+    "stages": {
+      "planMs": 848.8,
+      "retrieveMs": 155,
+      "generateMs": 874.2,
+      "reviewToFirstQuoteMs": 556.5
+    }
+  },
+  {
+    "id": "P04",
+    "arm": "after",
+    "revision": "9559854a8950afe2ffcc4efff4d8d44f3d513f62",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "春潮带雨晚来急",
+      "野渡无人舟自横",
+      "独怜幽草涧边生",
+      "上有黄鹂深树鸣"
+    ],
+    "focus": "由“春潮带雨晚来急”追想渡口晚景，重点看雨后无人舟自横的静寂与潮急雨骤的对照。",
+    "windows": [
+      {
+        "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+        "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+        "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-mozi-51-24",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "3ce6a3cd6bd3408de44f2cfcf7741616e9beecf95c58bf01c6016a7d887549f8",
+        "start": 0,
+        "end": 264
+      },
+      {
+        "sourceId": "poetry-49de89fe4bbafece4cf2dfdc42098da2-0",
+        "corpusVersion": "poetry:848c5dae4304e9485ba6cedb",
+        "textHash": "c6485831d387a9df0bc14c448069aa522df299d34ed707406eaf4c7ef738ef43",
+        "start": 0,
+        "end": 125
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-110-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7e4c0f9534df2d76c01b8f07d309209604064645d4f8aaecddf7182647c2e1c5",
+        "start": 0,
+        "end": 194
+      },
+      {
+        "sourceId": "poetry-a6546b59d4af66f3bdedd11b4d20195e-0",
+        "corpusVersion": "poetry:52548105ca42830261f5fa2f",
+        "textHash": "59c9fd09395006e5745f561b57cecfc52391ef7200426ab7f820f4b54a11ee89",
+        "start": 0,
+        "end": 174
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-127-16",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7ee17c24fa0e6c819d03eac53ad2bb73d063953d4bd4534bf835068b8b87c378",
+        "start": 0,
+        "end": 207
+      },
+      {
+        "sourceId": "poetry-3ed6d1a39bea3686cb781f52b0eb67ec-330",
+        "corpusVersion": "poetry:23d4d3a5821a7f905a56abf1",
+        "textHash": "ccfca84c7cb4f1fcb7285e0afc2625482adda0bf3b446099d6d9f550c6cd2e18",
+        "start": 0,
+        "end": 203
+      },
+      {
+        "sourceId": "poetry-3cf25eed1d7b7770d7648319106a6e12-0",
+        "corpusVersion": "poetry:1fc9edbfd8fe9b431f2a1e6d",
+        "textHash": "8fdec56cb40f6c35efdcfd630ab4dadc2aff5433c7b90ca0413c8a6bc56352f2",
+        "start": 0,
+        "end": 358
+      },
+      {
+        "sourceId": "poetry-5fcecba13637c42cf767790f6dad0aac-0",
+        "corpusVersion": "poetry:4d7c56bfdff06fcc94c9bc1c",
+        "textHash": "0378fa2ae78690186408ac8b6c1b7a2671e62c96a9afa03086cd62d4d5079427",
+        "start": 0,
+        "end": 139
+      },
+      {
+        "sourceId": "poetry-c2ac4bc0c8821fce061beca2de32b72f-0",
+        "corpusVersion": "poetry:8559a988d843d6c67f237d25",
+        "textHash": "17257295dae66cc157cb907d08784e2257c9820af4549e09fc77ddceb10367ff",
+        "start": 0,
+        "end": 150
+      },
+      {
+        "sourceId": "poetry-03d9771ea025ab3caada4f43a22c8cdd-0",
+        "corpusVersion": "poetry:8be2e5567e4c042e64e3b5bb",
+        "textHash": "9008b7e42cb3959e4b1ae7b896b8bd51646e3c639d2653730c1fbd0b959e12b4",
+        "start": 0,
+        "end": 202
+      },
+      {
+        "sourceId": "poetry-6bdb9e71ce69179b803736a6859592b1-0",
+        "corpusVersion": "poetry:1883ca87908f6ec821152393",
+        "textHash": "9dc8cb15e18c902efdc3a256391c442b674f71c885fb4148abf14c5b792ddaaf",
+        "start": 0,
+        "end": 416
+      }
+    ],
+    "firstMs": 2632,
+    "head": {
+      "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+      "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+      "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+      "start": 17,
+      "end": 33,
+      "quote": "春潮帶雨晚來急，野渡無人舟自橫。",
+      "source": "滁州西澗",
+      "chapterLabel": "唐 · 韋應物"
+    },
+    "done": {
+      "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+      "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+      "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+      "start": 17,
+      "end": 33,
+      "quote": "春潮帶雨晚來急，野渡無人舟自橫。",
+      "source": "滁州西澗",
+      "chapterLabel": "唐 · 韋應物"
+    },
+    "reflection": "“晚来急”写潮水夹雨骤至，水声与雨势都在动；转到“野渡无人”，渡口却空着，只剩一舟横陈。急与静并非互相抵消，而是让无人应答的渡口更显寂然。",
+    "connection": "“春潮带雨晚来急”的潮急雨骤，与“野渡无人舟自横”的空寂并置，形成动势与静境的对照。",
+    "totalMs": 3353,
+    "stages": {
+      "planMs": 969.4,
+      "retrieveMs": 42,
+      "generateMs": 1003.6,
+      "reviewToFirstQuoteMs": 609
+    }
+  },
+  {
+    "id": "P04",
+    "arm": "before",
+    "revision": "5e83f71cfa10dfd94e6dcb16c8af12a9ca4d0751",
+    "model": "deepseek-flash",
+    "calls": 3,
+    "pool": 1,
+    "rank": 1,
+    "terms": [
+      "春潮带雨晚来急",
+      "野渡无人舟自横",
+      "独怜幽草涧边生",
+      "上有黄鹂深树鸣"
+    ],
+    "focus": "寻找韦应物《滁州西涧》中春潮带雨之后渡口无人、孤舟自横的连续画面。",
+    "windows": [
+      {
+        "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+        "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+        "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+        "start": 0,
+        "end": 33
+      },
+      {
+        "sourceId": "rysxguji-mozi-51-24",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "3ce6a3cd6bd3408de44f2cfcf7741616e9beecf95c58bf01c6016a7d887549f8",
+        "start": 0,
+        "end": 264
+      },
+      {
+        "sourceId": "poetry-dd3b9fa9a44cf1d585c74f177de15d51-0",
+        "corpusVersion": "poetry:084b737e2dbd7aa3308db19d",
+        "textHash": "c6a30c87417d882fff7e6f880f1024ae4c114e6d150d8891682a7c2075d8805a",
+        "start": 0,
+        "end": 87
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-110-5",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7e4c0f9534df2d76c01b8f07d309209604064645d4f8aaecddf7182647c2e1c5",
+        "start": 0,
+        "end": 194
+      },
+      {
+        "sourceId": "poetry-46d898b669a473b6e56aa88f317db868-0",
+        "corpusVersion": "poetry:297d1957fdbf660433da4eec",
+        "textHash": "247dc268b1bf632b7f177c5c6dcda105bc184ba3ae1b4d7992bb1a5995641c71",
+        "start": 0,
+        "end": 56
+      },
+      {
+        "sourceId": "rysxguji-chunqiu-zuozhuan-127-16",
+        "corpusVersion": "guji-core-v1",
+        "textHash": "7ee17c24fa0e6c819d03eac53ad2bb73d063953d4bd4534bf835068b8b87c378",
+        "start": 0,
+        "end": 207
+      },
+      {
+        "sourceId": "poetry-e50a9dd11c233bad9f7cfe94e0fbc18b-0",
+        "corpusVersion": "poetry:2505c4aae3e3aa0f06ef0ad4",
+        "textHash": "ce1dcb4e7cad1633ab89b0e926274fcb8d80fdfe9909d271ba107fede9282bb8",
+        "start": 0,
+        "end": 69
+      },
+      {
+        "sourceId": "poetry-dbf9bc67156bbba94effe5c428796e72-0",
+        "corpusVersion": "poetry:022f87bf21cad213ecda788c",
+        "textHash": "5589d104d170a25756cd748b17bfdc18053d2dee984d7ea7c11e62552e5a4374",
+        "start": 0,
+        "end": 55
+      },
+      {
+        "sourceId": "poetry-e53d81e286bf06b04af4622b57e26e8b-0",
+        "corpusVersion": "poetry:41e3c17677a96d470c287648",
+        "textHash": "af95bb1d5026c6bcf45acce0c387d310cddc4c704c12130c89ac6b6c681b0b1d",
+        "start": 0,
+        "end": 25
+      },
+      {
+        "sourceId": "poetry-651d41cff1bfa30f33f92f5fb163526c-0",
+        "corpusVersion": "poetry:23255642f4c9e48c4c491e31",
+        "textHash": "9778d4e420eea235da201645907d154d50ee209db0fd18dcb9d85ccb07dc6f20",
+        "start": 0,
+        "end": 51
+      },
+      {
+        "sourceId": "poetry-2af6f9ab6ebe83d077b57d8fafca61e1-0",
+        "corpusVersion": "poetry:f66405e25424210b113b668e",
+        "textHash": "0af891e3487b2b233d6efcda15b38c433e93348a885c6fef98508a19c10e0f25",
+        "start": 0,
+        "end": 67
+      },
+      {
+        "sourceId": "poetry-85693f81e1220b0aa000194a97df15d2-0",
+        "corpusVersion": "poetry:1efada172e39249a9d63a3d8",
+        "textHash": "f230addc923f85ec75a72f1cad2b749ba9ffed4d52fe288f6f7038d7e34bbacf",
+        "start": 0,
+        "end": 33
+      }
+    ],
+    "firstMs": 2724,
+    "head": {
+      "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+      "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+      "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+      "start": 17,
+      "end": 33,
+      "quote": "春潮帶雨晚來急，野渡無人舟自橫。",
+      "source": "滁州西澗",
+      "chapterLabel": "唐 · 韋應物"
+    },
+    "done": {
+      "sourceId": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+      "textHash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+      "corpusVersion": "poetry:c36c88042cf2cc9eefbcdd8d",
+      "start": 17,
+      "end": 33,
+      "quote": "春潮帶雨晚來急，野渡無人舟自橫。",
+      "source": "滁州西澗",
+      "chapterLabel": "唐 · 韋應物"
+    },
+    "reflection": "“晚来急”写潮水与雨势的骤急，紧接着却是“无人”的渡口和“自横”的孤舟。急与静并置，画面由水声雨势转向空阔的岸边，孤舟不待人，自有一种闲淡的意味。",
+    "connection": "当前阅读角度追问春潮带雨后的渡口情形，此句正以无人野渡与自横孤舟接续急潮画面。",
+    "totalMs": 3519,
+    "stages": {
+      "planMs": 873.5,
+      "retrieveMs": 177.9,
+      "generateMs": 1024.4,
+      "reviewToFirstQuoteMs": 636.3
+    }
+  }
+]
