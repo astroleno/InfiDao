@@ -410,11 +410,11 @@
 .meaningClose { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; border-radius: 8px; background: transparent; color: var(--flow-muted); cursor: pointer; }
 .meaningClose svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .meaningClose:focus-visible, .meaningBody:focus-visible, .previousReading:focus-visible { outline: 1px solid var(--flow-focus); outline-offset: 3px; }
-.meaningBody { min-height: 0; min-inline-size: 0; overflow: auto; overscroll-behavior: contain; margin: 6px -4px -4px; padding: 4px; color: var(--optical-text); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; font-size: clamp(17px, 1.2vw, var(--flow-size-body)); line-height: 1.88; scrollbar-width: thin; scrollbar-color: var(--halo) transparent; }
+.meaningBody { min-height: 0; min-inline-size: 0; overflow: auto; overscroll-behavior: contain; margin: 6px -4px -4px; padding: 4px; color: var(--optical-text); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; font-size: var(--flow-size-body); line-height: 1.88; scrollbar-width: thin; scrollbar-color: var(--halo) transparent; }
 .experience .meaningClose:focus-visible { outline: 1px solid var(--flow-focus); outline-offset: -5px; border-radius: 12px; }
-.meaningQuote { margin: 0; text-wrap: balance; font-size: clamp(21px, 2vw, 24px); line-height: 1.75; letter-spacing: .035em; color: var(--beam); }
+.meaningQuote { margin: 0; text-wrap: balance; font-size: var(--flow-size-body); line-height: 1.75; letter-spacing: .035em; color: var(--beam); }
 .meaningBody > p { margin: 0; white-space: pre-line; }
-.meaningBody h3.sectionLabel { display: flex; align-items: center; gap: 12px; color: #b6cccf; font-weight: 400; margin: 20px 0 4px; }
+.meaningBody h3.sectionLabel { display: flex; align-items: center; gap: 12px; color: #b6cccf; font-weight: var(--flow-weight-regular); margin: 20px 0 4px; }
 .meaningBody h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(175, 207, 218, .22), transparent); }
 .meaningBody .meaningSense { margin-bottom: 6px; font-size: var(--flow-size-control); color: var(--flow-muted); }
 .previousReading { display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 44px; margin-top: 20px; border: 0; border-top: 1px solid var(--halo); padding: 14px 0 0; background: transparent; text-align: left; color: #c5cdd5; font: inherit; font-size: var(--flow-size-control); cursor: pointer; }
