@@ -10,7 +10,11 @@ export const metadata: Metadata = {
   keywords: ['六经注我', '经典注释', '论语', '孟子', '大学', '中庸', '国学', '阅读'],
   authors: [{ name: 'InfiDao Team' }],
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/InfiDao/icons/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { url: '/InfiDao/icons/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
+    apple: [{ url: '/InfiDao/icons/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
   },
   openGraph: {
     title: '六经注我 - 以此刻一念进入经典',
