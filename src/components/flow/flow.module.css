@@ -817,6 +817,7 @@
 .seedSheet .seedExcerpt { -webkit-line-clamp: 2; font-size: var(--flow-size-control); color: #b5ccce; }
 .seedSheet textarea { min-height: 100px; resize: none; caret-color: #b6e0e5; }
 .experience .seedSheet textarea:focus { outline: none; border-color: #89aaae; }
+.experience .seedSheet textarea:focus-visible { outline: 2px solid var(--flow-focus); outline-offset: -2px; }
 .seedMeta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; color: var(--flow-muted); font-size: var(--flow-size-caption); font-variant-numeric: tabular-nums; }
 .seedMeta span:first-child { display: none; margin-right: auto; }
 @media (pointer: fine) and (min-width: 600px) { .seedMeta span:first-child { display: inline; } }
@@ -872,7 +873,7 @@
 .resumeReading span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .resumeReading .textButton { flex: none; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 4px 0 16px; position: relative; }
 .resumeReading .textButton::before { content: ''; position: absolute; left: 0; height: 16px; border-left: 1px solid var(--halo); }
-@keyframes reading-rest { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reading-rest { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
 .firstHint > span { min-width: 0; max-width: 480px; text-wrap: balance; }
 .firstHint > span > span { display: inline-block; }
 .firstHint .textButton { flex-shrink: 0; min-width: 44px; min-height: 44px; padding-inline: 8px; }

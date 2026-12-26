@@ -1354,11 +1354,12 @@ export function FlowStream(props: Props) {
         if (start?.moved || !(event.target instanceof Element) || event.target.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
         // Pointer-down freezes the optical layer. Decide from the state before that press.
         const blank = !event.target.closest('[data-flow-heading], [data-flow-surface], [data-flow-source]') && !notesFor && !props.sourceOpen;
-        if (blank && start && !start.resume && props.autoScroll !== false && !window.getSelection()?.toString()) {
+        const wasPlaying = start?.resume ?? !props.paused;
+        if (blank && !wasPlaying && props.onResume && !props.reducedMotion && props.autoScroll !== false && !window.getSelection()?.toString()) {
           resumeReading();
         } else {
           pause();
-          if (blank && start?.resume && props.firstHint) props.onLearnPause?.();
+          if (blank && wasPlaying && props.firstHint) props.onLearnPause?.();
         }
       }}
       onScroll={onScroll}
