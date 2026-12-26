@@ -5,7 +5,7 @@ import * as content from '@/lib/content/store';
 import * as corpus from '@/lib/flow/candidates';
 import { compactCandidates } from '@/lib/flow/context';
 import { flowJson } from '@/lib/flow/model';
-import { applyOpenSeedQuote, explicitOpenQuotation, resolveOpenSeedQuote } from '@/lib/flow/open-seed-quote';
+import { applyOpenSeedQuote, explicitOpenQuotation, readerQuotation, resolveOpenSeedQuote } from '@/lib/flow/open-seed-quote';
 import { runFlow } from '@/lib/flow/service';
 import { reviewRelations } from '@/lib/flow/relations';
 import type { FlowEvent } from '@/lib/flow/contracts';
@@ -66,6 +66,25 @@ test('resolves canonical UTF-16 positions and keeps the original in one bounded 
   expect(text.slice(window.start, window.end)).toEqual(result.input[0]!.text);
   expect(applyOpenSeedQuote(baseline, resolution, new Set([anchor.id]), [])).toMatchObject({ recalled: baseline, seedQuote: { reason: 'excluded' } });
   expect(applyOpenSeedQuote(baseline, resolution, new Set(), [canonical])).toMatchObject({ recalled: baseline, seedQuote: { reason: 'excluded' } });
+});
+
+test.each(['prefix', 'suffix', 'split', 'overlong'] as const)('only a bounded occurrence can compete for a direct reading (%s)', async kind => {
+  const scope = await resolveContentScope();
+  const text = {
+    prefix: '若' + canonical, suffix: canonical.slice(0, -1) + '者。',
+    split: canonical.replace('，', '\n\n'), overlong: canonical.replace('，', ' '.repeat(100)),
+  }[kind];
+  const valid = row('valid', canonical), partial = row('partial', text);
+  const spy = jest.mocked(corpus.flowCorpus);
+  for (const order of [[valid, partial], [partial, valid]]) {
+    spy.mockResolvedValue(order);
+    expect(await readerQuotation(canonical, scope)).toMatchObject({ direct: { passage: valid, quote: canonical, quoteStart: 0 } });
+  }
+  const twice = row('twice', text + canonical);
+  spy.mockResolvedValue([twice]);
+  expect(await readerQuotation(canonical, scope)).toMatchObject({ direct: { passage: twice, quoteStart: text.length } });
+  spy.mockResolvedValue([twice, valid]);
+  expect(await resolveOpenSeedQuote(query, scope)).toEqual({ reason: 'ambiguous' });
 });
 
 test('abstains on duplicate positions, partial text, missing letters and reversed clauses', async () => {

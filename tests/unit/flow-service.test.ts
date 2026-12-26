@@ -284,6 +284,34 @@ test('continues to a different stanza rather than using fuzzy quotation similari
   expect((events.at(-1) as { chain: FlowChain }).chain.frames[0]!.quote).toBe(different);
 });
 
+test('a graph word can revisit an earlier frame still in its parent window, but passive next cannot', async () => {
+  let sequence = 0;
+  const store = createSessionStore(new MemoryDocumentBackend(), { createId: () => `graph-${sequence++}` });
+  const signal = new AbortController().signal, events: FlowEvent[] = [];
+  const emit = (event: FlowEvent) => events.push(event);
+  const latest = () => (events.at(-1) as { chain: FlowChain }).chain;
+  const first = { frames: [item('s1', rows[0]!.text)] };
+  jest.mocked(flowJson).mockResolvedValueOnce(first).mockResolvedValueOnce({ frames: [item('s2', rows[1]!.text)] });
+  await runFlow({ op: 'open', requestId: 'graph-open', seed: '安止', graph: true }, 'owner', signal, emit, store);
+  const root = latest(), original = root.frames[0]!;
+  await runFlow({ op: 'next', requestId: 'graph-next', graph: true, chainId: root.chainId, cursor: root.cursor! }, 'owner', signal, emit, store);
+  const second = latest().frames[0]!;
+  expect((await store.getChain('owner', root.chainId)).nodes[original.id]?.ready).toBe(true);
+  jest.mocked(flowJson).mockResolvedValueOnce(first).mockResolvedValueOnce(first);
+  await expect(runFlow({ op: 'next', requestId: 'graph-repeat', graph: true,
+    chainId: root.chainId, cursor: latest().cursor! }, 'owner', signal, emit, store)).rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
+  const plan = { sense: '事物的条理', direction: '辨明先后', terms: ['知止而后有定', '物有本末'] };
+  jest.mocked(flowJson).mockResolvedValueOnce(plan).mockResolvedValueOnce(first);
+  const observer = jest.fn();
+  await runFlow({ op: 'branch', graph: true, requestId: 'graph-turn', chainId: root.chainId, fromFrameId: second.id,
+    selection: { start: 0, end: second.lexicalBreaks![0]!, textHash: second.textHash, corpusVersion: second.corpusVersion } },
+    'owner', signal, emit, store, observer);
+  expect(observer.mock.calls[0]![0].previousQuotes).toEqual([second.quote]);
+  expect(latest()).toMatchObject({ parentChainId: root.chainId, entry: { fromFrameId: second.id } });
+  expect(latest().frames[0]).toMatchObject({ ready: true, quote: original.quote, ordinal: 1 });
+  expect(latest().frames[0]!.id).not.toBe(original.id);
+});
+
 test.each([false, true])('inherits read quotations across branches and continuation (legacy=%s)', async legacy => {
   let sequence = 0;
   const store = createSessionStore(new MemoryDocumentBackend(), { createId: () => `lease-${sequence++}` });

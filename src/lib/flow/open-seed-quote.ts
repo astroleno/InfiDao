@@ -188,7 +188,8 @@ async function resolveCue(cue: { text: string; key: string }, scope: ContentScop
   const core = scope.packIds.includes('core') ? await flowRawCorpus() : [];
   const suppliedLetters = cue.text.replace(separators, '');
   const suppliedNormalized = normalize(cue.text);
-  let result: OpenSeedQuoteResolution | undefined;
+  let hit: OpenSeedQuote | undefined;
+  let fragments = 0;
   const verify = (passages: readonly PassageRecord[]) => {
     for (const passage of passages) {
       if (pivot && !passage.text.includes(pivot)) continue;
@@ -197,7 +198,6 @@ async function resolveCue(cue: { text: string; key: string }, scope: ContentScop
         const start = match.index, last = phrase.lastIndex;
         // Resume after one whole glyph to count overlapping occurrences.
         phrase.lastIndex = start + (passage.text.codePointAt(start)! > 0xffff ? 2 : 1);
-        if (result) return true;
         const text = passage.text.slice(start, last);
         const before = passage.text.slice(0, start).replace(/[\p{Z}\t]+$/u, '');
         const after = passage.text.slice(last).replace(/^[\p{Z}\t]+/u, '');
@@ -207,13 +207,16 @@ async function resolveCue(cue: { text: string; key: string }, scope: ContentScop
         if (end - start > 80 || paragraphBreak.test(text) ||
             (before && !clauseBoundary.test(before.at(-1)!)) || (after && !clauseBoundary.test(after[0]!)) ||
             normalize(original.replace(separators, '')) !== cue.key) {
-          result = { reason: 'unbounded' };
+          fragments++;
           continue;
         }
+        // Embedded fragments cannot compete with a complete clause, in
+        // either order. Still count every bounded position across packs.
+        if (hit) return true;
         const script = original.replace(separators, '') !== suppliedLetters;
         const marks = normalize(original) !== suppliedNormalized;
-        result = { hit: { passage, range: { sourceId: passage.id, corpusVersion: passage.corpusVersion, textHash: passage.textHash, start, end,
-          match: marks ? (script ? 'punctuation-and-script' : 'punctuation') : (script ? 'script' : 'exact') } } };
+        hit = { passage, range: { sourceId: passage.id, corpusVersion: passage.corpusVersion, textHash: passage.textHash, start, end,
+          match: marks ? (script ? 'punctuation-and-script' : 'punctuation') : (script ? 'script' : 'exact') } };
       }
     }
     return false;
@@ -224,13 +227,14 @@ async function resolveCue(cue: { text: string; key: string }, scope: ContentScop
     if (!poetry) return { reason: 'unavailable' };
     if (verify(poetry)) return { reason: 'ambiguous' };
   }
-  if (result && 'hit' in result) {
-    const { passage } = result.hit;
+  if (hit) {
+    const { passage } = hit;
     if (/[\p{Co}\uFFFD]/u.test(passage.text) || (!passage.work && !(await flowCorpus()).includes(passage))) {
       return { reason: 'unavailable' };
     }
+    return { hit };
   }
-  return result ?? { reason: 'missing' };
+  return { reason: fragments > 1 ? 'ambiguous' : fragments ? 'unbounded' : 'missing' };
 }
 
 export function applyOpenSeedQuote(recalled: PassageRecord[], resolution: OpenSeedQuoteResolution | undefined,
