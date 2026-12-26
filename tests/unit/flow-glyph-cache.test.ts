@@ -261,3 +261,15 @@ test('fast travel paints cold rows once without allocating per-token bitmaps and
   expect(cache.diagnostics.rowHits).toBe(1);
   cache.destroy();
 });
+
+test('submits all seven glyph programs together with one shared vertex shader', () => {
+  const { gl, cache } = harness();
+  expect(gl.linkProgram).toHaveBeenCalledTimes(7);
+  expect(gl.compileShader).toHaveBeenCalledTimes(8);
+  expect(gl.getShaderParameter).not.toHaveBeenCalled();
+  expect(gl.getProgramParameter).toHaveBeenCalledTimes(7);
+  expect(gl.linkProgram.mock.invocationCallOrder.at(-1)).toBeLessThan(gl.getProgramParameter.mock.invocationCallOrder[0]);
+  expect(gl.deleteShader).toHaveBeenCalledTimes(8);
+  cache.destroy();
+  expect(gl.deleteProgram).toHaveBeenCalledTimes(7);
+});

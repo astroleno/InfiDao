@@ -129,26 +129,15 @@ void main() {
   gl_FragColor = vec4(v_color.rgb, coverage.x * coverage.y);
 }`;
 
-function makeProgram(gl: WebGLRenderingContext, fragment: string): Program {
-  const program = gl.createProgram();
-  if (!program) throw new Error('Glyph program unavailable');
-  const shaders: WebGLShader[] = [];
-  try {
-    [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((type, index) => {
-      const shader = gl.createShader(type);
-      if (!shader) throw new Error('Glyph shader unavailable');
-      shaders.push(shader);
-      gl.shaderSource(shader, index ? fragment : VERTEX); gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || 'Glyph shader failed');
-      gl.attachShader(program, shader);
-    });
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'Glyph program failed');
-    return { program, attributes: ATTRIBUTES.map(name => gl.getAttribLocation(program, `a_${name}`)),
-      uniforms: Object.fromEntries(['target', 'texture', 'gradient', 'ink', 'resolution', 'step', 'dpr', 'inking', 'contacts']
-        .map(name => [name, gl.getUniformLocation(program, `u_${name}`)])) };
-  } catch (error) { gl.deleteProgram(program); throw error; }
-  finally { shaders.forEach(shader => gl.deleteShader(shader)); }
+const { linkPrograms } = require('../../../miniprogram/flow/link-programs') as {
+  linkPrograms: (gl: WebGLRenderingContext, pairs: Array<{ vertex: string; fragment: string }>,
+    describe: (context: WebGLRenderingContext, program: WebGLProgram) => Program) => Program[];
+};
+
+function describeProgram(gl: WebGLRenderingContext, program: WebGLProgram): Program {
+  return { program, attributes: ATTRIBUTES.map(name => gl.getAttribLocation(program, `a_${name}`)),
+    uniforms: Object.fromEntries(['target', 'texture', 'gradient', 'ink', 'resolution', 'step', 'dpr', 'inking', 'contacts']
+      .map(name => [name, gl.getUniformLocation(program, `u_${name}`)])) };
 }
 
 const CORNERS = [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]] as const;
@@ -227,12 +216,16 @@ export class StreamGlyphCache {
     if (!buffer) throw new Error('Glyph buffer unavailable');
     this.buffer = buffer;
     try {
-      for (const [mode, taps] of [2, 24, 15].entries()) {
+      const variants = [2, 24, 15].flatMap((taps, mode) => {
         const prefix = `#define GLYPH_LAYER ${mode}\n#define BLUR_TAPS ${taps}\n`;
-        const horizontal = makeProgram(gl, prefix + HORIZONTAL); this.horizontal.push(horizontal); this.programs.push(horizontal);
-        const vertical = makeProgram(gl, prefix + VERTICAL); this.vertical.push(vertical); this.programs.push(vertical);
+        return [prefix + HORIZONTAL, prefix + VERTICAL];
+      });
+      this.programs = linkPrograms(gl, [...variants, METADATA].map(fragment => ({ vertex: VERTEX, fragment })), describeProgram);
+      for (let i = 0; i < variants.length; i += 2) {
+        this.horizontal.push(this.programs[i]!);
+        this.vertical.push(this.programs[i + 1]!);
       }
-      this.metadata = makeProgram(gl, METADATA); this.programs.push(this.metadata);
+      this.metadata = this.programs[variants.length]!;
       this.gradient = this.texture(129, 64);
     } catch (error) { this.destroy(); throw error; }
   }

@@ -1,3 +1,4 @@
+const { linkPrograms } = require('./link-programs');
 const { atlasLayout, paintAtlas } = require('./atlas');
 const { CELL, CENTER_PHASE, modulo } = require('./timeline');
 const { CENTER_SCALE, ROW_TURN_MIN, ROW_TURN_STEP, sceneMetrics, wheelGeometry, quotationGeometry, projectedRows, projectedGlyphs } = require('./scene');
@@ -270,22 +271,7 @@ void main() {
 const UNIFORM_NAMES = ['resolution','texture','glyph','cursor','rowOffset','count','loop','radius','arc','curl','recede','pitch','final','reading','readingAmbient','opticalProfile','chromaticStrength','edgeFadeStart','thickness','back','borderless','streamReadability','streamDispersion','echoQuiet','noise','dpr','inkLight','atlasSize','bendZone','bendRound','bendAngle','bendPersp','bendFlare','bendAdhesion','bendScroll','bendLiquid','bendCaustics','bendContacts','bendPerlin','bendNoisePhase','bendLookup','bendLookupEnabled','bendSheen','bendBlur','bendRipple','bendLens','inkMeta','inkMetaNext','inkMetaMix','inkEnabled','inkWater','sourceWindow',
   'noiseHashContact', 'noiseHashSurface', 'noiseContactBounds', 'noiseSurfaceBounds', 'noiseHashEnabled', 'sourcePremultiplied'];
 
-function makeProgram(gl, fragment, vertex = VERTEX) {
-  const shaders = [];
-  const program = gl.createProgram();
-  try {
-    [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((type, i) => {
-      const shader = gl.createShader(type);
-      shaders.push(shader);
-      gl.shaderSource(shader, i ? fragment : vertex);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-      gl.attachShader(program, shader);
-    });
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-  } catch (error) { gl.deleteProgram(program); throw error; }
-  finally { shaders.forEach(shader => gl.deleteShader(shader)); }
+function describeProgram(gl, program) {
   const uniforms = {};
   for (const name of UNIFORM_NAMES) uniforms[name] = gl.getUniformLocation(program, 'u_' + name);
   return { program, uniforms, attributes: ['position','normal','uv'].map(name => gl.getAttribLocation(program, 'a_' + name)) };
@@ -317,9 +303,7 @@ class WheelRenderer {
     const gl = this.gl;
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
-    this.textProgram = makeProgram(gl, TEXT_FRAGMENT); this.programs.push(this.textProgram);
-    this.glassProgram = makeProgram(gl, GLASS_FRAGMENT); this.programs.push(this.glassProgram);
-    this.backgroundProgram = makeProgram(gl, BACKGROUND_FRAGMENT, BACKGROUND_VERTEX); this.programs.push(this.backgroundProgram);
+    this.initPrograms();
     this.backgroundQuad = this.geometry([[-1,-1], [1,-1], [-1,1], [1,-1], [1,1], [-1,1]]
       .flatMap(([x,y]) => [x,y,0, 0,0,0, 0,0]));
     this.noiseTexture = this.texture();
@@ -337,6 +321,15 @@ class WheelRenderer {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 1);
+  }
+
+  initPrograms() {
+    this.programs = linkPrograms(this.gl, [
+      { vertex: VERTEX, fragment: TEXT_FRAGMENT },
+      { vertex: VERTEX, fragment: GLASS_FRAGMENT },
+      { vertex: BACKGROUND_VERTEX, fragment: BACKGROUND_FRAGMENT },
+    ], describeProgram);
+    [this.textProgram, this.glassProgram, this.backgroundProgram] = this.programs;
   }
 
   texture() {
@@ -699,16 +692,37 @@ void main() {
 `;
 
 class StreamGlassRenderer extends WheelRenderer {
+  initPrograms() {
+    const gl = this.gl;
+    // The reader uploads its own lettering. The wheel atlas shader is never
+    // drawn here, and opticalProfile already clears the background directly.
+    const sources = [
+      { vertex: VERTEX, fragment: GLASS_FRAGMENT },
+      { vertex: SCREEN_VERTEX, fragment: SCREEN_FRAGMENT },
+    ];
+    if (this.bend) {
+      this.bendLookupAvailable = !!gl.getExtension('OES_texture_float') && this.canvas.height <= gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      this.noiseHashAvailable = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 7;
+      sources.push({ vertex: SCREEN_VERTEX, fragment:
+        (this.bendLookupAvailable ? '#define BEND_LOOKUP_ONLY\n' : '')
+          + (this.noiseHashAvailable ? '#define NOISE_HASH_CACHE\n' : '') + BEND_FRAGMENT });
+    }
+    if (!this.opticalProfile) sources.push({ vertex: BACKGROUND_VERTEX, fragment: BACKGROUND_FRAGMENT });
+    this.programs = linkPrograms(gl, sources, describeProgram);
+    [this.glassProgram, this.screenProgram] = this.programs;
+    if (this.bend) this.bendProgram = this.programs[2];
+    if (!this.opticalProfile) this.backgroundProgram = this.programs[this.programs.length - 1];
+  }
+
   init() {
     super.init();
     this.uploadSizes = new Map();
     // A resized canvas can reuse the previous WebGL context. Its enabled
     // attributes may still reference deleted geometry from the old instance.
-    for (let index = 0; index < this.gl.getParameter(this.gl.MAX_VERTEX_ATTRIBS); index++) {
+    const attributes = this.gl.getParameter(this.gl.MAX_VERTEX_ATTRIBS);
+    for (let index = 0; index < attributes; index++) {
       this.gl.disableVertexAttribArray(index);
     }
-    this.screenProgram = makeProgram(this.gl, SCREEN_FRAGMENT, SCREEN_VERTEX);
-    this.programs.push(this.screenProgram);
     this.inkTexture = this.texture();
     this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.NEAREST);
     this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
@@ -718,15 +732,6 @@ class StreamGlassRenderer extends WheelRenderer {
       this.targets.push(this.composite);
       this.foregroundTexture = this.texture();
       this.bendLookupTexture = this.texture();
-      this.bendLookupAvailable = !!this.gl.getExtension('OES_texture_float')
-        && this.canvas.height <= this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE);
-      this.noiseHashAvailable = this.gl.getParameter(this.gl.MAX_TEXTURE_IMAGE_UNITS) >= 7;
-      // Compile out the fallback's 40 intersections on lookup-capable GPUs.
-      // Both variants retain the exact same fold geometry and resolution.
-      this.bendProgram = makeProgram(this.gl,
-        (this.bendLookupAvailable ? '#define BEND_LOOKUP_ONLY\n' : '')
-        + (this.noiseHashAvailable ? '#define NOISE_HASH_CACHE\n' : '') + BEND_FRAGMENT, SCREEN_VERTEX);
-      this.programs.push(this.bendProgram);
       this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.NEAREST);
       this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
       this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, 1, 1, 0, this.gl.RGBA, this.gl.UNSIGNED_BYTE, new Uint8Array(4));
@@ -764,8 +769,8 @@ class StreamGlassRenderer extends WheelRenderer {
     // Allocate only for the opt-in liquid profiles. The accepted comparison
     // and the normal reader keep their existing targets and optical path.
     if (!this.liquidProgram) {
-      this.liquidProgram = makeProgram(gl,
-        (this.noiseHashAvailable ? '#define NOISE_HASH_CACHE\n' : '') + LIQUID_FIELD_FRAGMENT, SCREEN_VERTEX);
+      [this.liquidProgram] = linkPrograms(gl, [{ vertex: SCREEN_VERTEX, fragment:
+        (this.noiseHashAvailable ? '#define NOISE_HASH_CACHE\n' : '') + LIQUID_FIELD_FRAGMENT }], describeProgram);
       this.programs.push(this.liquidProgram);
       this.liquidTarget = this.target(0.66);
       this.targets.push(this.liquidTarget);
@@ -1053,7 +1058,7 @@ class StreamGlassRenderer extends WheelRenderer {
 }
 
 // Every program the renderers can link, with its compile-time variants, for
-// shader checks and tooling. Keep in step with the makeProgram calls above.
+// shader checks and tooling. Keep in step with the linkPrograms calls above.
 const noiseVariants = ['', '#define NOISE_HASH_CACHE\n'];
 const SHADER_PROGRAMS = [
   { name: 'text', vertex: VERTEX, fragment: TEXT_FRAGMENT },

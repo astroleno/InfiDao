@@ -256,3 +256,45 @@ test.each([[false, .8, 9], [true, 0, 0]])('the Bend pass receives scroll sheen a
   expect(gl.uniform1f).toHaveBeenCalledWith('sheen', sheen);
   expect(gl.uniform1f).toHaveBeenCalledWith('blur', blur);
 });
+
+function compilationGL() {
+  const api = {
+    createProgram: jest.fn(() => ({})), createShader: jest.fn(() => ({})), shaderSource: jest.fn(), compileShader: jest.fn(),
+    linkProgram: jest.fn(), attachShader: jest.fn(), getProgramParameter: jest.fn(() => true), getShaderParameter: jest.fn(() => true),
+    getShaderInfoLog: jest.fn(() => 'compile diagnostic'), getProgramInfoLog: jest.fn(() => 'link diagnostic'),
+    deleteShader: jest.fn(), deleteProgram: jest.fn(), getUniformLocation: jest.fn(), getAttribLocation: jest.fn(),
+    getParameter: jest.fn(() => 4096), getExtension: jest.fn(() => ({})), VERTEX_SHADER: 0, FRAGMENT_SHADER: 1,
+  };
+  return api;
+}
+
+test('continuous optical reader links only its glass, screen and lookup bend passes', () => {
+  const gl = compilationGL();
+  const reader = Object.assign(Object.create(StreamGlassRenderer.prototype), {
+    gl, bend: true, opticalProfile: true, canvas: { height: 844 },
+  });
+  reader.initPrograms();
+  expect(gl.compileShader).toHaveBeenCalledTimes(5);
+  expect(gl.getShaderParameter).not.toHaveBeenCalled();
+  expect(gl.linkProgram.mock.invocationCallOrder.at(-1)).toBeLessThan(gl.getProgramParameter.mock.invocationCallOrder[0]!);
+  expect([reader.glassProgram, reader.screenProgram, reader.bendProgram]).toEqual(reader.programs);
+  expect(reader.bendLookupAvailable).toBe(true);
+  expect(reader.noiseHashAvailable).toBe(true);
+  expect(reader.backgroundProgram).toBeUndefined();
+  const wheel = Object.assign(Object.create(WheelRenderer.prototype), { gl });
+  wheel.initPrograms();
+  expect([wheel.textProgram, wheel.glassProgram, wheel.backgroundProgram]).toEqual(wheel.programs);
+});
+
+test.each([true, false])('any failed link frees the entire batch with the original diagnostic (shader failure=%s)', compile => {
+  const gl = compilationGL();
+  gl.getProgramParameter.mockReturnValueOnce(true).mockReturnValueOnce(false);
+  if (compile) gl.getShaderParameter.mockReturnValueOnce(false);
+  const reader = Object.assign(Object.create(StreamGlassRenderer.prototype), {
+    gl, bend: true, opticalProfile: true, canvas: { height: 844 },
+  });
+  expect(() => reader.initPrograms()).toThrow(compile ? 'compile diagnostic' : 'link diagnostic');
+  expect(gl.deleteShader).toHaveBeenCalledTimes(5);
+  expect(gl.deleteProgram).toHaveBeenCalledTimes(3);
+  expect(gl.getUniformLocation).not.toHaveBeenCalled();
+});
