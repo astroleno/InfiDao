@@ -17,13 +17,14 @@ import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { SemanticEntry } from './semantic-index';
 import { contextForTurn, followWord, framesThrough, recentReadingsFor } from './reading-history';
 import { poemEvidenceFor } from './poem-evidence';
+import { passagesById } from './passages-by-id';
 import { linkedReading } from './reading-links';
 import { OPENING_QUOTE } from './opening';
 import { completeOpening, isOpeningSource, openingLink, OPENING_EDITION } from './curated-opening';
 import { applyOpenSeedQuote, readerQuotation, resolveOpenSeedQuote } from './open-seed-quote';
 import { verifiedBranchSignature, type VerifiedBranch, type VerifiedBranchDraft } from './verified-branch';
 async function lookupPassage(id: string, version?: string) {
-  return id.startsWith('poetry-') ? findFlowPassage(id, version) : (await flowCorpus()).find(row => row.id === id);
+  return id.startsWith('poetry-') ? findFlowPassage(id, version) : passagesById(await flowCorpus()).get(id);
 }
 export { anchoredSpans } from "./anchors";
 import { FLOW_PROMPT_VERSION, FLOW_VERSION, FlowError, generatedBatchSchema,
@@ -119,6 +120,7 @@ function linkedFrames(source: FlowFrame, word: ReturnType<typeof selectedLexeme>
     if (link.labels && current.provenance === 'curated' && !current.anchors.length) {
       frame.continuation = { fromFrameId: current.id, labels: link.labels };
     }
+    frame.knowledge = link.knowledge;
     frame.reflection = link.reflection;
     frame.reflectionSpans = [{ text: link.reflection }];
     frame.textBreaks = { meaning: lexicalBreaks(frame.meaning), reflection: lexicalBreaks(frame.reflection) };

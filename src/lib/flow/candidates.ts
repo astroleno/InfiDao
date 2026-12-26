@@ -1,4 +1,5 @@
 import { loadCorpus } from "@/lib/data/corpus";
+import { passagesById } from './passages-by-id';
 import { buildLexicalIndex } from "@/lib/search/lexical";
 import type { PassageRecord } from "@/types";
 import { FLOW_PROMPT_VERSION, FlowError } from "./contracts";
@@ -53,18 +54,6 @@ const literalMatch = (row: PassageRecord, term: string) =>
 function equivalentLiteralMatch(row: PassageRecord, key: string) {
   return [row.source, row.workTitle, row.chapter].some(field => equivalenceKey(field) === key) ||
     equivalenceKey(row.text).includes(key);
-}
-
-// Verifying a saved source or a curated branch needs identity, not a full
-// lexical search. Share the same lookup when ranking is eventually needed.
-const passageMaps = new WeakMap<PassageRecord[], Map<string, PassageRecord>>();
-function passagesById(rows: PassageRecord[]) {
-  let map = passageMaps.get(rows);
-  if (!map) {
-    map = new Map(rows.map(row => [row.id, row]));
-    passageMaps.set(rows, map);
-  }
-  return map;
 }
 
 let indexPromise: Promise<{ byId: Map<string, PassageRecord>; rank: ReturnType<typeof buildLexicalIndex> }> | undefined;

@@ -36,14 +36,19 @@ const visible = (frame: FlowFrame) => ranges(frame).filter(r => r.start >= frame
 test('every editorial direction has a real clickable word, exact target and distinct transition', async () => {
   const rows = await flowCorpus();
   for (const name of Object.keys(linkedPassages) as Name[]) await checked(name);
-  for (const [from, labels, to, reflection] of readingLinks) {
+  for (const [from, labels, to, reflection, description, type, topic] of readingLinks) {
     const frame = await checked(from);
     const reached = visible(frame).filter(w => labels.split('|').includes(w.text))
       .map(w => linkedReading(frame, { ...w, label: w.text }, [], rows));
+    expect(reached.find(link => link?.reflection === reflection)?.knowledge).toEqual({ topics: [topic], relation: { type, description } });
+    expect(description).not.toBe(reflection);
+    expect(description.length).toBeGreaterThan(14);
+    expect(description.length).toBeLessThanOrEqual(60);
     expect({ from, labels, to, reached: reached.some(link => link?.quote === linkedPassages[to][1] && link.reflection === reflection) })
       .toEqual({ from, labels, to, reached: true });
   }
   expect(new Set(readingLinks.map(l => l[3])).size).toEqual(readingLinks.length);
+  expect(new Set(readingLinks.map(l => l[4])).size).toEqual(readingLinks.length);
 });
 
 test('no shortcut on a stale text, outside the selected passage, an unfinished source or a visited target', async () => {
@@ -147,6 +152,7 @@ test('five requests carry a reader past the old stop and through twenty minutes 
   };
   for (const [index, source] of entries.slice(0, -1).entries()) {
     const next = entries[index + 1]!;
+    expect(next.frame.knowledge?.relation.description).toBeTruthy();
     const words = visible(source.frame).filter(w => next.frame.continuation?.labels.includes(w.text));
     expect(words.length).toBeGreaterThan(0);
     for (const word of words) {
