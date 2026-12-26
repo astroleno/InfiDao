@@ -311,24 +311,44 @@ export function FlowExperience() {
     const draftVersion = draftVersionRef.current;
     void loadDraft().then(draft => { if (alive && draftVersion === draftVersionRef.current && draft !== null) setSeed(draft); });
     void controller.start();
-    let retryCheckpoint = false;
+    const tickMs = 2500;
+    let saving = false;
+    let saved: FlowPathRecord | null = null;
+    let retry: { pathId: string; at: number; delay: number } | undefined;
     const checkpoint = () => {
-      void controller.checkpoint().then(() => { retryCheckpoint = false; }, () => {
-        retryCheckpoint = true;
-        if (alive) setStorageWarning(true);
-      });
+      saving = true;
+      const write = controller.checkpoint();
+      // checkpoint captures a fresh record synchronously. A delivery during
+      // its asynchronous write must not be marked as saved as well.
+      const captured = controller.getState().record;
+      const failed = () => {
+        saving = false;
+        if (!alive || !captured) return;
+        const delay = retry?.pathId === captured.pathId ? Math.min(60_000, retry.delay * 2) : tickMs;
+        retry = { pathId: captured.pathId, at: Date.now() + delay, delay };
+        setStorageWarning(true);
+      };
+      void write.then(persisted => {
+        if (persisted === false) return failed();
+        saving = false;
+        saved = captured;
+        retry = undefined;
+      }, failed);
     };
     const hide = () => controller.setVisible(false);
     const show = () => controller.setVisible(document.visibilityState !== 'hidden');
     const interval = window.setInterval(() => {
-      if (document.visibilityState === 'hidden') return;
+      if (saving || document.visibilityState === 'hidden') return;
       const { record, storageWarning } = controller.getState();
+      if (!record) return;
+      if (retry && retry.pathId !== record.pathId) retry = undefined;
+      if (retry && Date.now() < retry.at) return;
       // A timer only saves the viewport. Deliveries, navigation and pagehide
       // own their writes even if the reader hasn't moved. Comparing this tiny
       // snapshot avoids cloning and rewriting every frame while parked.
-      if (record && (retryCheckpoint || storageWarning ||
-        JSON.stringify(record.snapshot) !== JSON.stringify(captureSnapshot()))) checkpoint();
-    }, 2500);
+      if (retry || (storageWarning && record !== saved) ||
+        JSON.stringify(record.snapshot) !== JSON.stringify(captureSnapshot())) checkpoint();
+    }, tickMs);
     window.addEventListener('pagehide', hide);
     window.addEventListener('pageshow', show);
     document.addEventListener('visibilitychange', show);

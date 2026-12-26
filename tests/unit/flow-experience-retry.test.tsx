@@ -28,7 +28,8 @@ const mockRetry = jest.fn(async () => {});
 let mockHost: any;
 let mockReadNext: () => void;
 let mockScroll: (top: number) => void;
-const mockCheckpoint = jest.fn(async () => {});
+const mockCheckpoint = jest.fn(async (): Promise<boolean | void> => {});
+let mockStorageWarning = false;
 let mockVisualReady: (surface: 'native' | 'canvas') => void;
 jest.mock('@/lib/flow-browser/controller-host', () => ({
   createBrowserController: (host: any) => {
@@ -39,10 +40,10 @@ jest.mock('@/lib/flow-browser/controller-host', () => ({
         await host.present(mockRecord, { current: () => true, navigation: 'replace' });
         host.state({ record: mockRecord, busy: false, pending: false, error: null, storageWarning: false });
       },
-      retry: mockRetry, branch: async () => {}, getState: () => ({ record }),
+      retry: mockRetry, branch: async () => {}, getState: () => ({ record, storageWarning: mockStorageWarning }),
       async checkpoint() {
         record = { ...record, snapshot: host.capture() };
-        await mockCheckpoint();
+        return mockCheckpoint();
       }, dispose() {}, setVisible() {}, cancelPreparation() {},
     };
   },
@@ -124,6 +125,37 @@ test('idle ticks skip unchanged paths, but failed saves, motion and final cleanu
     view.unmount();
     expect(mockCheckpoint).toHaveBeenCalledTimes(4);
   } finally { jest.useRealTimers(); }
+});
+
+test('failed disk writes back off, then park after a durable checkpoint even when the session warning remains', async () => {
+  jest.useFakeTimers();
+  try {
+    media(true);
+    const view = render(<FlowExperience />);
+    await screen.findByText('知止。', { selector: 'p' });
+    act(() => mockVisualReady('native'));
+    const tick = (n = 1) => act(async () => { await jest.advanceTimersByTimeAsync(2500 * n); });
+    mockStorageWarning = true;
+    mockCheckpoint.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error('disk full'))
+      .mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await tick(2); // Initial failure and one early retry.
+    expect(mockCheckpoint).toHaveBeenCalledTimes(2);
+    act(() => mockScroll(120));
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(2);
+    await tick(4);
+    expect(mockCheckpoint).toHaveBeenCalledTimes(3);
+    await tick(20);
+    expect(mockCheckpoint).toHaveBeenCalledTimes(4);
+    act(() => mockScroll(240));
+    await tick();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(5);
+    view.unmount();
+    expect(mockCheckpoint).toHaveBeenCalledTimes(6);
+  } finally {
+    mockStorageWarning = false;
+    jest.useRealTimers();
+  }
 });
 
 test('the first hint waits for the outgoing overlay, yields to connection status, and remembers dismissal', async () => {
