@@ -214,7 +214,7 @@ test('paragraphs have no visual subtitles and provenance remains in the source d
   expect(screen.queryByText(/原文来自六经资料库/)).not.toBeInTheDocument();
   const word = screen.getByRole('button', { name: '安顿' });
   view.rerender(<FlowStream {...props} entries={[reflected]} sourceOpen />);
-  expect(screen.getByText(/原文来自六经资料库；释义与回响由 AI 生成/)).toBeInTheDocument();
+  expect(screen.getByText(/原文来自六经资料库，释义与回响由 AI 生成/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: '安顿' })).toBe(word);
 });
 

@@ -8,6 +8,7 @@ import { createBrowserController, type FlowController, type ControllerState } fr
 import { observeFlowViewport } from '@/lib/flow-browser/viewport';
 import { createPathId, deleteNote, listNotes, loadPath, restoreNote, saveNote, loadDraft, saveDraft, type FlowPathRecord, type PersonalNote, type ReadingSnapshot } from '@/lib/flow-browser/storage';
 import { connectedRecords, entryKey, loadedContinuation, streamEntries, type StreamEntry } from '@/lib/flow-browser/continuity';
+import { explanationLabel } from './MeaningPopover';
 import { FlowStream, type FlowArrival, type FlowArrivalAction, type FlowArrivalIntent } from './FlowStream';
 import { SeedSheet } from './SeedSheet';
 import { FlowResume, FlowWaiting } from './FlowWaiting';
@@ -658,7 +659,7 @@ export function FlowExperience() {
       <div className={styles.topBar}>
         <h1 className={styles.brand}>六经注我</h1>
       </div>
-      <FlowStream entries={entries} activeKey={activeEntryRef.current ? entryKey(activeEntryRef.current) : ''}
+      <FlowStream entries={entries} records={records} activeKey={activeEntryRef.current ? entryKey(activeEntryRef.current) : ''}
         navigation={{ onThought: openSeed, onLibrary: openLibrary, libraryDisabled: !chain || loading,
           poetry: { enabled: poetryEnabled, available: poetryAvailable, onToggle: togglePoetry, message: poetryMessage },
           origins: readingOrigins,
@@ -672,7 +673,7 @@ export function FlowExperience() {
         onPause={() => pauseReading()} onResume={() => { if (!seedOpen && !libraryOpen && !reducedMotion) pauseReading(false); }}
         onRead={handleReadEntry} onVisualReady={handoff.markVisualReady} holdEntrance={!handoff.revealed} riseOnReveal
         firstHint={showHint ? <div className={styles.firstHint}>
-          <span>{reducedMotion ? '上下滑动阅读，点词接续。' : '点空白停驻，点词接续。'}</span>
+          <span>{reducedMotion ? '上下滑动阅读，点词接续。' : '点空白停驻，点词接续。'}{currentFrame && explanationLabel(currentFrame) && <span>长按原文看{explanationLabel(currentFrame)}。</span>}</span>
           <button type="button" className={styles.textButton} onClick={dismissFirstHint}>知道了</button>
         </div> : undefined}
         onScroll={top => { readingScrollRef.current = top; }} onBranch={(selection, intent) => void handleBranch(selection, intent)}

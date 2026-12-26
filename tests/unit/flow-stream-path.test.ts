@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { connectedRecords, streamEntries } from '@/lib/flow-browser/continuity';
+import { connectedRecords, previousReading, streamEntries } from '@/lib/flow-browser/continuity';
 import type { FlowPathRecord } from '@/lib/flow-browser/storage';
 
 const record = (pathId: string, frames: string[], parentPathId: string | null = null, fromFrameId?: string) => ({
@@ -39,4 +39,30 @@ test('missing history and cycles never hide the current readable passage or loop
   expect((await connectedRecords(leaf, load)).map(item => item.pathId)).toEqual(['root', 'leaf']);
   expect(load).toHaveBeenCalledTimes(1);
   expect(streamEntries(await connectedRecords(leaf, async () => null)).map(item => item.frame.id)).toEqual(['b']);
+});
+
+test('a previous quote and a selected word require the correct stored parent and original range', () => {
+  const root = record('root', ['a', 'b']);
+  const branch = record('child', ['c'], 'root', 'b');
+  const selection = { start: 0, end: 1, textHash: 'hash', corpusVersion: 'v1' };
+  const parent = { id: 'b', quote: '知止。', fullText: '知止。', ready: true, lexicalBreaks: [0, 1, 2, 3], ...selection };
+  root.chain.frames[1] = parent;
+  branch.chain.frames[0].ready = true;
+  const origin = { fromFrameId: 'b', label: '知', anchorId: 'text:0:1', selection };
+  branch.parentEntry = origin;
+  const records = [root, branch], entries = streamEntries(records);
+  const previous = () => previousReading(entries, entries[2]!, records);
+  expect(previous()).toEqual({ prior: entries[1], word: '知' });
+  expect(previousReading(entries, entries[2]!)).toBeUndefined();
+  branch.parentEntry = { ...origin, label: '别' };
+  expect(previous()?.word).toBeUndefined();
+  branch.parentEntry = { ...origin, selection: { ...selection, textHash: 'older' } };
+  expect(previous()?.word).toBeUndefined();
+  branch.parentEntry = { ...origin, thought: '另一件事' };
+  expect(previous()).toBeUndefined();
+  branch.parentEntry = { ...origin, fromFrameId: 'a' };
+  expect(previous()).toBeUndefined();
+  branch.parentEntry = origin;
+  branch.parentPathId = 'sibling';
+  expect(previous()).toBeUndefined();
 });

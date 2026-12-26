@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { FlowSelection } from '@/lib/flow-browser/controller-host';
-import { entryKey, type StreamEntry } from '@/lib/flow-browser/continuity';
+import { entryKey, previousReading, type StreamEntry } from '@/lib/flow-browser/continuity';
 import { quoteKey } from '@/lib/flow-browser/library';
 import { streamBendSettings, streamProjection, type StreamMotionVariant } from '@/lib/flow-browser/motion-profile';
 import { EntranceMotion, InkMotion } from '@/lib/flow-browser/entrance-motion';
@@ -18,13 +18,13 @@ import { StreamSceneIndex } from '@/lib/flow-browser/stream-scene';
 import { StreamFramePlanner } from '@/lib/flow-browser/stream-frame-plan';
 import { StreamManualScroll, StreamScrollMotion } from '@/lib/flow-browser/stream-scroll-motion';
 import { bendSourcePoint, bindBendInteraction, isForwardedBendClick, type BendSettings } from '@/lib/flow-browser/bend';
-import type { PersonalNote } from '@/lib/flow-browser/storage';
+import type { FlowPathRecord, PersonalNote } from '@/lib/flow-browser/storage';
 import { LinkedText } from './LinkedText';
 import { NotesPanel } from './NotesPanel';
 import { FlowMenu } from './FlowMenu';
 import { PoetrySource } from './PoetrySource';
 import type { FlowFrame } from '@/lib/flow/contracts';
-import { MeaningPopover } from './MeaningPopover';
+import { explanationLabel, MeaningPopover } from './MeaningPopover';
 import type { OpeningSurface } from './useLoadingHandoff';
 import styles from './flow.module.css';
 
@@ -104,6 +104,7 @@ function headingReadingRect(heading: HTMLElement, undockedHeight: number) {
 
 type Props = {
   entries: StreamEntry[];
+  records?: FlowPathRecord[];
   activeKey: string;
   paused: boolean;
   autoScroll?: boolean;
@@ -193,6 +194,7 @@ export function FlowStream(props: Props) {
   const meaningResume = useRef(false);
   const meaningPress = useRef<{ timer: number; key: string; resume: boolean; top: number; trigger: HTMLElement | null } | null>(null);
   const meaningTrigger = useRef<HTMLElement | null>(null);
+  const revisitKey = useRef<string | null>(null);
   const menuResume = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPresent, setMenuPresent] = useState(false);
@@ -253,8 +255,9 @@ export function FlowStream(props: Props) {
   }, [dismissMeaning, noteNativeScroll, scrollMotion]);
   const rendered = useReadingPrefix(props.entries, props.restore.revision, props.arrival?.targetKey ?? props.activeKey);
   const contentEntries = useMemo(() => props.entries.slice(0, rendered).map(bindSelection), [props.entries, rendered, bindSelection]);
-  const meaningEntry = contentEntries.find(({ entry }) => entryKey(entry) === meaningFor);
-  const arrivalObscured = !!(props.arrivalObscured || menuOpen || menuPresent || meaningEntry?.entry.frame.meaning);
+  const meaningEntry = meaningFor ? contentEntries.find(({ entry }) => entryKey(entry) === meaningFor && explanationLabel(entry.frame)) : undefined;
+  const previous = meaningEntry && previousReading(props.entries, meaningEntry.entry, props.records);
+  const arrivalObscured = !!(props.arrivalObscured || menuOpen || menuPresent || meaningEntry);
   arrivalCovered.current = arrivalObscured;
   const visibleArrival = !arrivalObscured && props.arrival?.id === shownArrivalId ? props.arrival : null;
   const arrivalDocked = !!visibleArrival;
@@ -326,7 +329,7 @@ export function FlowStream(props: Props) {
   }, [dismissMeaning, props.restore.revision]);
 
   useEffect(() => {
-    if (meaningFor && !meaningEntry?.entry.frame.meaning) dismissMeaning();
+    if (meaningFor && !meaningEntry) dismissMeaning();
   }, [dismissMeaning, meaningEntry, meaningFor]);
 
   useEffect(() => {
@@ -362,6 +365,19 @@ export function FlowStream(props: Props) {
     optics.current();
     target.focus({ preventScroll: true });
   }
+
+  // Run after the dialog cleanup releases inert and restores focus. A look
+  // back keeps the entire path in place and must not count as a new branch.
+  useEffect(() => {
+    if (meaningFor || !revisitKey.current) return;
+    const target = arrivalHeadings.current.get(revisitKey.current);
+    revisitKey.current = null;
+    if (!target || !panelRef.current?.contains(target.heading) || document.querySelector('[aria-modal="true"]')) return;
+    target.heading.tabIndex = -1;
+    positionAt(target.heading);
+    props.onRead(target.entry);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meaningFor]);
 
   useEffect(() => {
     if (!notesFor) return;
@@ -1127,7 +1143,7 @@ export function FlowStream(props: Props) {
     props.onPause();
   };
   const showMeaning = (entry: StreamEntry, resume = !props.paused && !props.reducedMotion, trigger: HTMLElement | null = null) => {
-    if (!entry.frame.meaning) return;
+    if (!explanationLabel(entry.frame)) return;
     if (lens.current.active) { lensHeld.current = true; lens.current.hold(); }
     cancelMeaningPress();
     if (meaningFor === entryKey(entry)) return;
@@ -1148,7 +1164,7 @@ export function FlowStream(props: Props) {
   };
   const meaningAt = (target: EventTarget | null) => {
     const article = target instanceof Element ? target.closest('[data-flow-heading]')?.closest<HTMLElement>('[data-stream-key]') : null;
-    return article ? props.entries.find(entry => entryKey(entry) === article.dataset.streamKey && !!entry.frame.meaning) : undefined;
+    return article ? props.entries.find(entry => entryKey(entry) === article.dataset.streamKey && explanationLabel(entry.frame)) : undefined;
   };
   const resumeFromInput = (target: EventTarget | null) => {
     cancelMeaningPress();
@@ -1329,7 +1345,9 @@ export function FlowStream(props: Props) {
               {item.work && props.onSourceBranch ? <PoetrySource frame={item} onSelect={(frame, selection, label) => props.onSourceBranch!(entry.pathId, frame, selection, label)} /> : <>
               <p className={styles.sectionLabel}>{item.source} · {item.chapterLabel} · 完整原文</p>
               <p className={styles.fullSource}><RetainedLinkedText optical frame={item} surface="fullText" onSelect={select} connecting={connecting} /></p>
-              {entry.kind === 'remote' && <p className={styles.streamProvenance}>原文来自六经资料库；释义与回响由 AI 生成，供参照。</p>}
+              {entry.kind === 'remote' && <p className={styles.streamProvenance}>{item.provenance === 'curated'
+                ? '原文来自六经资料库。释义与回响经编辑整理，供参照。'
+                : '原文来自六经资料库，释义与回响由 AI 生成，供参照。'}</p>}
               </>}
             </div>}
             {current && (notesFor === key || notesFor === item.id) && <NotesPanel key={key} draftKey={JSON.stringify([entry.chainId, item.id])}
@@ -1345,7 +1363,7 @@ export function FlowStream(props: Props) {
         </div>
       </div>
     </div>
-    {(!props.riseOnReveal || openingSettled) && !menuPresent && !meaningEntry?.entry.frame.meaning && !notesFor && !visibleArrival && props.firstHint}
+    {(!props.riseOnReveal || openingSettled) && !menuPresent && !meaningEntry && !notesFor && !visibleArrival && props.firstHint}
     {!visibleArrival && props.errorNotice}
     {visibleArrival && <div className={styles.branchArrival} data-flow-arrival>
       <span role="status">{dockAction?.kind === 'error' ? <>补全未完成<span className={styles.srOnly}>。{dockAction.message}</span></>
@@ -1396,14 +1414,20 @@ export function FlowStream(props: Props) {
       onKeepsake: props.onKeepsake ? () => { props.onRead(menuEntry); props.onKeepsake?.(); } : undefined,
       sourceOpen: menuCurrent && props.sourceOpen, bookmarked: props.bookmarkKeys.has(quoteKey(menuEntry.frame)),
       notesOpen: menuCurrent && (notesFor === entryKey(menuEntry) || notesFor === menuEntry.frame.id), noteCount: menuCurrent ? props.notes.length : 0,
-      onMeaning: menuEntry.frame.meaning ? () => showMeaning(menuEntry, menuResume.current) : undefined,
+      meaningLabel: explanationLabel(menuEntry.frame),
+      onMeaning: explanationLabel(menuEntry.frame) ? () => showMeaning(menuEntry, menuResume.current) : undefined,
       onSource: () => { props.onRead(menuEntry); props.onToggleSource(); },
       onBookmark: () => { props.onRead(menuEntry); props.onBookmark(); },
       onNotes: () => { props.onRead(menuEntry); setNotesFor(notesFor === entryKey(menuEntry) || notesFor === menuEntry.frame.id ? null : entryKey(menuEntry)); },
     } : undefined} />
-    {meaningEntry?.entry.frame.meaning && <MeaningPopover source={`${meaningEntry.entry.frame.source} · ${meaningEntry.entry.frame.chapterLabel}`} onClose={closeMeaning} returnFocus={meaningTrigger.current}>
-      <RetainedLinkedText frame={meaningEntry.entry.frame} surface="meaning" onSelect={meaningEntry.select}
-        connecting={props.connecting?.pathId && props.connecting.pathId !== meaningEntry.entry.pathId ? null : props.connecting} />
+    {meaningEntry && <MeaningPopover frame={meaningEntry.entry.frame} onClose={closeMeaning} returnFocus={meaningTrigger.current}
+      previous={previous ? { frame: previous.prior.frame, word: previous.word, revisit() {
+        revisitKey.current = entryKey(previous.prior);
+        setNotesFor(null);
+        dismissMeaning();
+      } } : undefined}>
+      {meaningEntry.entry.frame.meaning && <RetainedLinkedText frame={meaningEntry.entry.frame} surface="meaning" onSelect={meaningEntry.select}
+        connecting={props.connecting?.pathId && props.connecting.pathId !== meaningEntry.entry.pathId ? null : props.connecting} />}
     </MeaningPopover>}
   </section>;
 }

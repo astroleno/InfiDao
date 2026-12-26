@@ -19,6 +19,7 @@ type Props = {
   onGestureStart?: (target: Element | null) => void;
   reading?: {
     key: string; pathId?: string; source: string; sourceOpen: boolean; bookmarked: boolean; notesOpen: boolean; noteCount: number;
+    meaningLabel?: string;
     onMeaning?: (() => void) | undefined;
     onSource: () => void; onBookmark: () => void; onNotes: () => void; onKeepsake?: (() => void) | undefined;
   } | undefined;
@@ -209,7 +210,7 @@ export function FlowMenu(props: Props) {
       </div>}
       {reading && <div className={styles.readingMenuGroup} role="group" aria-label="眼前经句">
         <p className={styles.readingMenuSource}>{reading.source}</p>
-        {reading.onMeaning && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onMeaning!)}>释义</button>}
+        {reading.onMeaning && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onMeaning!)}>{reading.meaningLabel || '释义'}</button>}
         <button className={styles.textButton} type="button" aria-expanded={reading.sourceOpen} onClick={() => act(reading.onSource)}>{reading.sourceOpen ? '收起原文' : '原文'}</button>
         <button className={styles.textButton} type="button" aria-pressed={reading.bookmarked} onClick={() => act(reading.onBookmark)}>{reading.bookmarked ? '已收藏' : '收藏'}</button>
         <button className={styles.textButton} type="button" aria-expanded={reading.notesOpen} onClick={() => act(reading.onNotes)}>{reading.notesOpen ? '收起注脚' : '注脚'}{reading.noteCount ? ' · ' + reading.noteCount : ''}</button>

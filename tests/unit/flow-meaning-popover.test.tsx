@@ -150,3 +150,50 @@ test.each([false, true])('meaning opened from a swipe restores the original paus
   expect(props.onResume).toHaveBeenCalledTimes(paused ? 0 : 1);
   expect(screen.getByRole('generic', { name: '经文阅读' })).not.toHaveAttribute('inert');
 });
+
+const relation = { type: 'elaboration' as const, description: '定下所向，才谈得上辨清先后。' };
+const linked = { ...entry, frame: { ...frame, ordinal: 2, knowledge: { topics: ['先后'], relation }, meaning: '' } };
+const prior = { ...entry, frame: { ...frame, ordinal: 1, id: 'earlier', quote: '本末。', fullText: '本末。', meaning: '' } };
+
+test('a checked link without a gloss is available from the menu and the original', () => {
+  const view = render(<FlowStream {...props} entries={[linked]} />);
+  expect(screen.queryByText(relation.description)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '更多阅读选项' }));
+  fireEvent.click(screen.getByRole('button', { name: '联系' }));
+  expect(screen.getByRole('dialog', { name: '大学 · 经一章 · 联系' })).toHaveTextContent(relation.description);
+  expect(view.container.querySelector('[data-flow-viewport] [data-flow-relation]')).toBeNull();
+  expect(screen.queryByText('释义')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /回看上句/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '关闭联系' }));
+  const word = screen.getByRole('button', { name: '知' });
+  pointer(word, 'pointerdown');
+  act(() => jest.advanceTimersByTime(500));
+  expect(screen.getByRole('dialog')).toHaveTextContent(relation.description);
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(word).toHaveFocus();
+  expect(props.onBranch).not.toHaveBeenCalled();
+});
+
+test('pending or duplicate explanations never create an extra action', () => {
+  const view = render(<FlowStream {...props} entries={[{ ...linked, frame: { ...linked.frame, ready: false } }]} />);
+  fireEvent.keyDown(screen.getByRole('button', { name: '知' }), { key: 'ContextMenu' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  view.rerender(<FlowStream {...props} entries={[{ ...linked, frame: { ...linked.frame, reflection: relation.description } }]} />);
+  fireEvent.keyDown(screen.getByRole('button', { name: '知' }), { key: 'ContextMenu' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('revisiting the previous reading focuses the existing text, keeps the path paused, and does not branch', () => {
+  const combined = { ...linked, frame: { ...linked.frame, meaning: '方向。', provenance: 'curated' as const } };
+  const view = render(<FlowStream {...props} entries={[prior, combined]} reducedMotion={false} paused={false} />);
+  const original = view.container.querySelector('[data-flow-heading]');
+  fireEvent.keyDown(screen.getByRole('button', { name: '知' }), { key: 'ContextMenu' });
+  expect(screen.getByRole('dialog', { name: /释义与联系/ })).toHaveTextContent(relation.description);
+  expect(screen.getByRole('button', { name: '方向' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: /回看上句/ }));
+  expect(original).toHaveFocus();
+  expect(props.onRead).toHaveBeenLastCalledWith(prior);
+  expect(props.onResume).not.toHaveBeenCalled();
+  expect(props.onBranch).not.toHaveBeenCalled();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

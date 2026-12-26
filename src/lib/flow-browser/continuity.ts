@@ -60,6 +60,27 @@ export function entryKey(entry: StreamEntry) {
   return `${entry.pathId}:${entry.frame.id}`;
 }
 
+// A clipped, missing or replaced parent must not turn an unrelated neighbour
+// into evidence of a connection. Selection labels come from the stored word.
+export function previousReading(entries: StreamEntry[], entry: StreamEntry, records: FlowPathRecord[] = []) {
+  const index = entries.findIndex(item => entryKey(item) === entryKey(entry));
+  const prior = index > 0 ? entries[index - 1] : undefined;
+  if (!entry.frame.ready || !prior?.frame.ready) return;
+  if (prior.pathId === entry.pathId) {
+    const { continuation, ordinal } = entry.frame;
+    if (prior.chainId !== entry.chainId || prior.frame.ordinal + 1 !== ordinal ||
+        (continuation && continuation.fromFrameId !== prior.frame.id)) return;
+    return { prior };
+  }
+  const path = records.find(item => item.pathId === entry.pathId);
+  const origin = path?.parentEntry;
+  if (!origin || origin.thought || path?.parentPathId !== prior.pathId || origin.fromFrameId !== prior.frame.id ||
+      entry.chainId !== path.chain.chainId || path.chain.frames[0]?.id !== entry.frame.id) return;
+  const selected = origin.selection ? resolveSelection(prior.frame, origin.selection) : null;
+  const word = selected && selected.id === origin.anchorId && selected.text === origin.label ? selected.text : undefined;
+  return { prior, word };
+}
+
 // Only reposition inside the current path. An ancestor, a different word,
 // a personal reading or an older saved batch still needs the normal branch.
 export function loadedContinuation(entries: StreamEntry[], source: StreamEntry, choice: WordChoice, leaf: FlowPathRecord | null) {
