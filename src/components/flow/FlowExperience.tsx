@@ -78,6 +78,7 @@ export function FlowExperience() {
   const [notesFrameId, setNotesFrameId] = useState<string | null>(null);
   const libraryPause = useRef(true);
   const seedPause = useRef(false);
+  const seedReturn = useRef<HTMLElement | null>(null);
   const seedOrigin = useRef<string | null>(null);
   const seedOpenRef = useRef(false);
   const seedSubmitting = useRef(false);
@@ -466,9 +467,10 @@ export function FlowExperience() {
     else { seedOpenRef.current = false; setSeedOpen(false); }
   }
 
-  function openSeed() {
+  function openSeed(playing: boolean, focus: HTMLElement | null) {
     seedRequestRef.current++;
-    seedPause.current = pausedRef.current;
+    seedPause.current = !playing;
+    seedReturn.current = focus;
     seedOpenRef.current = true;
     seedOrigin.current = recordRef.current?.pathId || null;
     seedTarget.current = activeEntryRef.current ? { pathId: activeEntryRef.current.pathId, frameId: activeEntryRef.current.frame.id } : null;
@@ -525,17 +527,17 @@ export function FlowExperience() {
     if (!result.persisted) { setStorageWarning(true); throw new Error('修改仅本次可用，请重试保存或导出。'); }
   }
 
-  function openLibrary() {
-    libraryPause.current = paused; libraryRestored.current = false;
+  function openLibrary(playing: boolean) {
+    libraryPause.current = !playing; libraryRestored.current = false;
     wordArrivalSelection.current = null;
     controllerRef.current?.cancel();
     pauseReading();
     void controllerRef.current?.checkpoint();
     setLibraryOpen(true);
   }
-  async function openKeepsake(source: KeepsakeSource) {
+  async function openKeepsake(source: KeepsakeSource, playing = !pausedRef.current) {
     const version = ++keepsakeOpening.current;
-    keepsakePause.current = libraryOpen ? libraryPause.current : pausedRef.current;
+    keepsakePause.current = libraryOpen ? libraryPause.current : !playing;
     controllerRef.current?.cancelPreparation();
     void controllerRef.current?.checkpoint();
     pauseReading();
@@ -548,14 +550,14 @@ export function FlowExperience() {
     setLibraryOpen(false);
     setKeepsakeSource(source);
   }
-  function currentKeepsake(note?: PersonalNote) {
+  function currentKeepsake(note?: PersonalNote, playing?: boolean) {
     const entry = activeEntryRef.current;
     if (!entry) return;
     const context = note?.context || noteContext(entry.frame);
     openKeepsake({ sourceRef: { pathId: note?.pathId || entry.pathId, frameId: note?.frameId || entry.frame.id,
       ...(note ? { noteId: note.id, noteRevision: String(note.updatedAt) } : {}) },
       quote: context.quote, sourceLabel: context.source, chapterLabel: context.chapterLabel,
-      ...(note ? { noteText: note.text, date: note.createdAt } : {}) });
+      ...(note ? { noteText: note.text, date: note.createdAt } : {}) }, playing);
   }
   function closeKeepsake() {
     keepsakeOpening.current++;
@@ -711,6 +713,7 @@ export function FlowExperience() {
         onContinue={continueReading} onPrepareNext={() => controllerRef.current?.prepareNext()}
         onPause={() => pauseReading()} onResume={() => { if (!seedOpen && !libraryOpen && !reducedMotion) pauseReading(false); }}
         onRead={handleReadEntry} onVisualReady={handoff.markVisualReady} holdEntrance={!handoff.revealed} riseOnReveal
+        onLearnPause={dismissFirstHint} hideResume={!!feedback || !!storageWarning}
         firstHint={showHint ? <div className={styles.firstHint}>
           <span>{reducedMotion ? '上下滑动阅读，点词接续。' : '点空白停驻，点词接续。'}{currentFrame && explanationLabel(currentFrame) && <span>长按原文看{explanationLabel(currentFrame)}。</span>}</span>
           <button type="button" className={styles.textButton} onClick={dismissFirstHint}>知道了</button>
@@ -735,7 +738,7 @@ export function FlowExperience() {
 
       <span className={styles.srOnly} aria-live="polite">{currentFrame && <>{`${currentFrame.source}，${currentFrame.chapterLabel}。`}<span lang="zh-Hant">{loadingQuote}</span></>}</span>
       </div>
-      <SeedSheet open={seedOpen} value={seed} busy={seedBusy} continuing={!!seedTarget.current} error={seedError} onChange={changeDraft} onSubmit={() => void startThought()} onClose={closeSeed} onCancel={cancelSeed} />
+      <SeedSheet open={seedOpen} returnFocus={seedReturn.current} excerpt={loadingQuote} value={seed} busy={seedBusy} continuing={!!seedTarget.current} error={seedError} onChange={changeDraft} onSubmit={() => void startThought()} onClose={closeSeed} onCancel={cancelSeed} />
       {keepsakeSource && <ReadingKeepsakeSheet source={keepsakeSource} onClose={closeKeepsake} />}
       {libraryOpen && <LibrarySheet onClose={closeLibrary} onOpen={openSaved} onKeepsake={openKeepsake}
         context={activeEntryRef.current ? { pathId: activeEntryRef.current.pathId, frameId: activeEntryRef.current.frame.id } : undefined} onChanged={() => {

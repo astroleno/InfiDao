@@ -189,3 +189,17 @@ test('an ancestor passage shows and returns through its own origin in a deeper t
   fireEvent.click(screen.getByRole('button', { name: '回到来处' }));
   expect(toMiddle).toHaveBeenCalledTimes(1);
 });
+
+test('a cancelled edge swipe releases the pause, while a command takes ownership of it', () => {
+  const onDismiss = jest.fn();
+  render(<FlowMenu {...props} onDismiss={onDismiss} />);
+  const trigger = screen.getByRole('button', { name: '更多阅读选项' });
+  expect(trigger).toHaveTextContent('阅读选项');
+  pointer(trigger, 'pointerdown', 380, 0);
+  pointer(document, 'pointermove', 290, 20);
+  pointer(document, 'pointercancel', 290, 50);
+  expect(onDismiss).toHaveBeenCalledTimes(1);
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole('button', { name: '温故' }));
+  expect(onDismiss).toHaveBeenCalledTimes(1);
+});

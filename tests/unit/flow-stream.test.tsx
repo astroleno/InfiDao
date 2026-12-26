@@ -1721,3 +1721,57 @@ describe('the long-press lens follows the meaning dialog', () => {
     expect(lens()).toBe(0);
   });
 });
+
+test.each([false, true])('a menu round trip restores the prior reading state (paused=%s)', paused => {
+  const onResume = jest.fn(), onThought = jest.fn(), onLibrary = jest.fn();
+  const options = { ...props, reducedMotion: false, paused, onResume, navigation: { onThought, onLibrary } };
+  const view = render(<FlowStream {...options} />);
+  const panel = screen.getByRole('generic', { name: '经文阅读' });
+  const open = () => {
+    view.rerender(<FlowStream {...options} />);
+    fireEvent.click(screen.getByRole('button', { name: '更多阅读选项' }));
+    view.rerender(<FlowStream {...options} paused />);
+  };
+  open();
+  expect(screen.getByRole('dialog')).toHaveTextContent('知止。');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(onResume).toHaveBeenCalledTimes(paused ? 0 : 1);
+  onResume.mockClear();
+  open();
+  fireEvent.click(screen.getByRole('button', { name: '添一念' }));
+  expect(onThought).toHaveBeenCalledWith(!paused, panel);
+  open();
+  fireEvent.click(screen.getByRole('button', { name: '温故' }));
+  expect(onLibrary).toHaveBeenCalledWith(!paused);
+  expect(onResume).not.toHaveBeenCalled();
+});
+
+test('blank taps toggle from pointer-down state and keyboard resume keeps the reader in place', () => {
+  const onPause = jest.fn(), onResume = jest.fn(), onLearnPause = jest.fn();
+  const options = { ...props, reducedMotion: false, onPause, onResume, onLearnPause, firstHint: '提示' };
+  const view = render(<FlowStream {...options} paused={false} />);
+  const panel = screen.getByRole('generic', { name: '经文阅读' });
+  const press = (type: string) => fireEvent(panel, new MouseEvent(type, { bubbles: true, button: 0, clientX: 9, clientY: 266, detail: 1 }));
+  press('pointerdown');
+  expect(onPause).toHaveBeenCalled();
+  view.rerender(<FlowStream {...options} />);
+  press('pointerup'); press('click');
+  expect(onResume).not.toHaveBeenCalled();
+  expect(onLearnPause).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('提示')).not.toBeInTheDocument();
+  press('pointerdown'); press('pointerup'); press('click');
+  expect(onResume).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(panel, { key: ' ', repeat: true });
+  expect(onResume).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(panel, { key: ' ' });
+  expect(onResume).toHaveBeenCalledTimes(2);
+  panel.scrollTop = 124;
+  fireEvent.click(screen.getByRole('button', { name: '继续流动' }));
+  expect(panel).toHaveFocus();
+  expect(panel.scrollTop).toBe(124);
+  expect(onResume).toHaveBeenCalledTimes(3);
+  view.rerender(<FlowStream {...options} reducedMotion />);
+  expect(screen.queryByRole('button', { name: '继续流动' })).toBeNull();
+  press('pointerdown'); press('pointerup'); press('click');
+  expect(onResume).toHaveBeenCalledTimes(3);
+});

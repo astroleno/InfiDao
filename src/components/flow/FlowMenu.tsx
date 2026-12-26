@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { animateValue, useMotionValue, useReducedMotion } from 'framer-motion';
+import { Bookmark, BookOpen, ChevronRight, Feather, History, NotebookPen, PenLine, ScrollText, X } from 'lucide-react';
 import { useFlowDialog } from './useFlowDialog';
 import styles from './flow.module.css';
 
@@ -11,6 +12,7 @@ type Props = {
   motionCandidate?: { enabled: boolean; onToggle: () => void } | undefined;
   origins?: Origin[] | undefined;
   onOpen?: () => void;
+  onDismiss?: () => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onPresenceChange?: (visible: boolean) => void;
@@ -19,6 +21,7 @@ type Props = {
   onGestureStart?: (target: Element | null) => void;
   reading?: {
     key: string; pathId?: string; source: string; sourceOpen: boolean; bookmarked: boolean; notesOpen: boolean; noteCount: number;
+    excerpt?: string;
     meaningLabel?: string;
     onMeaning?: (() => void) | undefined;
     onSource: () => void; onBookmark: () => void; onNotes: () => void; onKeepsake?: (() => void) | undefined;
@@ -83,10 +86,15 @@ export function FlowMenu(props: Props) {
   }
   const move = useRef(moveTo);
   move.current = moveTo;
-  function close(immediately = false) { instant.current = immediately; changeOpen(false); }
+  function close(immediately = false) {
+    instant.current = immediately;
+    changeOpen(false);
+    live.current.onDismiss?.();
+  }
   function act(action: () => void) {
     // The next destination owns focus and presentation immediately.
-    close(true);
+    instant.current = true;
+    changeOpen(false);
     action();
   }
 
@@ -131,7 +139,7 @@ export function FlowMenu(props: Props) {
         if (event.target instanceof Element) event.target.setPointerCapture?.(event.pointerId);
       }
       if (event.cancelable) event.preventDefault();
-      const width = start.width ??= panel.current?.getBoundingClientRect().width || Math.min(300, Math.max(44, (root.current?.clientWidth || 348) - 48));
+      const width = start.width ??= panel.current?.getBoundingClientRect().width || Math.min(348, Math.max(44, (root.current?.clientWidth || 392) - 44));
       start.velocity = -(event.clientX - start.lastX) / Math.max(1, event.timeStamp - start.at) * 1000 / width;
       start.lastX = event.clientX;
       start.at = event.timeStamp;
@@ -151,13 +159,17 @@ export function FlowMenu(props: Props) {
       const next = Math.abs(event.clientX - start.x) < 36 ? openRef.current : projected >= .5;
       const changed = next !== openRef.current;
       releaseVelocity.current = changed ? velocity : undefined;
-      if (live.current.open === undefined) setInternalOpen(next);
-      live.current.onOpenChange?.(next);
+      changeOpen(next);
+      if (!next) live.current.onDismiss?.();
       // Changed state starts its spring in the effect; avoid competing starts.
       if (!changed) move.current(next, velocity);
     };
     const cancel = () => {
-      if (gesture.current?.dragging || gesture.current?.frozen) { move.current(openRef.current); live.current.onOpenChange?.(openRef.current); }
+      if (gesture.current?.dragging || gesture.current?.frozen) {
+        move.current(openRef.current);
+        live.current.onOpenChange?.(openRef.current);
+        if (gesture.current.dragging && !openRef.current) live.current.onDismiss?.();
+      }
       gesture.current = null;
     };
     const click = (event: MouseEvent) => {
@@ -198,37 +210,42 @@ export function FlowMenu(props: Props) {
       tabIndex={open ? -1 : 0}
       onClick={event => { instant.current = event.detail === 0; changeOpen(!open); }}
       onKeyDown={event => { if (!open && ['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); instant.current = true; changeOpen(true); } }}>
-      <span aria-hidden="true" />
+      <span>阅读选项</span>
     </button>
     <div ref={scrim} hidden={!visible} className={styles.readingMenuScrim} style={{ pointerEvents: visible ? 'auto' : 'none' }} data-flow-menu-backdrop aria-hidden="true" onClick={() => close()} />
     <section ref={panel} id={id} className={styles.readingMenuPanel} role="dialog" aria-modal={open ? true : undefined} aria-hidden={!open || undefined}
       aria-label="阅读选项" data-flow-menu hidden={!visible} style={{ pointerEvents: open ? 'auto' : 'none' }}>
-      <div className={styles.readingMenuHeading}><h2>阅读选项</h2><button type="button" className={styles.readingMenuClose} aria-label="关闭阅读选项" onClick={event => close(event.detail === 0)}>×</button></div>
-      {origin && <div className={styles.readingMenuOrigin}>
-        <p className={styles.muted}>{origin.label}</p>
-        <button className={styles.textButton} type="button" onClick={() => act(origin.onReturn)}>回到来处</button>
-      </div>}
-      {reading && <div className={styles.readingMenuGroup} role="group" aria-label="眼前经句">
-        <p className={styles.readingMenuSource}>{reading.source}</p>
-        {reading.onMeaning && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onMeaning!)}>{reading.meaningLabel || '释义'}</button>}
-        <button className={styles.textButton} type="button" aria-expanded={reading.sourceOpen} onClick={() => act(reading.onSource)}>{reading.sourceOpen ? '收起原文' : '原文'}</button>
-        <button className={styles.textButton} type="button" aria-pressed={reading.bookmarked} onClick={() => act(reading.onBookmark)}>{reading.bookmarked ? '已收藏' : '收藏'}</button>
-        <button className={styles.textButton} type="button" aria-expanded={reading.notesOpen} onClick={() => act(reading.onNotes)}>{reading.notesOpen ? '收起注脚' : '注脚'}{reading.noteCount ? ' · ' + reading.noteCount : ''}</button>
-        {reading.onKeepsake && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onKeepsake!)}>留成手写纪念卡</button>}
-      </div>}
-      {(onThought || onLibrary) && <div className={styles.readingMenuGroup} role="group" aria-label="自己的阅读">
-        <p className={styles.readingMenuGroupLabel}>自己的阅读</p>
-        {onThought && <button className={styles.textButton} type="button" onClick={() => act(onThought)}>添一念</button>}
-        {onLibrary && <button className={styles.textButton} type="button" disabled={libraryDisabled} onClick={() => act(onLibrary)}>温故</button>}
-      </div>}
-      {props.poetry && <div className={styles.readingMenuGroup} role="group" aria-label="阅读来源">
-        <p className={styles.readingMenuGroupLabel}>阅读来源</p>
-        <p className={styles.muted}>核心典籍 · 始终选用</p>
-        <button type="button" className={styles.textButton} aria-pressed={props.poetry.enabled} disabled={!props.poetry.available && !props.poetry.enabled} onClick={() => props.poetry?.onToggle()}>诗词篇 · {props.poetry.enabled ? '已开启' : '未开启'}</button>
-        {props.poetry.message && <p className={styles.muted} role="status">{props.poetry.message}</p>}
-      </div>}
-      {motionCandidate && <button className={styles.textButton} type="button" aria-pressed={motionCandidate.enabled}
-        onClick={() => act(motionCandidate.onToggle)}>水膜动效{motionCandidate.enabled ? ' · 已开启' : ' · 已关闭'}</button>}
+      {visible && <>
+        <div className={styles.readingMenuHeading}><h2>阅读选项</h2><button type="button" className={styles.readingMenuClose} aria-label="关闭阅读选项" onClick={event => close(event.detail === 0)}><X size={20} aria-hidden="true" /></button></div>
+        {origin && <div className={styles.readingMenuOrigin}>
+          <p className={styles.muted}>{origin.label}</p>
+          <button className={styles.textButton} type="button" onClick={() => act(origin.onReturn)}>回到来处</button>
+        </div>}
+        {reading && <div className={styles.readingMenuGroup} role="group" aria-label="眼前经句">
+          <p className={styles.readingMenuSource}>{reading.source}</p>
+          {reading.excerpt && <p className={styles.readingMenuExcerpt}>{reading.excerpt}</p>}
+          {reading.onMeaning && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onMeaning!)}><BookOpen aria-hidden="true" />{reading.meaningLabel || '释义'}<ChevronRight aria-hidden="true" /></button>}
+          <button className={styles.textButton} type="button" aria-expanded={reading.sourceOpen} onClick={() => act(reading.onSource)}><ScrollText aria-hidden="true" />{reading.sourceOpen ? '收起原文' : '原文'}<ChevronRight aria-hidden="true" /></button>
+          <div className={styles.readingTools}>
+            <button className={styles.textButton} type="button" aria-pressed={reading.bookmarked} onClick={() => act(reading.onBookmark)}><Bookmark aria-hidden="true" fill={reading.bookmarked ? 'currentColor' : 'none'} />{reading.bookmarked ? '已收藏' : '收藏'}</button>
+            <button className={styles.textButton} type="button" aria-expanded={reading.notesOpen} onClick={() => act(reading.onNotes)}><NotebookPen aria-hidden="true" />{reading.notesOpen ? '收起注脚' : '注脚'}{reading.noteCount ? ' · ' + reading.noteCount : ''}</button>
+          </div>
+          {reading.onKeepsake && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onKeepsake!)}><Feather aria-hidden="true" />留成手写纪念卡</button>}
+        </div>}
+        {(onThought || onLibrary) && <div className={styles.readingMenuGroup} role="group" aria-label="自己的阅读">
+          <p className={styles.readingMenuGroupLabel}>自己的阅读</p>
+          {onThought && <button className={styles.textButton} type="button" onClick={() => act(onThought)}><PenLine aria-hidden="true" />添一念<ChevronRight aria-hidden="true" /></button>}
+          {onLibrary && <button className={styles.textButton} type="button" disabled={libraryDisabled} onClick={() => act(onLibrary)}><History aria-hidden="true" />温故<ChevronRight aria-hidden="true" /></button>}
+        </div>}
+        {props.poetry && <div className={styles.readingMenuGroup} role="group" aria-label="阅读来源">
+          <p className={styles.readingMenuGroupLabel}>阅读来源<span>核心典籍 · 始终选用</span></p>
+          <button type="button" className={styles.textButton} aria-pressed={props.poetry.enabled} disabled={!props.poetry.available && !props.poetry.enabled} onClick={() => props.poetry?.onToggle()}>诗词篇 · {props.poetry.enabled ? '已开启' : '未开启'}<span className={styles.poetrySwitch} aria-hidden="true" /></button>
+          {props.poetry.message && <p className={styles.muted} role="status">{props.poetry.message}</p>}
+        </div>}
+        {motionCandidate && <button className={styles.textButton} type="button" aria-pressed={motionCandidate.enabled}
+          onClick={() => act(motionCandidate.onToggle)}>水膜动效{motionCandidate.enabled ? ' · 已开启' : ' · 已关闭'}</button>}
+        {reading && <p className={styles.menuHelp}>点词接续，长按看释义，左滑打开选项。</p>}
+      </>}
     </section>
   </div>;
 }

@@ -1,6 +1,8 @@
 'use client';
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Play } from 'lucide-react';
+import { displayClassicQuote } from '@/lib/flow-browser/classic-display';
 import type { FlowSelection } from '@/lib/flow-browser/controller-host';
 import { entryKey, previousReading, type StreamEntry } from '@/lib/flow-browser/continuity';
 import { quoteKey } from '@/lib/flow-browser/library';
@@ -123,7 +125,10 @@ type Props = {
   reducedMotion: boolean;
   motionVariant?: StreamMotionVariant;
   motionSeed?: number;
-  navigation?: Pick<ComponentProps<typeof FlowMenu>, 'onThought' | 'onLibrary' | 'libraryDisabled' | 'motionCandidate' | 'origins' | 'poetry'>;
+  navigation?: Pick<ComponentProps<typeof FlowMenu>, 'libraryDisabled' | 'motionCandidate' | 'origins' | 'poetry'> & {
+    onThought?: (playing: boolean, focus: HTMLElement | null) => void;
+    onLibrary?: (playing: boolean) => void;
+  };
   /** Comparison fixtures may start settled; reader materials never disable entry. */
   settleEntrance?: boolean;
   /** Keeps the drawn lettering still until the loading light hands off. */
@@ -148,6 +153,8 @@ type Props = {
   onScroll: (top: number) => void;
   onVisualReady: (surface: OpeningSurface) => void;
   firstHint?: ReactNode;
+  onLearnPause?: () => void;
+  hideResume?: boolean;
   onBranch: (selection: FlowSelection & { label: string }, intent?: FlowArrivalIntent) => void;
   sourceOpen: boolean;
   onToggleSource: () => void;
@@ -161,7 +168,7 @@ type Props = {
   onDeleteNote: (id: string) => Promise<void>;
   onUndoNote: () => Promise<void>;
   onUpdateNote: (id: string, text: string) => Promise<void>;
-  onKeepsake?: ((note?: PersonalNote) => void) | undefined;
+  onKeepsake?: ((note?: PersonalNote, playing?: boolean) => void) | undefined;
 };
 
 export function FlowStream(props: Props) {
@@ -1179,14 +1186,17 @@ export function FlowStream(props: Props) {
     props.onRead(entry);
     setMeaningFor(entryKey(entry));
   };
+  const resumeReading = () => {
+    const current = live.current;
+    if (!current.onResume || current.reducedMotion) return;
+    intended.current = true;
+    entrance.current.resume();
+    current.onResume();
+  };
   const closeMeaning = () => {
     const resume = meaningResume.current;
     dismissMeaning();
-    if (resume && !live.current.reducedMotion) {
-      intended.current = true;
-      entrance.current.resume();
-      live.current.onResume?.();
-    }
+    if (resume) resumeReading();
   };
   const meaningAt = (target: EventTarget | null) => {
     const article = target instanceof Element ? target.closest('[data-flow-heading]')?.closest<HTMLElement>('[data-stream-key]') : null;
@@ -1248,6 +1258,11 @@ export function FlowStream(props: Props) {
   const menuEntry = props.entries.find(entry => entryKey(entry) === (menuFor || props.activeKey)) || props.entries[0];
   const menuCurrent = !!menuEntry && entryKey(menuEntry) === props.activeKey;
 
+  const { onThought, onLibrary, ...menuOptions } = props.navigation || {};
+  const unobstructed = (!props.riseOnReveal || openingSettled) && !menuPresent && !meaningEntry && !notesFor && !visibleArrival;
+  const showResume = unobstructed && props.paused && !props.reducedMotion && props.autoScroll !== false && props.onResume &&
+    menuEntry && !props.hideResume && !props.holdEntrance && !props.sourceOpen && !props.arrivalObscured &&
+    !props.waiting && !props.pending && !props.errorNotice && !props.arrivalFailed;
   return <section className={styles.stream} aria-label="连续经文流" data-flow-stream data-motion-variant={props.motionVariant || 'liquid-live'} data-paused={props.paused} data-pending={props.pending}
     onClickCapture={event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLElement>('button') : null;
@@ -1262,7 +1277,7 @@ export function FlowStream(props: Props) {
     data-arrival-docked={arrivalDocked || undefined}>
     <canvas ref={glassRef} className={styles.streamGlass} data-flow-glass aria-hidden="true" />
     <div ref={panelRef} className={styles.streamViewport} tabIndex={0} aria-label="经文阅读" data-flow-viewport
-      aria-description={`${props.reducedMotion ? '上下滑动阅读。' : props.onResume ? '点空白停驻阅读，滚轮、上下滑动或翻页键继续流动。' : ''}向左滑动打开阅读选项。长按经文或按 Shift+F10 查看释义。`}
+      aria-description={`${props.reducedMotion ? '上下滑动阅读。' : props.onResume ? '点空白或按空格停驻，再点或再按继续。滚轮、上下滑动或翻页键继续流动。' : ''}向左滑动打开阅读选项。长按经文或按 Shift+F10 查看释义。`}
       onWheel={event => { if (!event.ctrlKey && event.deltaY) resumeFromInput(event.target); }}
       onTouchMove={event => {
         if (event.touches.length !== 1) return;
@@ -1334,9 +1349,17 @@ export function FlowStream(props: Props) {
         if (entry) { event.preventDefault(); showMeaning(entry, meaningPress.current?.resume ?? (!props.paused && !props.reducedMotion)); }
       }}
       onClick={event => {
-        if (pointer.current?.moved) { pointer.current = null; return; }
+        const start = pointer.current;
         pointer.current = null;
-        if (event.target instanceof Element && !event.target.closest('button, a, input, textarea, select, [contenteditable="true"]')) pause();
+        if (start?.moved || !(event.target instanceof Element) || event.target.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
+        // Pointer-down freezes the optical layer. Decide from the state before that press.
+        const blank = !event.target.closest('[data-flow-heading], [data-flow-surface], [data-flow-source]') && !notesFor && !props.sourceOpen;
+        if (blank && start && !start.resume && props.autoScroll !== false && !window.getSelection()?.toString()) {
+          resumeReading();
+        } else {
+          pause();
+          if (blank && start?.resume && props.firstHint) props.onLearnPause?.();
+        }
       }}
       onScroll={onScroll}
       onKeyDown={event => {
@@ -1345,6 +1368,13 @@ export function FlowStream(props: Props) {
           if (entry) { event.preventDefault(); event.stopPropagation(); showMeaning(entry); return; }
         }
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === ' ' && event.target === event.currentTarget && !props.reducedMotion && props.autoScroll !== false && props.onResume) {
+          event.preventDefault();
+          if (event.repeat) return;
+          if (props.paused) resumeReading();
+          else { pause(); if (props.firstHint) props.onLearnPause?.(); }
+          return;
+        }
         const editing = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]');
         const activating = event.key === ' ' && event.target instanceof Element && event.target.closest('button, a');
         if (!editing && !activating && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'End', 'Home', ' '].includes(event.key)) resumeFromInput(event.target);
@@ -1389,7 +1419,14 @@ export function FlowStream(props: Props) {
         </div>
       </div>
     </div>
-    {(!props.riseOnReveal || openingSettled) && !menuPresent && !meaningEntry && !notesFor && !visibleArrival && props.firstHint}
+    {unobstructed && !showResume && props.firstHint}
+    {showResume && <div className={styles.resumeReading}>
+      <span>{menuEntry.frame.source} · {menuEntry.frame.chapterLabel}</span>
+      <button type="button" className={styles.textButton} onClick={() => {
+        panelRef.current?.focus({ preventScroll: true });
+        resumeReading();
+      }}><Play size={14} aria-hidden="true" />继续流动</button>
+    </div>}
     {!visibleArrival && props.errorNotice}
     {visibleArrival && <div className={styles.branchArrival} data-flow-arrival>
       <span role="status">{dockAction?.kind === 'error' ? <>补全未完成<span className={styles.srOnly}>。{dockAction.message}</span></>
@@ -1418,7 +1455,11 @@ export function FlowStream(props: Props) {
       </> : dockAction && <button type="button" className={styles.textButton} onClick={dockAction.onAction}
         aria-label={dockAction.kind === 'stop' ? '停止补全' : undefined}>{dockAction.kind === 'stop' ? '停止' : '继续补全'}</button>}
     </div>}
-    <FlowMenu {...props.navigation} gestureSurface={panelRef} onPresenceChange={setMenuPresent} onGestureStart={target => {
+    <FlowMenu {...menuOptions}
+      {...(onThought && { onThought: () => onThought(menuResume.current, panelRef.current) })}
+      {...(onLibrary && { onLibrary: () => onLibrary(menuResume.current) })}
+      onDismiss={() => { if (menuResume.current) resumeReading(); }}
+      gestureSurface={panelRef} onPresenceChange={setMenuPresent} onGestureStart={target => {
       cancelMeaningPress();
       if (menuOpen) return;
       const start = target && panelRef.current?.contains(target) ? pointer.current : null;
@@ -1437,13 +1478,14 @@ export function FlowStream(props: Props) {
       setMenuOpen(open);
     }} onOpen={() => { pause(); if (menuEntry) props.onRead(menuEntry); }} reading={menuEntry ? {
       key: entryKey(menuEntry), pathId: menuEntry.pathId, source: `${menuEntry.frame.source} · ${menuEntry.frame.chapterLabel}`,
-      onKeepsake: props.onKeepsake ? () => { props.onRead(menuEntry); props.onKeepsake?.(); } : undefined,
+      excerpt: displayClassicQuote(menuEntry.frame),
+      onKeepsake: props.onKeepsake ? () => { props.onRead(menuEntry); props.onKeepsake?.(undefined, menuResume.current); } : undefined,
       sourceOpen: menuCurrent && props.sourceOpen, bookmarked: props.bookmarkKeys.has(quoteKey(menuEntry.frame)),
       notesOpen: menuCurrent && (notesFor === entryKey(menuEntry) || notesFor === menuEntry.frame.id), noteCount: menuCurrent ? props.notes.length : 0,
       meaningLabel: explanationLabel(menuEntry.frame),
       onMeaning: explanationLabel(menuEntry.frame) ? () => showMeaning(menuEntry, menuResume.current) : undefined,
       onSource: () => { props.onRead(menuEntry); props.onToggleSource(); },
-      onBookmark: () => { props.onRead(menuEntry); props.onBookmark(); },
+      onBookmark: () => { props.onRead(menuEntry); props.onBookmark(); if (menuResume.current) resumeReading(); },
       onNotes: () => { props.onRead(menuEntry); setNotesFor(notesFor === entryKey(menuEntry) || notesFor === menuEntry.frame.id ? null : entryKey(menuEntry)); },
     } : undefined} />
     {meaningEntry && <MeaningPopover frame={meaningEntry.entry.frame} onClose={closeMeaning} returnFocus={meaningTrigger.current}
