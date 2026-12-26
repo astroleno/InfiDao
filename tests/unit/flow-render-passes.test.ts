@@ -259,7 +259,7 @@ test.each([[false, .8, 9], [true, 0, 0]])('the Bend pass receives scroll sheen a
 
 function compilationGL() {
   const api = {
-    createProgram: jest.fn(() => ({})), createShader: jest.fn(() => ({})), shaderSource: jest.fn(), compileShader: jest.fn(),
+    createProgram: jest.fn((): object | null => ({})), createShader: jest.fn((): object | null => ({})), shaderSource: jest.fn(), compileShader: jest.fn(),
     linkProgram: jest.fn(), attachShader: jest.fn(), getProgramParameter: jest.fn(() => true), getShaderParameter: jest.fn(() => true),
     getShaderInfoLog: jest.fn(() => 'compile diagnostic'), getProgramInfoLog: jest.fn(() => 'link diagnostic'),
     deleteShader: jest.fn(), deleteProgram: jest.fn(), getUniformLocation: jest.fn(), getAttribLocation: jest.fn(),
@@ -284,6 +284,21 @@ test('continuous optical reader links only its glass, screen and lookup bend pas
   const wheel = Object.assign(Object.create(WheelRenderer.prototype), { gl });
   wheel.initPrograms();
   expect([wheel.textProgram, wheel.glassProgram, wheel.backgroundProgram]).toEqual(wheel.programs);
+});
+
+test.each(['program', 'shader'] as const)('losing the second %s allocation releases partial WebGL resources', kind => {
+  const gl = compilationGL();
+  const reader = Object.assign(Object.create(StreamGlassRenderer.prototype), {
+    gl, bend: true, opticalProfile: true, canvas: { height: 844 },
+  });
+  const allocate = kind === 'program' ? gl.createProgram : gl.createShader;
+  allocate.mockReturnValueOnce({}).mockReturnValueOnce(null);
+  expect(() => reader.initPrograms()).toThrow('Optical ' + kind + ' unavailable');
+  expect(gl.deleteProgram).toHaveBeenCalledTimes(1);
+  expect(gl.deleteShader).toHaveBeenCalledTimes(kind === 'program' ? 2 : 1);
+  expect(gl.deleteProgram).not.toHaveBeenCalledWith(null);
+  expect(gl.deleteShader).not.toHaveBeenCalledWith(null);
+  expect(gl.getUniformLocation).not.toHaveBeenCalled();
 });
 
 test.each([true, false])('any failed link frees the entire batch with the original diagnostic (shader failure=%s)', compile => {
