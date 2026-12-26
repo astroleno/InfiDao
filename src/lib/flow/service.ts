@@ -517,12 +517,12 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     }
     // Completed replays return above. New work needs generation + review,
     // and one planning call only when no stored plan/anchor is available.
-    // Only a new web reading can start with the original itself. A question
-    // about a quotation must still choose an answer, possibly its next line.
+    // A new web reading can start with a located original or an explicitly
+    // requested adjacent line. Open-ended questions retain the full planner.
     const quoteLookup = (process.env.FLOW_READER_QUOTATIONS ?? (graph ? '1' : '0')) === '1';
     const opening = quoteLookup && graph && seed && !state && !parent && request.op === 'open' && !request.chainId && !request.restartFrom && !request.rebaseFrom
       ? await measureFlowPhase('retrieve', () => readerQuotation(seed, scope)) : undefined;
-    const direct = opening?.direct;
+    const direct = opening?.direct ?? opening?.adjacent;
     assertCurrent();
     const needsPlan = !direct && !state && !reused && (parent ? !anchor || parentScopeChanged : Boolean(request.restartFrom || request.seed?.trim()));
     // Check that three foreground calls remain available without holding
@@ -568,9 +568,11 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         readingContext = 'readingContext' in plan ? plan.readingContext : undefined;
         poetrySelection = 'poetrySelection' in plan ? plan.poetrySelection : undefined;
       } else if (direct) {
-        const { passage, range, quote } = direct;
-        head = frameFrom(passage, quote, '', 1, undefined, range.start);
-        focus = '从《' + passage.workTitle + '》的原句出发，读清其中的用字、意象或转折，不代读者设定处境。';
+        const { passage, quoteStart, quote } = direct;
+        head = frameFrom(passage, quote, '', 1, undefined, quoteStart);
+        focus = opening?.adjacent
+          ? '读者要找的下句已在《' + passage.workTitle + '》原文中定位。先读这一句，解释它与上一句在用字、情景或意思上怎样相接。'
+          : '从《' + passage.workTitle + '》的原句出发，读清其中的用字、意象或转折，不代读者设定处境。';
         terms = Array.from(quote.matchAll(/\p{Script=Han}{2,20}/gu), match => match[0]).slice(0, 5);
         if (!terms.length) terms = [Array.from(quotationKey(quote)).slice(0, 10).join('')];
       } else {

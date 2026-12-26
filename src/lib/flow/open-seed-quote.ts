@@ -52,8 +52,10 @@ export async function resolveOpenSeedQuote(seed: string, scope: ContentScope): P
   return cue ? resolveCue(cue, scope) : undefined;
 }
 
+type ReaderLine = OpenSeedQuote & { quote: string; quoteStart: number };
 type ReaderQuotation = {
-  direct?: OpenSeedQuote & { quote: string };
+  direct?: ReaderLine;
+  adjacent?: ReaderLine;
   resolution?: OpenSeedQuoteResolution;
   comparison?: { passage: PassageRecord; phrase: string; start: number; whole: boolean };
 };
@@ -111,17 +113,51 @@ function readingLine({ passage, range }: OpenSeedQuote) {
   });
 }
 
-// Only a whole, independently located quotation can be read immediately.
-// Even one extra question outside the quotation keeps the ordinary planner.
+// Recognize requests for the literal next line only. A comparison, a
+// question about its meaning or additional context still needs a planner.
+function nextLineRequest(text: string) {
+  if (lineBreak.test(text)) return;
+  const request = /^(?:[请請][问問][，,]?)?(.+?)[，,。；;：:]?的?(下一句|下句|[后後]一句|下半句)(?:是什[么麼]|是哪一句|怎[么麼][写寫说說接]|是|呢)?[。？！?!.]*$/u
+    .exec(text.replace(/[\p{Zs}\t]/gu, ''));
+  if (!request) return;
+  const fragment = request[1]!;
+  const cue = fragment.match(quotation)?.[0] === fragment ? explicitOpenQuotation(fragment)
+    : /^[\p{Script=Han}，。！？；：、,.!?;:]+$/u.test(fragment) ? quotationCue(fragment) : undefined;
+  return cue && { cue, half: request[2] === '下半句' };
+}
+
+function nextLine(hit: OpenSeedQuote, half: boolean): ReaderLine | undefined {
+  const { passage, range } = hit;
+  const end = passage.text[range.end - 1]!;
+  if (!(half ? /[，；,;]/u : /[，；,;。！？?!]/u).test(end)) return;
+  // Stay in this passage and sentence structure. Do not follow a closing
+  // quotation into another speaker, join paragraphs or infer missing words.
+  const tail = passage.text.slice(range.end);
+  const spaces = /^[\p{Zs}\t]*/u.exec(tail)![0].length;
+  const following = tail.slice(spaces);
+  const line = /^[\p{Script=Han}、]{2,20}(?:[，,][\p{Script=Han}、]{1,16})?[。！？；!?;]/u.exec(following)?.[0];
+  if (!line || ((half || passage.work) && /[，,]/u.test(line))) return;
+  return { ...hit, quote: line, quoteStart: range.end + spaces };
+}
+
+// A verified head is possible only for a complete original or an
+// unambiguous request for the literal line immediately following it.
 export async function readerQuotation(seed: string, scope: ContentScope): Promise<ReaderQuotation> {
   if (seed.length > 120 || scope.unavailable.length) return {};
   const text = seed.trim();
+  const next = nextLineRequest(text);
   const quoted = explicitOpenQuotation(text);
   const whole = !quoted || text.match(quotation)?.[0] === text;
-  const cue = quoted ?? (/^[\p{Script=Han}，。！？；：、,.!?;:\p{Z}\t]+$/u.test(text) ? quotationCue(text) : undefined);
+  const cue = next?.cue ?? quoted ?? (/^[\p{Script=Han}，。！？；：、,.!?;:\p{Z}\t]+$/u.test(text) ? quotationCue(text) : undefined);
   if (!cue) return {};
   const result = await resolveCue(cue, scope);
-  if ('hit' in result) return whole ? { direct: { ...result.hit, quote: readingLine(result.hit) } } : { resolution: result };
+  if (next) {
+    const adjacent = 'hit' in result && nextLine(result.hit, next.half);
+    return adjacent ? { adjacent } : { resolution: result };
+  }
+  if ('hit' in result) return whole ? {
+    direct: { ...result.hit, quote: readingLine(result.hit), quoteStart: result.hit.range.start },
+  } : { resolution: result };
   if (result.reason === 'missing' && scope.packIds.includes('poetry')) {
     const comparison = await nearbyCouplet(cue.key, scope.versions.poetry, whole);
     if (comparison) return { comparison };

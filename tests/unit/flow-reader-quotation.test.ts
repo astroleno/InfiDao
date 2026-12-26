@@ -56,6 +56,50 @@ test.each([seed, '「' + seed + '」', '学而不思则罔，思而不学则殆�
   expect(flowJson).toHaveBeenCalledTimes(1);
 });
 
+test.each([
+  ['「學而不思則罔」的下句呢？', '思而不学，则殆。', false],
+  ['请问，姑苏城外寒山寺，下一句是什么？', '夜半鐘聲到客船。', true],
+  ['請問“野曠天低樹”的下一句怎麼寫？', '江清月近人。', true],
+  ['春眠不觉晓 下半句', '處處聞啼鳥。', true],
+] as const)('a literal continuation request %s starts at the verified next line', async (input, expected, poetry) => {
+  const events: FlowEvent[] = [], observer = jest.fn();
+  jest.mocked(flowJson).mockImplementationOnce(async (_, prompt) => {
+    if (events[0]?.type !== 'head') throw new Error('Missing head');
+    const frame = events[0].chain.frames[0]!;
+    expect(frame.fullText.slice(frame.quoteStart, frame.quoteEnd)).toBe(expected);
+    expect(frame).toMatchObject({ quote: expected, ready: false, meaning: '', reflection: '' });
+    expect(frame.quoteStart).toBe(observer.mock.calls[0]![0].seedQuote.end);
+    expect(prompt).toMatchObject({ seed: input, candidates: [{ sourceId: frame.sourceId, text: expect.stringContaining(expected) }] });
+    return { frames: [{ sourceId: frame.sourceId, quote: expected, meaning: '', reflection: '顺着前句，换个角度读下去。', relevance: .99, anchors: [] }] };
+  });
+  await withFlowModelBudget(budget, () => runFlow({ op: 'open', seed: input, graph: true, requestId: randomUUID(),
+    ...(poetry ? { contentPacks: ['core', 'poetry'] as ('core' | 'poetry')[] } : {}) },
+    randomUUID(), signal, event => events.push(event), undefined, observer));
+  expect(events.at(-1)?.type).toBe('done');
+  expect(budget.reserveModels).toHaveBeenCalledWith(2);
+  expect(flowJson).toHaveBeenCalledTimes(1);
+  expect(reviewRelations).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  '「学而不思则罔」的下句对我有什么启发？', '如何看待「学而不思则罔」下一句？',
+  '「学而不思则罔」的下句是什么，能比较别篇吗？', '「己所不欲，勿施于人」下一句是什么？',
+  '「学而不思则罔」和「思而不学则殆」的下一句是什么？', '「疑是地上霜」下半句是什么？',
+  '「野旷天低树」下一句是什么？\n请帮我写诗', '「春潮带雨晚来急」下一句是怎样写景的？',
+  '「床前明月光，疑是地上霜」下一句是什么？', '「夜半钟声到客船」下一句是什么？',
+])('ambiguous, missing, last or contextual lines keep the ordinary planner for %s', async input => {
+  const mixed = await resolveContentScope(['core', 'poetry']);
+  const result = await readerQuotation(input, mixed);
+  expect(result.adjacent).toBeUndefined();
+  expect(result.direct).toBeUndefined();
+});
+
+test('a next-line request cannot enable a missing poetry pack', async () => {
+  const core = await resolveContentScope();
+  expect((await readerQuotation('姑苏城外寒山寺，下一句', core)).adjacent).toBeUndefined();
+  expect(await readerQuotation('春眠不觉晓下一句', { ...core, unavailable: ['poetry'] })).toEqual({});
+});
+
 test('without quota even a matched line is not streamed', async () => {
   const emit = jest.fn();
   budget.reserveModels.mockRejectedValueOnce(new FlowError('BUDGET_REACHED', '今日已满', 429));
