@@ -493,6 +493,10 @@ export function FlowStream(props: Props) {
     let parts: Part[] = [];
     const motions = new WeakMap<HTMLElement, EntranceMotion>();
     const inks = new WeakMap<HTMLElement, InkMotion>();
+    // The native words stay mounted across focus changes and appends. Cache
+    // only their identity. Font, viewport and source changes still invalidate
+    // all measured geometry and typography below.
+    const retainedTokens = new WeakMap<HTMLElement, { frame: FlowFrame; tokens: HTMLElement[] }>();
     type Hit = { element: HTMLElement; x: number; y: number; width: number; height: number };
     type Word = { element: HTMLElement; x: number; y: number; top: number; bottom: number; order: number;
       wordWidth: number; wordHeight: number; profile: string; count: number;
@@ -945,15 +949,26 @@ export function FlowStream(props: Props) {
       // Keep the entire accessible text and its ink state. Only geometry and
       // hit targets are lazy. The source drawer has no entrance of its own.
       const groups = new Map<Part, { tokens: HTMLElement[]; order: number; words?: Word[] }>();
+      const entriesByKey = new Map(live.current.entries.map(entry => [entryKey(entry), entry]));
       totalWords = 0;
       for (const part of parts) {
-        const tokens = Array.from(part.element.querySelectorAll<HTMLElement>('[data-flow-optic]'));
+        const frame = entriesByKey.get(part.element.parentElement?.dataset.streamKey ?? '')?.frame;
+        const cached = retainedTokens.get(part.element);
+        let tokens: HTMLElement[];
+        if (cached && cached.frame === frame) {
+          tokens = cached.tokens;
+        } else {
+          tokens = Array.from(part.element.querySelectorAll<HTMLElement>('[data-flow-optic]'));
+          part.ink.sync(tokens.map(token => token.textContent).join(''));
+          if (frame) retainedTokens.set(part.element, { frame, tokens });
+          else retainedTokens.delete(part.element);
+        }
         groups.set(part, { tokens, order: totalWords });
         totalWords += tokens.length;
-        part.ink.sync(tokens.map(token => token.textContent).join(''));
         part.inkPhase = part.ink.phase;
       }
-      const source = Array.from(content.querySelectorAll<HTMLElement>('[data-flow-source] [data-flow-optic]'));
+      const source = live.current.sourceOpen
+        ? Array.from(content.querySelectorAll<HTMLElement>('[data-flow-source] [data-flow-optic]')) : [];
       const typography = new Map<Part, Pick<Word, 'font' | 'spacing' | 'color'>>();
       const measureWord = (element: HTMLElement, order: number, part?: Part) => {
         const { x, y } = positionOf(element);
@@ -1015,7 +1030,6 @@ export function FlowStream(props: Props) {
         if (part.element.dataset.inkPhase !== part.inkPhase) part.element.dataset.inkPhase = part.inkPhase;
         if ((!part.motion.done && !part.motion.waiting) || part.inkPhase === 'entering' || part.inkPhase === 'paused') activeParts.add(part);
       }
-      const entriesByKey = new Map(live.current.entries.map(entry => [entryKey(entry), entry]));
       headings.clear();
       articleScene.current.setLayout(Array.from(content.querySelectorAll<HTMLElement>('[data-flow-frame]')).flatMap((element, order) => {
         const key = element.dataset.streamKey!;

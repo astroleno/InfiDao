@@ -5,7 +5,7 @@ import { FlowWaiting } from '@/components/flow/FlowWaiting';
 import type { FlowFrame } from '@/lib/flow/contracts';
 import { entryKey, type StreamEntry } from '@/lib/flow-browser/continuity';
 import { quoteKey } from '@/lib/flow-browser/library';
-import { EntranceMotion } from '@/lib/flow-browser/entrance-motion';
+import { EntranceMotion, InkMotion } from '@/lib/flow-browser/entrance-motion';
 import { ARRIVAL_RISE } from '@/lib/flow-browser/arrival-rise';
 import { LENS } from '@/lib/flow-browser/lens-motion';
 import { StreamGlass } from '@/lib/flow-browser/stream-glass';
@@ -953,6 +953,24 @@ test('an explicitly enabled probe reports layout and draw work without remeasuri
   } finally {
     view.unmount(); raf.mockRestore(); cancel.mockRestore(); delete host.__INFIDAO_FLOW_RENDER_PROBE__;
   }
+});
+
+test('unchanged paragraphs keep their token list and ink when the stream grows', () => {
+  const sync = jest.spyOn(InkMotion.prototype, 'sync');
+  const view = render(<FlowStream {...props} />);
+  try {
+    expect(sync).toHaveBeenCalledWith('知止。');
+    sync.mockClear();
+    view.rerender(<FlowStream {...props} entries={[entry, second]} />);
+    expect(sync.mock.calls).toEqual([['本末。']]);
+    sync.mockClear();
+    view.rerender(<FlowStream {...props} entries={[entry, second]} activeKey={entryKey(second)} sourceOpen />);
+    expect(sync).not.toHaveBeenCalled();
+    const replacement = { ...second, frame: { ...second.frame, quote: '知新。', fullText: '知新。' } };
+    view.rerender(<FlowStream {...props} entries={[entry, replacement]} />);
+    expect(sync.mock.calls).toEqual([['知新。']]);
+    expect(screen.getByRole('button', { name: '新' })).toBeInTheDocument();
+  } finally { view.unmount(); sync.mockRestore(); }
 });
 
 test('multiple font notifications in a frame share one layout refresh', async () => {
