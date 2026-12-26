@@ -72,10 +72,16 @@ function createFlowController(host) {
     chain: copy(host.captureChain?.(record.chain) || record.chain),
     snapshot: copy(host.capture?.() || record.snapshot), updatedAt: now() });
 
+  async function put(record) {
+    const result = await host.storage.put(copy(record));
+    warn(result);
+    return result?.persisted !== false;
+  }
+
   async function save(record, token, allowed = () => true) {
     return queueWrite(async () => {
       if (!allowed() || (token !== undefined && !current(token))) return false;
-      warn(await host.storage.put(copy(record)));
+      await put(record);
       return allowed() && (token === undefined || current(token));
     });
   }
@@ -84,7 +90,9 @@ function createFlowController(host) {
     if (!state.record) return;
     const record = captured(state.record);
     state = { ...state, record };
-    await save(record);
+    // A fallback to memory resolves normally. Expose the outcome of this
+    // particular write separately from the session-wide storage warning.
+    return queueWrite(() => put(record));
   }
 
   function stop(context, retain = false) {
