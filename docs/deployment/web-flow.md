@@ -2,7 +2,9 @@
 
 ## 当前边界
 
-公网入口为 [InfiDao](https://aitoshuu.art/InfiDao)。现有路由指向腾讯上海源站的 `infidao-web`，端口为 3109。请先核对当前发布链接、[快速连读与补字发布记录](2026-12-13-flow-d7e361f-release.md)及此后新增的记录。
+公网入口为 [InfiDao](https://aitoshuu.art/InfiDao)。现有路由指向腾讯上海源站的 `infidao-web`，端口为 3109。请先核对当前发布链接、[引句召回与连续阅读发布记录](2026-12-26-flow-def4b7f-release.md)及此后新增的记录。
+
+2026-12-26 已上线 `def4b7f`，运行版本为 `infidao-a7aa07f569ec734b`，回退目标为 `infidao-4b7cfca9e467136c`。本次覆盖引句与下句定位、80 段连读、按需查看联系和光效初始化。公网 47 个资源与源站一致，已验证第 81 段和回到第 8 段点词。保留旧页面依赖和生产预算。
 
 2026-12-14 从提交 `9aa6507` 发布 `infidao-4b7cfca9e467136c`，修复收到有效 done 事件后仍等待网络连接结束，以及旧请求的 401 清除新会话的问题。回退目标为 `/opt/infidao-releases/infidao-9cb2feeea6af8537`，切换前核对当前链接，保持阅读数据、手写服务与额度账本不变。
 
