@@ -1,0 +1,2344 @@
+{
+  "schema": 1,
+  "sourceRevision": "dcfd66bdf80138a13b3019d53e93c8a849df88ee",
+  "referenceCore": 11722,
+  "referencePoetry": "poetry-63eda33f1cb2bed8",
+  "targets": {
+    "I01": {
+      "scope": "core",
+      "quote": "鸡栖于埘。日之夕矣，羊牛下来。君子于役",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-67-1",
+          "hash": "690e681c2a51a13563444f80bd3c056870a9cb20f604474d319abb38dc02048c",
+          "offset": 14
+        }
+      ]
+    },
+    "I02": {
+      "scope": "core",
+      "quote": "匪女之为美，美人之贻",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-42-3",
+          "hash": "b00275516fa7a47a95b11f6d237242c1533cfd7adfb49a362b1ba038947358ea",
+          "offset": 10
+        }
+      ]
+    },
+    "I03": {
+      "scope": "core",
+      "quote": "女曰鸡鸣，士曰昧旦。子兴视夜，明星有烂",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-82-1",
+          "hash": "94fa6fd0679102d41c1f0db12105d3b6e14503492c7b38ad1a28fd372fce4c4f",
+          "offset": 0
+        }
+      ]
+    },
+    "I04": {
+      "scope": "core",
+      "quote": "自伯之东，首如飞蓬。岂无膏沐？谁适为容",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-63-2",
+          "hash": "77f7f6c6156c628a256b327f4f1edd2a2bf842fdda007cbe93c4e205a595a911",
+          "offset": 0
+        }
+      ]
+    },
+    "I05": {
+      "scope": "core",
+      "quote": "风雨如晦，鸡鸣不已。既见君子，云胡不喜",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-90-3",
+          "hash": "4d7151094b6337055a1a0ea3b30aca012b5987154af59c5880d478f05ea37d99",
+          "offset": 0
+        }
+      ]
+    },
+    "I06": {
+      "scope": "core",
+      "quote": "桃之夭夭，灼灼其华。之子于归，宜其室家",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-6-1",
+          "hash": "ad9e10b5a0b9ac335c02935853a43333d3ba06492c1a8e2b9e9b24cfcae6013a",
+          "offset": 0
+        }
+      ]
+    },
+    "I07": {
+      "scope": "core",
+      "quote": "鸱鸮鸱鸮，既取我子，无毁我室",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-155-1",
+          "hash": "158346ab5260e8d37628421e286d2fc55981fc1fd93a7765d97939805cf4136b",
+          "offset": 0
+        }
+      ]
+    },
+    "I08": {
+      "scope": "core",
+      "quote": "昔我往矣，杨柳依依。今我来思，雨雪霏霏",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-167-6",
+          "hash": "192b6a9ed6298f27b2b0957ede2190d1e436947f107252ff9fbb734dc533231b",
+          "offset": 0
+        }
+      ]
+    },
+    "I09": {
+      "scope": "core",
+      "quote": "月出皎兮。佼人僚兮。舒窈纠兮。劳心悄兮",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-143-1",
+          "hash": "6da7e252aa1cdf33294c99440236b1e349535a76b06fd20feb653ecb668cc56c",
+          "offset": 0
+        }
+      ]
+    },
+    "I10": {
+      "scope": "core",
+      "quote": "蒹葭苍苍，白露为霜。所谓伊人，在水一方",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-129-1",
+          "hash": "b8260f4912b35a692b7cb4b7a35e647f3f46ad7e4a26fd0c7d280938d875b092",
+          "offset": 0
+        }
+      ]
+    },
+    "A01": {
+      "scope": "core",
+      "quote": "一杯水救一车薪之火也，不熄，则谓之水不胜火",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-9-20",
+          "hash": "e0b247db87f0a7d120f4123a4df1584f5423c386484e2046a64881a66474c6ed",
+          "offset": 25
+        }
+      ]
+    },
+    "A02": {
+      "scope": "core",
+      "quote": "掘井九轫而不及泉，犹为弃井也",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-11-28",
+          "hash": "8d7d2e1c0316e8d733981a1e766b8ebf57cc37df412ea7dc46a7fab0779b7306",
+          "offset": 13
+        }
+      ]
+    },
+    "A03": {
+      "scope": "core",
+      "quote": "以五十步笑百步，则何如",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-1-3",
+          "hash": "c828ef4ff5e4fcc819ee673591ff8215c49d9fd5212ce08f6888330b2535d7c4",
+          "offset": 164
+        }
+      ]
+    },
+    "A04": {
+      "scope": "core",
+      "quote": "见染丝者而叹，曰：染于苍则苍，染于黄则黄",
+      "accepted": [
+        {
+          "id": "rysxguji-mozi-4-1",
+          "hash": "339617894f8bf13ea78ac2b0399a8f02018d7d8b4ea6de39deb433e56a61d360",
+          "offset": 4
+        }
+      ]
+    },
+    "A05": {
+      "scope": "core",
+      "quote": "辟如行远必自迩，辟如登高必自卑",
+      "accepted": [
+        {
+          "id": "rysxguji-zhongyong-1-19",
+          "hash": "546060bbde4659520ca091ab9072dd1e75e3957ec46c4be4bcfae7086fec1446",
+          "offset": 5
+        },
+        {
+          "id": "rysxguji-liji-29-15",
+          "hash": "56703e82ab1fb1fb3b46784e1b68fad9dbeaa8ca6f4eed68323f3bd56ed71069",
+          "offset": 5
+        }
+      ]
+    },
+    "A06": {
+      "scope": "core",
+      "quote": "蓬生麻中，不扶而直；白沙在涅，与之俱黑",
+      "accepted": [
+        {
+          "id": "rysxguji-xunzi-1-3",
+          "hash": "c2ddeb49ce2cdc17c1cc363cc453bf07df0058aa2e84fa38272e5c8eca52a0b6",
+          "offset": 92
+        }
+      ]
+    },
+    "A07": {
+      "scope": "core",
+      "quote": "譬如为山，未成一篑，止，吾止也",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-9-14",
+          "hash": "abd7a02fa2b2f409ca9dc0131228531eb50d63f613749a9e1b84ed974e80cc3a",
+          "offset": 4
+        }
+      ]
+    },
+    "A08": {
+      "scope": "core",
+      "quote": "惟木从绳则正，后从谏则圣",
+      "accepted": [
+        {
+          "id": "rysxguji-shangshu-18-7",
+          "hash": "5baf9b67db9f18fdfb8ac17a5c2e9b2b38eeae18fbda8777481375c051338c87",
+          "offset": 7
+        }
+      ]
+    },
+    "A09": {
+      "scope": "core",
+      "quote": "地中生木，升。君子以顺德，积小以高大",
+      "accepted": [
+        {
+          "id": "rysxguji-zhouyi-46-3",
+          "hash": "b7392bca43c379f7243afec4ba2db2f8b72c93b37375bcef7c900b17523de756",
+          "offset": 5
+        }
+      ]
+    },
+    "A10": {
+      "scope": "core",
+      "quote": "若人有婴之者则必杀人【婴触】人主亦有逆鳞",
+      "accepted": [
+        {
+          "id": "rysxguji-hanfeizi-18-16",
+          "hash": "4b0e8579b2bce89f5455bdd3a4867c85f64fff86e58b9057a98dad8cd40dfcb6",
+          "offset": 16
+        }
+      ]
+    },
+    "L01": {
+      "scope": "core",
+      "quote": "学然后知不足，教然后知困",
+      "accepted": [
+        {
+          "id": "rysxguji-liji-16-4",
+          "hash": "113527544d037f60f85b2df4f93d5d0244911903f201e394483f68d821049408",
+          "offset": 28
+        }
+      ]
+    },
+    "L02": {
+      "scope": "core",
+      "quote": "独学而无友，则孤陋而寡闻",
+      "accepted": [
+        {
+          "id": "rysxguji-liji-16-10",
+          "hash": "e03fed59833bef7e782e3ac26d2d7c8d685461372df04ec17a5cb3fbfed509ce",
+          "offset": 38
+        }
+      ]
+    },
+    "L03": {
+      "scope": "core",
+      "quote": "善待问者如撞钟，叩之以小者则小鸣，叩之以大者则大鸣",
+      "accepted": [
+        {
+          "id": "rysxguji-liji-16-16",
+          "hash": "206ec4e7c07130738328109a04ab5849d64b040755fa13b4c9d0fb4c366890df",
+          "offset": 68
+        }
+      ]
+    },
+    "L04": {
+      "scope": "core",
+      "quote": "一人虽听之，一心以为有鸿鹄将至，思援弓缴而射之",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-9-10",
+          "hash": "8dc1382efffbf555b302ffddcdf227e3df3878ab189eebbc1ea616848f65473b",
+          "offset": 56
+        }
+      ]
+    },
+    "L05": {
+      "scope": "core",
+      "quote": "尽信《书》，则不如无《书》。吾於《武成》，取二三策而已矣",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-12-3",
+          "hash": "d2c3e8ece4661b10b02f2bc17c202fb87447eb30769f0fc85d176f4057e79ba7",
+          "offset": 5
+        }
+      ]
+    },
+    "L06": {
+      "scope": "core",
+      "quote": "知之者，不如好之者；好之者，不如乐之者",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-6-18",
+          "hash": "5cbbe52e7379831fe977c744ca7365e2fcb1d07e234849998789e44da7c0472e",
+          "offset": 4
+        }
+      ]
+    },
+    "L07": {
+      "scope": "core",
+      "quote": "学而不思，则罔；思而不学，则殆",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-2-12",
+          "hash": "68b0ecb1364dbe40fd729ffb91b44682d8f171973d2e7f2c5316ab56b8218fe5",
+          "offset": 4
+        }
+      ]
+    },
+    "L08": {
+      "scope": "core",
+      "quote": "不愤不启，不悱不发，举一隅不以三隅反，则不复也",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-7-7",
+          "hash": "bb7e0a82091db81e93385b523e8c83e3b97b937fd9898082f6534db404b49fa1",
+          "offset": 4
+        }
+      ]
+    },
+    "L09": {
+      "scope": "core",
+      "quote": "人一能之己百之，人十能之己千之",
+      "accepted": [
+        {
+          "id": "rysxguji-zhongyong-1-31",
+          "hash": "c1e0da2ad3688d5e0d50ba01b79a6c1452d92729471357d3b47355b248b03919",
+          "offset": 86
+        }
+      ]
+    },
+    "L10": {
+      "scope": "core",
+      "quote": "假舆马者，非利足也，而致千里；假舟楫者，非能水也，而绝江河",
+      "accepted": [
+        {
+          "id": "rysxguji-xunzi-1-2",
+          "hash": "a73eac10ea5621e59c59c199dc50905c8e76242bbde81063de68c8f8f4394456",
+          "offset": 65
+        }
+      ]
+    },
+    "R01": {
+      "scope": "core",
+      "quote": "小人闲居为不善，无所不至，见君子而后厌然，掩其不善，而著其善",
+      "accepted": [
+        {
+          "id": "rysxguji-daxue-1-9",
+          "hash": "cf5ecf510c82d4b97412c12a4827d0fc6e44b37ab1629e7b7f9afae1cc893f14",
+          "offset": 37
+        }
+      ]
+    },
+    "R02": {
+      "scope": "core",
+      "quote": "心不在焉，视而不见，听而不闻，食而不知其味",
+      "accepted": [
+        {
+          "id": "rysxguji-daxue-1-18",
+          "hash": "91806364d822ccbdadb4b9c91a7c707cb73a5699a1a55dce4449fea6730c01dd",
+          "offset": 55
+        },
+        {
+          "id": "rysxguji-liji-40-8",
+          "hash": "bb9b88419377086b7afd36ca02082577c9678fbd1de665d48419e43c4621b8e5",
+          "offset": 51
+        }
+      ]
+    },
+    "R03": {
+      "scope": "core",
+      "quote": "人莫知其子之恶，莫知其苗之硕",
+      "accepted": [
+        {
+          "id": "rysxguji-daxue-1-19",
+          "hash": "800a91794f4c5bf4fcb8bbefb70c5a7a75a9f027d867aa387996dacee148548c",
+          "offset": 83
+        },
+        {
+          "id": "rysxguji-liji-40-9",
+          "hash": "f1fd71faeb5c8cb6642ec79a9b6593d517d6069c584d4be936d471fddeb125b0",
+          "offset": 83
+        }
+      ]
+    },
+    "R04": {
+      "scope": "core",
+      "quote": "发而不中，不怨胜己者，反求诸己而已矣",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-2-34",
+          "hash": "033d110fc9aeb456dab0dc9bb7ca527551d610fa4bab7d863aaecdf4a23498b2",
+          "offset": 13
+        }
+      ]
+    },
+    "R05": {
+      "scope": "core",
+      "quote": "富贵不能淫，贫贱不能移，威武不能屈",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-5-5",
+          "hash": "61a8ca0dda172063e2dc59daed50df8fc7b08d900523484660254711a5d189b0",
+          "offset": 116
+        }
+      ]
+    },
+    "R06": {
+      "scope": "core",
+      "quote": "满招损，谦受益，时乃天道",
+      "accepted": [
+        {
+          "id": "rysxguji-shangshu-3-22",
+          "hash": "0d3b8fba1840641b26d6adcb70efc1721e5022391cca184afc2f2be18aec78ed",
+          "offset": 25
+        }
+      ]
+    },
+    "R07": {
+      "scope": "core",
+      "quote": "吾日三省吾身：为人谋而不忠乎？与朋友交而不信乎？传不习乎",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-1-1",
+          "hash": "837b84cefcca5c5406e785f55652d0c2c853fb020688ab9ef8d4928e8cca24ae",
+          "offset": 122
+        },
+        {
+          "id": "lunyu-1-4",
+          "hash": "156dc5d3985e63318b423ae2f5b2dc6ac09aa344cbbe00f4ac4412507cb30450",
+          "offset": 0
+        }
+      ]
+    },
+    "R08": {
+      "scope": "core",
+      "quote": "见贤思齐焉，见不贤而内自省也",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-4-14",
+          "hash": "3a012832b760c2136407cad0f95167af49738c0d5ab1687aebeb25f385b9437e",
+          "offset": 4
+        }
+      ]
+    },
+    "R09": {
+      "scope": "core",
+      "quote": "山下有泽，损。君子以惩忿窒欲",
+      "accepted": [
+        {
+          "id": "rysxguji-zhouyi-41-3",
+          "hash": "10f3a9f6406d19dfaca8e2b76b28ab566a4473bb4d7200840fec488fb478ef5d",
+          "offset": 5
+        }
+      ]
+    },
+    "R10": {
+      "scope": "core",
+      "quote": "岁寒然后知松柏之后凋也",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-9-21",
+          "hash": "99d28f25f7c7ccc07c20332e44850d753d6a19f894f6d6aefeefcbe59cf6651b",
+          "offset": 64
+        }
+      ]
+    },
+    "N01": {
+      "scope": "core",
+      "quote": "南郭处士请为王吹竽宣王说之廪食以数百人【廪给】宣王死湣王立好一一聴之处士逃",
+      "accepted": [
+        {
+          "id": "rysxguji-hanfeizi-45-27",
+          "hash": "6b4744a8551f19b4fc9c750057f0bdde4d3294d7b70ed956b326b9969be5e3c2",
+          "offset": 11
+        }
+      ]
+    },
+    "N02": {
+      "scope": "core",
+      "quote": "何不试之以足曰宁信度无自信也",
+      "accepted": [
+        {
+          "id": "rysxguji-hanfeizi-56-26",
+          "hash": "ebb7447ef3abc58722111db165ef0eca1df6ad33fac55be7f6d105ed189d1528",
+          "offset": 129
+        }
+      ]
+    },
+    "N03": {
+      "scope": "core",
+      "quote": "老马之智可用也乃放老马而随之遂得道",
+      "accepted": [
+        {
+          "id": "rysxguji-hanfeizi-29-26",
+          "hash": "5e21447b87fd1489594845a12ec7fe4fdef3f2db8aacb2994af6603612504e00",
+          "offset": 23
+        }
+      ]
+    },
+    "N04": {
+      "scope": "core",
+      "quote": "悲夫寳玉而题之以石贞士而名之以诳",
+      "accepted": [
+        {
+          "id": "rysxguji-hanfeizi-19-1",
+          "hash": "bd631f5407469bd890fa954f9a4559b240e554e3b300806d783ce8fe6d1bb000",
+          "offset": 137
+        }
+      ]
+    },
+    "N05": {
+      "scope": "core",
+      "quote": "予助苗长矣！’其子趋而往视之，苗则槁矣",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-2-25",
+          "hash": "9a6609ee84d38bb14a2cc49881cb2309b7311f575e3e0861fef5bc0c511a2502",
+          "offset": 102
+        }
+      ]
+    },
+    "N06": {
+      "scope": "core",
+      "quote": "请损之，月攘一鸡，以待来年，然后已",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-5-12",
+          "hash": "884db573bac915099749e2087d6d0deffd457e43c253d35be229760187975b2d",
+          "offset": 70
+        }
+      ]
+    },
+    "N07": {
+      "scope": "core",
+      "quote": "无伤也，是乃仁术也，见牛未见羊也",
+      "accepted": [
+        {
+          "id": "rysxguji-mengzi-1-7",
+          "hash": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75",
+          "offset": 270
+        }
+      ]
+    },
+    "N08": {
+      "scope": "core",
+      "quote": "一鼓作气，再而衰，三而竭。彼竭我盈，故克之",
+      "accepted": [
+        {
+          "id": "rysxguji-chunqiu-zuozhuan-40-5",
+          "hash": "4a0877ddfbc10df36eb1dc420443877465ea8681566f06da3cca0d533f442e1f",
+          "offset": 19
+        }
+      ]
+    },
+    "N09": {
+      "scope": "core",
+      "quote": "何为不去也？”曰：“无苛政。”夫子曰：“小子识之。苛政猛于虎也",
+      "accepted": [
+        {
+          "id": "rysxguji-liji-2-180",
+          "hash": "5fe62bca3a8a4d152917b1716de97923b55f97efd7b85efbbf0f966128b44ab0",
+          "offset": 78
+        }
+      ]
+    },
+    "N10": {
+      "scope": "core",
+      "quote": "子墨子解带为城，以牒为械，公输盘九设攻城之机变，子墨子九距之",
+      "accepted": [
+        {
+          "id": "rysxguji-mozi-41-3",
+          "hash": "00d004b883ce86e3a1513643214cb23135cc78afaba252384cd75358ed3cb25a",
+          "offset": 7
+        }
+      ]
+    },
+    "S01": {
+      "scope": "core",
+      "quote": "父母之年，不可不知也。一则以喜，一则以惧",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-4-18",
+          "hash": "55210eac9afd9477a5ea763f2cc1eefc6ba796d1baee7884626c799101afa253",
+          "offset": 4
+        }
+      ]
+    },
+    "S02": {
+      "scope": "core",
+      "quote": "色难。有事，弟子服其劳；有酒食，先生馔，曾是以为孝乎",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-2-7",
+          "hash": "df3dfbcec1bd0d2be61edf639db7c5c7a9a44b5e0e6af92a8d778684b1218269",
+          "offset": 47
+        }
+      ]
+    },
+    "S03": {
+      "scope": "core",
+      "quote": "不如乡人之善者好之，其不善者恶之",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-13-24",
+          "hash": "f9c12ef362980290ffdb32b8ad9e78ddf3f36b105a8a7b951aab64c8fd2b2809",
+          "offset": 44
+        }
+      ]
+    },
+    "S04": {
+      "scope": "core",
+      "quote": "可与言而不与言，失人；不可与言而与之言，失言",
+      "accepted": [
+        {
+          "id": "rysxguji-lunyu-15-8",
+          "hash": "ad28561232889852045b399c26420073c19f5ee9366e68ed8002a8315787e8e6",
+          "offset": 4
+        }
+      ]
+    },
+    "S05": {
+      "scope": "core",
+      "quote": "入竟而问禁，入国而问俗，入门而问讳",
+      "accepted": [
+        {
+          "id": "rysxguji-liji-1-86",
+          "hash": "33de971baa2bfd50cd1d896059b1e1a43fa45f99b45bcd0349984599239a7739",
+          "offset": 99
+        }
+      ]
+    },
+    "S06": {
+      "scope": "core",
+      "quote": "使老有所终，壮有所用，幼有所长，矜寡孤独废疾者皆有所养",
+      "accepted": [
+        {
+          "id": "rysxguji-liji-7-1",
+          "hash": "2b8d7cfceac7d2871b32bc4bbf123aa34a20c1647d386b652468637e23424f0f",
+          "offset": 111
+        }
+      ]
+    },
+    "S07": {
+      "scope": "core",
+      "quote": "以荒政十有二聚万民：一曰散利，二曰薄征，三曰缓刑",
+      "accepted": [
+        {
+          "id": "rysxguji-zhouli-2-63",
+          "hash": "1fa7194a7f136dce8f3dfa7f16d9fc183c09244c514576ec909972b8eb4181d6",
+          "offset": 134
+        }
+      ]
+    },
+    "S08": {
+      "scope": "core",
+      "quote": "郑人游于乡校，以论执政。然明谓子产曰：“毁乡校，何如？”子产曰：“何为？夫人朝夕退而游焉，以议执政之善否。其所善者，吾则行之。其所恶者，吾则改之。",
+      "accepted": [
+        {
+          "id": "rysxguji-chunqiu-zuozhuan-182-19",
+          "hash": "6831e7a2a41d17b9cd2355277cbbde1991fd4566b70fd508514b951cfa4710eb",
+          "offset": 0
+        }
+      ]
+    },
+    "S09": {
+      "scope": "core",
+      "quote": "今至大为攻国，则弗知非，从而誉之，谓之义",
+      "accepted": [
+        {
+          "id": "rysxguji-mozi-17-1",
+          "hash": "dba917311b23632c1658cf90a163cbd34b1e3288cb4210a32a80ab339b20bb3d",
+          "offset": 216
+        }
+      ]
+    },
+    "S10": {
+      "scope": "core",
+      "quote": "兄弟阋于墙，外御其务",
+      "accepted": [
+        {
+          "id": "rysxguji-shijing-164-4",
+          "hash": "8b4cc3806316364bd0d943dd299f5275b0d6477f52b3a2de19e31a63c7452d7c",
+          "offset": 0
+        }
+      ]
+    },
+    "P01": {
+      "scope": "mixed",
+      "quote": "何當共剪西窗燭，却話巴山夜雨時",
+      "accepted": [
+        {
+          "id": "poetry-ee6fc8ee1031dc0dd9bba304750f9e07-0",
+          "hash": "14f397f28fadaa658f68e07203854ac2c722fd4313c5436cb30d5bfbfb8da315",
+          "offset": 17
+        }
+      ]
+    },
+    "P02": {
+      "scope": "mixed",
+      "quote": "春潮帶雨晚來急，野渡無人舟自橫",
+      "accepted": [
+        {
+          "id": "poetry-4b94895ce81fae0bb94a11c63ef7532b-0",
+          "hash": "1eb517a75ed257148a538204fc7ce457ed7f348bd951dde5e764c56d9326a165",
+          "offset": 17
+        }
+      ]
+    },
+    "P03": {
+      "scope": "mixed",
+      "quote": "小荷纔露尖尖角，早有蜻蜓立上頭",
+      "accepted": [
+        {
+          "id": "poetry-42071b48475e1d40f64f78d33308f083-0",
+          "hash": "7eb33a2b295eff3f878306e07e7673cc2b5bf1db52d973c3b0613e810caf2cbf",
+          "offset": 17
+        }
+      ]
+    },
+    "P04": {
+      "scope": "mixed",
+      "quote": "孤舟蓑笠翁，獨釣寒江雪",
+      "accepted": [
+        {
+          "id": "poetry-e040e33b407eec909764c2dfe79a0d1e-0",
+          "hash": "1bb3f60792ae51761d550ad8621b8c971b730addfa5ba0c45a1cbe9b386853dc",
+          "offset": 13
+        }
+      ]
+    },
+    "P05": {
+      "scope": "mixed",
+      "quote": "輕羅小扇撲流螢。\n天階夜色涼如水，坐看牽牛織女星",
+      "accepted": [
+        {
+          "id": "poetry-d2b1e2612da18c27aa03018cd0c534df-0",
+          "hash": "ae45fbd964b06b3e9ab753094477b69ca1f71d49248f43159408cebc6d540dfd",
+          "offset": 8
+        }
+      ]
+    },
+    "P06": {
+      "scope": "mixed",
+      "quote": "隨風潛入夜，潤物細無聲",
+      "accepted": [
+        {
+          "id": "poetry-853d5981055e206dacde3ff6cf6dce30-0",
+          "hash": "099b735a08841a31d422af676c629e4c8de433a32e8114854122c5d823482c00",
+          "offset": 13
+        }
+      ]
+    },
+    "P07": {
+      "scope": "mixed",
+      "quote": "空山不見人，但聞人語響。\n返景入深林，復照青苔上",
+      "accepted": [
+        {
+          "id": "poetry-7b15e52647b446e98c7771d55d26fd01-0",
+          "hash": "7e7633678fbafc77fa8ad00261ea3a916f224521f3c8476bf76be41078c20fd4",
+          "offset": 0
+        }
+      ]
+    },
+    "P08": {
+      "scope": "mixed",
+      "quote": "竹喧歸浣女，蓮動下漁舟",
+      "accepted": [
+        {
+          "id": "poetry-e809cc11ba34ec01868e203847f44040-0",
+          "hash": "3d4b104ee65c7cb4a431f7617c52832f56d701fa0d3989cffe4bf246f50a4c55",
+          "offset": 26
+        }
+      ]
+    },
+    "P09": {
+      "scope": "mixed",
+      "quote": "打起黃鶯兒，莫教枝上啼。\n啼時驚妾夢，不得到遼西",
+      "accepted": [
+        {
+          "id": "poetry-ba79dded170701e2c49860c52184d218-0",
+          "hash": "933d248ebcbdcc5617ff67bbef798a67b5038fd7ef510ca8850897f526571a59",
+          "offset": 0
+        }
+      ]
+    },
+    "P10": {
+      "scope": "mixed",
+      "quote": "飄飄何所似，天地一沙鷗",
+      "accepted": [
+        {
+          "id": "poetry-6daaee4359c2ffbfb8a6b43d6b253c63-0",
+          "hash": "ab2f95f8e69c1b56eb94022474d52f1de9cb0c801bed393980845982d19f3d80",
+          "offset": 39
+        }
+      ]
+    },
+    "P11": {
+      "scope": "mixed",
+      "quote": "嘈嘈切切錯雜彈，大珠小珠落玉盤",
+      "accepted": [
+        {
+          "id": "poetry-b497c750762c7d78cabcf14d448b12fa-0",
+          "hash": "7d7d606ff82824776d9ded6bfce11377a1ae1232fc3358e321c4716abbdcc33d",
+          "offset": 204
+        }
+      ]
+    },
+    "P12": {
+      "scope": "mixed",
+      "quote": "待到重陽日，還來就菊花",
+      "accepted": [
+        {
+          "id": "poetry-3c9de3c8098cd7efcdf36d3fb656faa6-0",
+          "hash": "af4b8e9686f5671f20bc72df2ae4f6687db1a8eb05c9a28287dd2ffca601ab22",
+          "offset": 39
+        }
+      ]
+    },
+    "P13": {
+      "scope": "mixed",
+      "quote": "烽火連三月，家書抵萬金",
+      "accepted": [
+        {
+          "id": "poetry-8ce5f36e07de00875cbec6676886c8a7-0",
+          "hash": "afc4f2446ced4828d6f3f78a63145f5e8bc8b35ff919c19708e3f85dec326cd6",
+          "offset": 26
+        }
+      ]
+    },
+    "P14": {
+      "scope": "mixed",
+      "quote": "兒童相見不相識，笑問客從何處來",
+      "accepted": [
+        {
+          "id": "poetry-7dfb2742ab4f124d7354382b87ac6e0d-0",
+          "hash": "82f2a9e107e9a094dfdc06f9468670e7a5d5cbd4f16a8176a4b7ed8244886294",
+          "offset": 17
+        }
+      ]
+    },
+    "P15": {
+      "scope": "mixed",
+      "quote": "小轩窗。\n正梳妆。\n相顾无言，惟有泪千行",
+      "accepted": [
+        {
+          "id": "poetry-7bd01e7551e260ddba3dd0c1cf1f7546-0",
+          "hash": "e96a10ebfd481ee99eabab2d5383ff702d548ca787ef5468081508a0145fc444",
+          "offset": 57
+        }
+      ]
+    },
+    "P16": {
+      "scope": "mixed",
+      "quote": "問渠那得清如許，爲有源頭活水來",
+      "accepted": [
+        {
+          "id": "poetry-9a394b36ba908cf02cea3fa2b351972c-0",
+          "hash": "b8ea0da830931fa97ef36d172321944c2124bb9dcd1661750383d1174f31c3e7",
+          "offset": 17
+        }
+      ]
+    },
+    "P17": {
+      "scope": "mixed",
+      "quote": "竹杖芒鞋轻胜马。\n谁怕。\n一蓑烟雨任平生",
+      "accepted": [
+        {
+          "id": "poetry-03897849d6bc608edc64fe6ba2d4f983-0",
+          "hash": "a8ca9b8cbd37bb9c089f15057b4e7935ffd1d14620ade83c96dcc3d9958b67d7",
+          "offset": 18
+        }
+      ]
+    },
+    "P18": {
+      "scope": "mixed",
+      "quote": "野老念牧童，倚杖候荆扉",
+      "accepted": [
+        {
+          "id": "poetry-e127a5a736f7e50279d12e6aa22581c6-0",
+          "hash": "ecd8ba07c62349f6521422480dc025a5f8e26ce4c89ad6a29d561379f7cc6076",
+          "offset": 13
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "001",
+      "type": "primary",
+      "key": "I01",
+      "focus": "天晚了，鸡都进窝、牛羊都回来了，在外服役的人还要等多久？",
+      "terms": [
+        "黄昏",
+        "归家",
+        "牛羊",
+        "服役"
+      ]
+    },
+    {
+      "id": "002",
+      "type": "primary",
+      "key": "I02",
+      "focus": "郊外采来的嫩草因为是心上人送的才显得格外好看，是哪首情诗？",
+      "terms": [
+        "嫩草",
+        "赠礼",
+        "心上人"
+      ]
+    },
+    {
+      "id": "003",
+      "type": "primary",
+      "key": "I03",
+      "focus": "我想找一对夫妻拌嘴的清晨，她听见鸡叫，他说天还黑，外面星星亮着。",
+      "terms": [
+        "夫妻",
+        "鸡鸣",
+        "天亮",
+        "星星"
+      ]
+    },
+    {
+      "id": "004",
+      "type": "primary",
+      "key": "I04",
+      "focus": "丈夫往东去了，头发就任它乱着，打扮了又给谁看呢？",
+      "terms": [
+        "远行",
+        "头发",
+        "梳妆",
+        "思念"
+      ]
+    },
+    {
+      "id": "005",
+      "type": "primary",
+      "key": "I05",
+      "focus": "狂风大雨里天色黑得像夜晚，听着鸡叫，终于见到了想见的人。",
+      "terms": [
+        "风雨",
+        "鸡鸣",
+        "重逢",
+        "欢喜"
+      ]
+    },
+    {
+      "id": "006",
+      "type": "primary",
+      "key": "I06",
+      "focus": "想借开得正艳的桃花送新娘出嫁，祝她一家过得和美。",
+      "terms": [
+        "桃花",
+        "新娘",
+        "出嫁",
+        "祝福"
+      ]
+    },
+    {
+      "id": "007",
+      "type": "primary",
+      "key": "I07",
+      "focus": "有只鸟哀求猛禽，孩子已经被叼走，能不能给它留下鸟巢？",
+      "terms": [
+        "幼鸟",
+        "猛禽",
+        "鸟巢",
+        "哀求"
+      ]
+    },
+    {
+      "id": "008",
+      "type": "primary",
+      "key": "I08",
+      "focus": "一个征人记得离家时柳枝柔软，等他往回走，路上已经飘起了雪。",
+      "terms": [
+        "出征",
+        "柳树",
+        "归途",
+        "飘雪"
+      ]
+    },
+    {
+      "id": "009",
+      "type": "primary",
+      "key": "I09",
+      "focus": "月色很亮，美人步子很慢，看的人反倒心绪不宁，想找这样的古诗。",
+      "terms": [
+        "月光",
+        "美人",
+        "步态",
+        "心事"
+      ]
+    },
+    {
+      "id": "010",
+      "type": "primary",
+      "key": "I10",
+      "focus": "我记得河边芦苇上结了霜，追寻的人始终隔着水，走不到跟前。",
+      "terms": [
+        "芦苇",
+        "霜露",
+        "隔水",
+        "追寻"
+      ]
+    },
+    {
+      "id": "011",
+      "type": "primary",
+      "key": "A01",
+      "focus": "用很少一点水去扑整车柴的火，没扑灭就断定水没用，这个比方在哪？",
+      "terms": [
+        "杯水",
+        "柴火",
+        "力量不足"
+      ]
+    },
+    {
+      "id": "012",
+      "type": "primary",
+      "key": "A02",
+      "focus": "工程做到九成就停了，跟井挖得再深也没见到水一样，古人怎么说？",
+      "terms": [
+        "挖井",
+        "泉水",
+        "半途而废"
+      ]
+    },
+    {
+      "id": "013",
+      "type": "primary",
+      "key": "A03",
+      "focus": "两个逃兵一个跑得近一些，凭什么就能取笑跑得远的那个？",
+      "terms": [
+        "逃兵",
+        "远近",
+        "嘲笑"
+      ]
+    },
+    {
+      "id": "014",
+      "type": "primary",
+      "key": "A04",
+      "focus": "谁用丝线进了不同的染缸就变色，讲身边环境怎样影响人？",
+      "terms": [
+        "染色",
+        "丝线",
+        "环境",
+        "影响"
+      ]
+    },
+    {
+      "id": "015",
+      "type": "primary",
+      "key": "A05",
+      "focus": "想走很远也得从近处出发，爬高山也得从低处起步，两个比喻放在一起。",
+      "terms": [
+        "远路",
+        "登高",
+        "起步",
+        "循序渐进"
+      ]
+    },
+    {
+      "id": "016",
+      "type": "primary",
+      "key": "A06",
+      "focus": "植物长在麻丛里会变直，白沙混进黑泥也会变色，说的是环境的影响吗？",
+      "terms": [
+        "麻丛",
+        "白沙",
+        "变黑",
+        "环境"
+      ]
+    },
+    {
+      "id": "017",
+      "type": "primary",
+      "key": "A07",
+      "focus": "堆土成山少了最后一筐，和平地刚倒下第一筐，停还是继续都取决于谁？",
+      "terms": [
+        "堆山",
+        "土筐",
+        "停止",
+        "前进"
+      ]
+    },
+    {
+      "id": "018",
+      "type": "primary",
+      "key": "A08",
+      "focus": "木匠靠墨线校直木头，君王靠听取劝告纠偏，想找到这个对照。",
+      "terms": [
+        "木头",
+        "墨线",
+        "君王",
+        "纳谏"
+      ]
+    },
+    {
+      "id": "019",
+      "type": "primary",
+      "key": "A09",
+      "focus": "一棵树从泥土里长出来，一点点积累才有今天的高度，对应哪段易经？",
+      "terms": [
+        "树木",
+        "生长",
+        "积累",
+        "周易"
+      ]
+    },
+    {
+      "id": "020",
+      "type": "primary",
+      "key": "A10",
+      "focus": "龙喉咙底下有一块碰不得的鳞片，拿来提醒游说君王的人当心。",
+      "terms": [
+        "龙鳞",
+        "触怒",
+        "君主",
+        "游说"
+      ]
+    },
+    {
+      "id": "021",
+      "type": "primary",
+      "key": "L01",
+      "focus": "自己读书才发现缺了好多，给别人讲才发现还有地方讲不通。",
+      "terms": [
+        "学习",
+        "教学",
+        "不足",
+        "困惑"
+      ]
+    },
+    {
+      "id": "022",
+      "type": "primary",
+      "key": "L02",
+      "focus": "我一个人埋头学，没人一起交流，越学眼界反而越窄。",
+      "terms": [
+        "自学",
+        "同伴",
+        "交流",
+        "见识"
+      ]
+    },
+    {
+      "id": "023",
+      "type": "primary",
+      "key": "L03",
+      "focus": "答学生的问题像敲钟，敲得轻就轻响，问得深再多谈。",
+      "terms": [
+        "答疑",
+        "敲钟",
+        "轻重"
+      ]
+    },
+    {
+      "id": "024",
+      "type": "primary",
+      "key": "L04",
+      "focus": "两个人和同一个老师学棋，有个学生满脑子都是拉弓射鸟，差距是天分造成的吗？",
+      "terms": [
+        "学棋",
+        "分心",
+        "射鸟",
+        "天分"
+      ]
+    },
+    {
+      "id": "025",
+      "type": "primary",
+      "key": "L05",
+      "focus": "读古代史书能不能全信？我记得有人从记述武王伐纣的一篇里只取了很少几段。",
+      "terms": [
+        "史书",
+        "质疑",
+        "武成",
+        "取舍"
+      ]
+    },
+    {
+      "id": "026",
+      "type": "primary",
+      "key": "L06",
+      "focus": "从懂一件事，到喜欢它，再到从中得到乐趣，古人怎么比较这三层？",
+      "terms": [
+        "知道",
+        "喜爱",
+        "乐趣"
+      ]
+    },
+    {
+      "id": "027",
+      "type": "primary",
+      "key": "L07",
+      "focus": "我读得多却没想透，朋友又总是空想很少读书，这两种偏差能一起说清吗？",
+      "terms": [
+        "学习",
+        "思考",
+        "迷茫",
+        "空想"
+      ]
+    },
+    {
+      "id": "028",
+      "type": "primary",
+      "key": "L08",
+      "focus": "学生快想通又卡住时再点拨，给一个角还得能推出另外三个角。",
+      "terms": [
+        "启发",
+        "点拨",
+        "推理",
+        "举例"
+      ]
+    },
+    {
+      "id": "029",
+      "type": "primary",
+      "key": "L09",
+      "focus": "别人一遍学会，我多练上一百遍也行，有没有专门鼓励学得慢的人的话？",
+      "terms": [
+        "勤奋",
+        "反复练习",
+        "一百遍",
+        "资质"
+      ]
+    },
+    {
+      "id": "030",
+      "type": "primary",
+      "key": "L10",
+      "focus": "脚力一般能借车走远，不会游泳能坐船过河，学习也要会用工具。",
+      "terms": [
+        "车马",
+        "船只",
+        "渡河",
+        "借助工具"
+      ]
+    },
+    {
+      "id": "031",
+      "type": "primary",
+      "key": "R01",
+      "focus": "独处时什么坏事都干，别人一来就急着把自己好的一面摆出来，这算自欺吗？",
+      "terms": [
+        "独处",
+        "掩饰",
+        "自欺"
+      ]
+    },
+    {
+      "id": "032",
+      "type": "primary",
+      "key": "R02",
+      "focus": "最近总被心事占着，东西摆在眼前看不到，吃完饭连味道都记不得。",
+      "terms": [
+        "走神",
+        "吃饭",
+        "滋味",
+        "看不见"
+      ]
+    },
+    {
+      "id": "033",
+      "type": "primary",
+      "key": "R03",
+      "focus": "对孩子太偏爱就看不见缺点，对自家庄稼又总嫌长得不够好。",
+      "terms": [
+        "偏爱",
+        "孩子",
+        "缺点",
+        "庄稼"
+      ]
+    },
+    {
+      "id": "034",
+      "type": "primary",
+      "key": "R04",
+      "focus": "射箭比赛没射中，先看自己的动作，别去怨赢了我的人。",
+      "terms": [
+        "射箭",
+        "对手",
+        "反省"
+      ]
+    },
+    {
+      "id": "035",
+      "type": "primary",
+      "key": "R05",
+      "focus": "面对金钱的诱惑、贫困的压力和强权的威胁，都能守住自己的原则。",
+      "terms": [
+        "富贵",
+        "贫困",
+        "威胁",
+        "气节"
+      ]
+    },
+    {
+      "id": "036",
+      "type": "primary",
+      "key": "R06",
+      "focus": "我想把自满带来的损失和谦虚带来的好处写在一块，提醒自己。",
+      "terms": [
+        "自满",
+        "谦虚",
+        "损失",
+        "受益"
+      ]
+    },
+    {
+      "id": "037",
+      "type": "primary",
+      "key": "R07",
+      "focus": "每天睡前想检查三件事，帮人的事尽心没，对朋友守信没，学到的复习没。",
+      "terms": [
+        "每日",
+        "反省",
+        "守信",
+        "复习"
+      ]
+    },
+    {
+      "id": "038",
+      "type": "primary",
+      "key": "R08",
+      "focus": "看到优秀的人想跟上，碰到让人反感的缺点，也要看看自己有没有。",
+      "terms": [
+        "榜样",
+        "看齐",
+        "缺点",
+        "自省"
+      ]
+    },
+    {
+      "id": "039",
+      "type": "primary",
+      "key": "R09",
+      "focus": "读易经时看到山脚下有水，为什么会联想到克制怒气和欲望？",
+      "terms": [
+        "山下",
+        "湖泽",
+        "怒气",
+        "欲望"
+      ]
+    },
+    {
+      "id": "040",
+      "type": "primary",
+      "key": "R10",
+      "focus": "日子难过才看得出谁守得住，像到了冬天才看出松柏比别的树凋得晚。",
+      "terms": [
+        "严冬",
+        "松柏",
+        "凋落",
+        "坚守"
+      ]
+    },
+    {
+      "id": "041",
+      "type": "primary",
+      "key": "N01",
+      "focus": "有个乐手混在几百人的乐队里领俸禄，新王要听独奏，他就逃了。",
+      "terms": [
+        "合奏",
+        "独奏",
+        "乐手",
+        "逃跑"
+      ]
+    },
+    {
+      "id": "042",
+      "type": "primary",
+      "key": "N02",
+      "focus": "去集市买鞋，忘带量好的尺码，宁肯空手回家也不肯用脚试试。",
+      "terms": [
+        "买鞋",
+        "尺码",
+        "集市",
+        "试穿"
+      ]
+    },
+    {
+      "id": "043",
+      "type": "primary",
+      "key": "N03",
+      "focus": "军队冬天回程迷了路，谋士让大家跟着一匹上了年纪的马走。",
+      "terms": [
+        "冬天",
+        "迷路",
+        "老马",
+        "带路"
+      ]
+    },
+    {
+      "id": "044",
+      "type": "primary",
+      "key": "N04",
+      "focus": "一个人献玉两次都被说成是石头，后来抱着玉哭，伤心的是忠诚被当成欺骗。",
+      "terms": [
+        "献玉",
+        "石头",
+        "痛哭",
+        "冤屈"
+      ]
+    },
+    {
+      "id": "045",
+      "type": "primary",
+      "key": "N05",
+      "focus": "父亲嫌庄稼长得慢，动手往上拔了拔，儿子一看田里的秧苗全枯了。",
+      "terms": [
+        "秧苗",
+        "着急",
+        "拔高",
+        "枯萎"
+      ]
+    },
+    {
+      "id": "046",
+      "type": "primary",
+      "key": "N06",
+      "focus": "有人天天偷邻居的鸡，被劝后说先改成每月一只，明年再彻底戒掉。",
+      "terms": [
+        "偷鸡",
+        "邻居",
+        "每月",
+        "改错"
+      ]
+    },
+    {
+      "id": "047",
+      "type": "primary",
+      "key": "N07",
+      "focus": "国王看到祭祀用的牛在发抖，想放掉它换只羊，百姓还觉得他小气。",
+      "terms": [
+        "祭祀",
+        "牛羊",
+        "不忍",
+        "吝啬"
+      ]
+    },
+    {
+      "id": "048",
+      "type": "primary",
+      "key": "N08",
+      "focus": "哪场仗等敌人敲了三次战鼓才迎战，因为对面的士气已经耗尽了？",
+      "terms": [
+        "战鼓",
+        "三次",
+        "士气",
+        "迎战"
+      ]
+    },
+    {
+      "id": "049",
+      "type": "primary",
+      "key": "N09",
+      "focus": "山里有个妇人，家里几口人都被老虎害了，她宁可留在原地也怕外面的暴政。",
+      "terms": [
+        "妇人",
+        "老虎",
+        "暴政",
+        "搬走"
+      ]
+    },
+    {
+      "id": "050",
+      "type": "primary",
+      "key": "N10",
+      "focus": "有人解下腰带当城墙，拿小木片模拟器械，连续挡住对手九次攻城。",
+      "terms": [
+        "腰带",
+        "木片",
+        "攻城",
+        "防守"
+      ]
+    },
+    {
+      "id": "051",
+      "type": "primary",
+      "key": "S01",
+      "focus": "每次给爸妈过生日，既庆幸他们又长一岁，又怕他们越来越老。",
+      "terms": [
+        "父母",
+        "年龄",
+        "高兴",
+        "担忧"
+      ]
+    },
+    {
+      "id": "052",
+      "type": "primary",
+      "key": "S02",
+      "focus": "我替长辈干活也会让他们先吃，可说话总板着脸，这样算孝顺吗？",
+      "terms": [
+        "孝顺",
+        "脸色",
+        "干活",
+        "饭菜"
+      ]
+    },
+    {
+      "id": "053",
+      "type": "primary",
+      "key": "S03",
+      "focus": "全村人都喜欢就能说明人好吗？还要看喜欢他、讨厌他的分别是什么人吧。",
+      "terms": [
+        "乡邻",
+        "评价",
+        "好人",
+        "坏人"
+      ]
+    },
+    {
+      "id": "054",
+      "type": "primary",
+      "key": "S04",
+      "focus": "该跟人聊的时候错过了，不该说的时候却说多了，怎么把握交流对象？",
+      "terms": [
+        "说话",
+        "对象",
+        "错过",
+        "失言"
+      ]
+    },
+    {
+      "id": "055",
+      "type": "primary",
+      "key": "S05",
+      "focus": "去外地先打听当地风俗，到别人家做客先问有什么忌讳。",
+      "terms": [
+        "做客",
+        "风俗",
+        "忌讳",
+        "打听"
+      ]
+    },
+    {
+      "id": "056",
+      "type": "primary",
+      "key": "S06",
+      "focus": "古人想象的理想社会，有老人安享晚年，有年轻人能发挥本事，还有困苦的人有人照顾。",
+      "terms": [
+        "大同",
+        "养老",
+        "幼儿",
+        "弱者"
+      ]
+    },
+    {
+      "id": "057",
+      "type": "primary",
+      "key": "S07",
+      "focus": "想看看古代碰上灾荒，有没有把发放财物、减税和放宽刑罚一起列出来的办法。",
+      "terms": [
+        "救灾",
+        "减税",
+        "缓刑",
+        "赈济"
+      ]
+    },
+    {
+      "id": "058",
+      "type": "primary",
+      "key": "S08",
+      "focus": "老百姓在学校里议论施政，有人提议拆了它，执政者却说应该从批评里学习。",
+      "terms": [
+        "学校",
+        "议论",
+        "批评",
+        "执政"
+      ]
+    },
+    {
+      "id": "059",
+      "type": "primary",
+      "key": "S09",
+      "focus": "小偷进果园拿几个桃李人人指责，换成大国攻打别国怎么反而受夸奖？",
+      "terms": [
+        "偷窃",
+        "桃李",
+        "攻打",
+        "双重标准"
+      ]
+    },
+    {
+      "id": "060",
+      "type": "primary",
+      "key": "S10",
+      "focus": "我和弟弟关起门来常吵架，有外人欺负我们时又能一起抵挡。",
+      "terms": [
+        "兄弟",
+        "争吵",
+        "外敌",
+        "联手"
+      ]
+    },
+    {
+      "id": "061",
+      "type": "primary",
+      "key": "P01",
+      "focus": "秋天的夜雨涨满池塘，归期还定不下来，只好想象日后两人一起剪烛芯再聊今夜。",
+      "terms": [
+        "秋雨",
+        "池塘",
+        "归期",
+        "剪烛"
+      ]
+    },
+    {
+      "id": "062",
+      "type": "primary",
+      "key": "P02",
+      "focus": "春天傍晚下起急雨，潮水上涨，荒僻的渡口只剩一条船横在那儿。",
+      "terms": [
+        "春潮",
+        "暮雨",
+        "渡口",
+        "横船"
+      ]
+    },
+    {
+      "id": "063",
+      "type": "primary",
+      "key": "P03",
+      "focus": "荷叶才冒出一个小尖，一只蜻蜓已经落在上面，想找这幅初夏小景。",
+      "terms": [
+        "荷叶",
+        "蜻蜓",
+        "初夏"
+      ]
+    },
+    {
+      "id": "064",
+      "type": "primary",
+      "key": "P04",
+      "focus": "四周连鸟和脚印都没有，雪天江面上只见一个披蓑衣的老人坐船钓鱼。",
+      "terms": [
+        "大雪",
+        "渔翁",
+        "独自",
+        "垂钓"
+      ]
+    },
+    {
+      "id": "065",
+      "type": "primary",
+      "key": "P05",
+      "focus": "一个姑娘秋夜拿小扇子扑萤火虫，坐在台阶上望着牛郎织女。",
+      "terms": [
+        "秋夜",
+        "扇子",
+        "萤火虫",
+        "织女"
+      ]
+    },
+    {
+      "id": "066",
+      "type": "primary",
+      "key": "P06",
+      "focus": "有些帮助像春天的雨，跟着风趁夜里悄悄落下，滋养万物也没人察觉。",
+      "terms": [
+        "春雨",
+        "夜晚",
+        "滋润",
+        "无声"
+      ]
+    },
+    {
+      "id": "067",
+      "type": "primary",
+      "key": "P07",
+      "focus": "山里只听得到说话声却看不见人，夕阳透进树林照亮了苔藓。",
+      "terms": [
+        "人声",
+        "树林",
+        "夕阳",
+        "青苔"
+      ]
+    },
+    {
+      "id": "068",
+      "type": "primary",
+      "key": "P08",
+      "focus": "诗人从竹林里的喧闹猜到洗衣姑娘回来了，从荷叶晃动猜到有渔船经过。",
+      "terms": [
+        "竹林",
+        "洗衣",
+        "荷叶",
+        "渔船"
+      ]
+    },
+    {
+      "id": "069",
+      "type": "primary",
+      "key": "P09",
+      "focus": "她赶走枝头唱歌的黄莺，原来是怕在梦里还没走到边塞就被吵醒。",
+      "terms": [
+        "黄莺",
+        "啼叫",
+        "梦醒",
+        "边塞"
+      ]
+    },
+    {
+      "id": "070",
+      "type": "primary",
+      "key": "P10",
+      "focus": "漂泊了很久，觉得自己就像广阔天地间孤零零的一只水鸟。",
+      "terms": [
+        "漂泊",
+        "孤独",
+        "沙鸥",
+        "天地"
+      ]
+    },
+    {
+      "id": "071",
+      "type": "primary",
+      "key": "P11",
+      "focus": "想找一段把琵琶声写得像大大小小的珍珠掉在盘子里的诗。",
+      "terms": [
+        "琵琶",
+        "弹奏",
+        "珍珠",
+        "玉盘"
+      ]
+    },
+    {
+      "id": "072",
+      "type": "primary",
+      "key": "P12",
+      "focus": "去老朋友的农家喝酒聊天，走时约好等重阳再来赏菊。",
+      "terms": [
+        "老友",
+        "农家",
+        "重阳",
+        "菊花"
+      ]
+    },
+    {
+      "id": "073",
+      "type": "primary",
+      "key": "P13",
+      "focus": "战乱已经持续几个月，家里来的一封平安信比什么都值钱。",
+      "terms": [
+        "战乱",
+        "家信",
+        "珍贵"
+      ]
+    },
+    {
+      "id": "074",
+      "type": "primary",
+      "key": "P14",
+      "focus": "年纪大了回到故乡，孩子们都把我当外地来的客人，笑着问我从哪儿来。",
+      "terms": [
+        "回乡",
+        "孩子",
+        "陌生人",
+        "客人"
+      ]
+    },
+    {
+      "id": "075",
+      "type": "primary",
+      "key": "P15",
+      "focus": "多年后又梦见过世的妻子坐在窗边梳头，两个人对着流泪，谁也说不出话来。",
+      "terms": [
+        "悼亡",
+        "梦境",
+        "梳妆",
+        "眼泪"
+      ]
+    },
+    {
+      "id": "076",
+      "type": "primary",
+      "key": "P16",
+      "focus": "读书得不断补充新东西，就像池塘能这么清澈，是因为一直有新水流进来。",
+      "terms": [
+        "读书",
+        "池塘",
+        "清澈",
+        "水源"
+      ]
+    },
+    {
+      "id": "077",
+      "type": "primary",
+      "key": "P17",
+      "focus": "穿双草鞋、拄根竹棍，在雨里慢慢走，心里反而比骑着马还自在。",
+      "terms": [
+        "草鞋",
+        "竹杖",
+        "下雨",
+        "从容"
+      ]
+    },
+    {
+      "id": "078",
+      "type": "primary",
+      "key": "P18",
+      "focus": "天快黑了，村里的老爷爷拄着拐杖站在柴门口，等放牧的孩子回来。",
+      "terms": [
+        "夕阳",
+        "老人",
+        "牧童",
+        "等候"
+      ]
+    },
+    {
+      "id": "079",
+      "type": "paraphrase",
+      "key": "I01",
+      "focus": "看着牲畜傍晚都下山了，我惦记的那个在外当差的人却还没有归期。",
+      "terms": [
+        "日落",
+        "牲畜",
+        "当差",
+        "思念"
+      ]
+    },
+    {
+      "id": "080",
+      "type": "paraphrase",
+      "key": "I02",
+      "focus": "普通的一根小草，因为送礼的人是喜欢的人，就觉得特别珍贵，哪首诗有这种感觉？",
+      "terms": [
+        "野草",
+        "礼物",
+        "爱人",
+        "珍贵"
+      ]
+    },
+    {
+      "id": "081",
+      "type": "paraphrase",
+      "key": "A02",
+      "focus": "打井差一点才到地下水就放弃，之前的辛苦全白费了。",
+      "terms": [
+        "打井",
+        "出水",
+        "放弃"
+      ]
+    },
+    {
+      "id": "082",
+      "type": "paraphrase",
+      "key": "A04",
+      "focus": "蚕丝放进蓝色或黄色的染料就跟着换颜色，周围的人对我也有这种作用吗？",
+      "terms": [
+        "蚕丝",
+        "染料",
+        "变色",
+        "熏陶"
+      ]
+    },
+    {
+      "id": "083",
+      "type": "paraphrase",
+      "key": "L01",
+      "focus": "上课做学生才知道自己懂得少，站上讲台才知道自己哪里卡住了。",
+      "terms": [
+        "学生",
+        "老师",
+        "欠缺",
+        "难处"
+      ]
+    },
+    {
+      "id": "084",
+      "type": "paraphrase",
+      "key": "L04",
+      "focus": "一起跟高手学下棋，其中一个学生却惦记着天上要飞来的大雁，所以进步慢。",
+      "terms": [
+        "下棋",
+        "大雁",
+        "走神",
+        "老师"
+      ]
+    },
+    {
+      "id": "085",
+      "type": "paraphrase",
+      "key": "R01",
+      "focus": "一个人待着时乱来，见到有德行的人才开始装出好样子，这也叫诚实吗？",
+      "terms": [
+        "独自",
+        "作假",
+        "遮掩",
+        "诚实"
+      ]
+    },
+    {
+      "id": "086",
+      "type": "paraphrase",
+      "key": "R02",
+      "focus": "神游的时候，眼睛耳朵都像关了，连嘴里吃的东西是什么味都不知道。",
+      "terms": [
+        "分心",
+        "视听",
+        "饮食",
+        "味道"
+      ]
+    },
+    {
+      "id": "087",
+      "type": "paraphrase",
+      "key": "N01",
+      "focus": "原来一群人一起吹奏能蒙混过去，新君一个个听就吓跑了谁？",
+      "terms": [
+        "吹竽",
+        "新君",
+        "单独",
+        "冒充"
+      ]
+    },
+    {
+      "id": "088",
+      "type": "paraphrase",
+      "key": "N03",
+      "focus": "打完仗找不到回去的方向，将领放了一匹有经验的马在前面领路。",
+      "terms": [
+        "归途",
+        "失路",
+        "识途",
+        "马匹"
+      ]
+    },
+    {
+      "id": "089",
+      "type": "paraphrase",
+      "key": "S01",
+      "focus": "记得双亲的岁数，一面为他们长寿欣喜，一面又为岁月流逝害怕。",
+      "terms": [
+        "双亲",
+        "岁数",
+        "喜悦",
+        "害怕"
+      ]
+    },
+    {
+      "id": "090",
+      "type": "paraphrase",
+      "key": "S05",
+      "focus": "到了陌生地方要先了解规矩，跨进人家门前还得问有哪些话不能说。",
+      "terms": [
+        "异乡",
+        "规矩",
+        "禁忌",
+        "拜访"
+      ]
+    },
+    {
+      "id": "091",
+      "type": "paraphrase",
+      "key": "P02",
+      "focus": "水势在雨中猛涨，天将黑时河边只剩下一艘无人管的小舟横着。",
+      "terms": [
+        "傍晚",
+        "涨水",
+        "河岸",
+        "小舟"
+      ]
+    },
+    {
+      "id": "092",
+      "type": "paraphrase",
+      "key": "P05",
+      "focus": "凉凉的夜里有个女孩扑着飞舞的小虫，累了就在阶前仰望银河两岸那对星星。",
+      "terms": [
+        "流萤",
+        "夜凉",
+        "台阶",
+        "星河"
+      ]
+    },
+    {
+      "id": "093",
+      "type": "paraphrase",
+      "key": "P07",
+      "focus": "林间有人讲话却找不见身影，落日的余光正好照在深处的绿苔上。",
+      "terms": [
+        "回声",
+        "山林",
+        "斜阳",
+        "苔藓"
+      ]
+    },
+    {
+      "id": "094",
+      "type": "paraphrase",
+      "key": "P12",
+      "focus": "乡下赴宴，边喝边聊庄稼，约定九月初九再回去看花。",
+      "terms": [
+        "田园",
+        "饮酒",
+        "九月",
+        "赏菊"
+      ]
+    },
+    {
+      "id": "095",
+      "type": "paraphrase",
+      "key": "P13",
+      "focus": "兵荒马乱之际，能收到亲人的一封来信，拿再多黄金我都不换。",
+      "terms": [
+        "战争",
+        "书信",
+        "家人",
+        "黄金"
+      ]
+    },
+    {
+      "id": "096",
+      "type": "paraphrase",
+      "key": "P16",
+      "focus": "为什么一方水那么干净？上游始终有水补进来。这首谈求知的诗怎么写的？",
+      "terms": [
+        "求知",
+        "水塘",
+        "上游",
+        "流水"
+      ]
+    },
+    {
+      "id": "097",
+      "type": "contrast",
+      "key": "I03",
+      "focus": "天上还有星星，妻子催丈夫起床去打野鸭，丈夫还嫌太早，鸡都叫了吧？",
+      "terms": [
+        "鸡鸣",
+        "夫妻",
+        "星光",
+        "野鸭"
+      ],
+      "negative": "I05"
+    },
+    {
+      "id": "098",
+      "type": "contrast",
+      "key": "I05",
+      "focus": "听到鸡叫才觉出天色反常，雨下得昏天黑地，见到意中人却很高兴。",
+      "terms": [
+        "鸡叫",
+        "风雨",
+        "相见",
+        "高兴"
+      ],
+      "negative": "I03"
+    },
+    {
+      "id": "099",
+      "type": "contrast",
+      "key": "A02",
+      "focus": "花了大力气去挖，眼看就要成功，却在清泉冒出来前把井废掉了。",
+      "terms": [
+        "放弃",
+        "深井",
+        "清泉"
+      ],
+      "negative": "A07"
+    },
+    {
+      "id": "100",
+      "type": "contrast",
+      "key": "A07",
+      "focus": "差最后一点就成了，关键是自己还愿不愿意再往小山上加一筐土。",
+      "terms": [
+        "放弃",
+        "最后",
+        "山丘",
+        "一筐土"
+      ],
+      "negative": "A02"
+    },
+    {
+      "id": "101",
+      "type": "contrast",
+      "key": "A04",
+      "focus": "同样是外界改变本色，我要找染坊里拿丝线反复浸染的那个例子。",
+      "terms": [
+        "环境",
+        "变色",
+        "丝线",
+        "浸染"
+      ],
+      "negative": "A06"
+    },
+    {
+      "id": "102",
+      "type": "contrast",
+      "key": "A06",
+      "focus": "想找用两样东西说明环境能改变本色的例子，一个是草，一个是沙。",
+      "terms": [
+        "环境",
+        "变色",
+        "蓬草",
+        "沙子"
+      ],
+      "negative": "A04"
+    },
+    {
+      "id": "103",
+      "type": "contrast",
+      "key": "L01",
+      "focus": "老师自己会碰到什么困难，要真正教过一遍才知道，和学生发现不足是成对说的。",
+      "terms": [
+        "老师",
+        "教课",
+        "困难",
+        "学生"
+      ],
+      "negative": "L03"
+    },
+    {
+      "id": "104",
+      "type": "contrast",
+      "key": "L03",
+      "focus": "想看古人怎么教老师回答学生，里面把不同的提问比成轻轻重重地敲钟。",
+      "terms": [
+        "老师",
+        "学生",
+        "回答",
+        "钟声"
+      ],
+      "negative": "L01"
+    },
+    {
+      "id": "105",
+      "type": "contrast",
+      "key": "P02",
+      "focus": "天气不好，只有一条船漂在渡船处，晚春水流湍急，周围一个人都没有。",
+      "terms": [
+        "小船",
+        "春雨",
+        "急流",
+        "无人"
+      ],
+      "negative": "P04"
+    },
+    {
+      "id": "106",
+      "type": "contrast",
+      "key": "P04",
+      "focus": "孤零零一条船，四周都看不到人影，偏有个老头冒着雪把鱼竿伸进江里。",
+      "terms": [
+        "小船",
+        "老人",
+        "大雪",
+        "鱼竿"
+      ],
+      "negative": "P02"
+    },
+    {
+      "id": "107",
+      "type": "contrast",
+      "key": "P08",
+      "focus": "我记得荷叶在动，原来是船顺流而下，旁边竹丛还传来一群人说笑的声音。",
+      "terms": [
+        "荷叶",
+        "竹子",
+        "渔舟",
+        "说笑"
+      ],
+      "negative": "P03"
+    },
+    {
+      "id": "108",
+      "type": "contrast",
+      "key": "P03",
+      "focus": "我记得刚长出的荷叶上停了一只小昆虫，画面里还有泉水和树荫。",
+      "terms": [
+        "荷叶",
+        "蜻蜓",
+        "泉水",
+        "树荫"
+      ],
+      "negative": "P08"
+    },
+    {
+      "id": "109",
+      "type": "literal",
+      "key": "I03",
+      "focus": "请找到下列原文出处。女曰鸡鸣，士曰昧旦",
+      "terms": [
+        "女曰鸡鸣",
+        "士曰昧旦"
+      ]
+    },
+    {
+      "id": "110",
+      "type": "literal",
+      "key": "I07",
+      "focus": "请找到下列原文出处。既取我子，无毁我室",
+      "terms": [
+        "既取我子",
+        "无毁我室"
+      ]
+    },
+    {
+      "id": "111",
+      "type": "literal",
+      "key": "A05",
+      "focus": "请找到下列原文出处。行远必自迩，登高必自卑",
+      "terms": [
+        "行远必自迩",
+        "登高必自卑"
+      ]
+    },
+    {
+      "id": "112",
+      "type": "literal",
+      "key": "A08",
+      "focus": "请找到下列原文出处。惟木从绳则正，后从谏则圣",
+      "terms": [
+        "惟木从绳则正",
+        "后从谏则圣"
+      ]
+    },
+    {
+      "id": "113",
+      "type": "literal",
+      "key": "L03",
+      "focus": "请找到下列原文出处。善待问者如撞钟，叩之以小者则小鸣",
+      "terms": [
+        "善待问者如撞钟",
+        "叩之以小者则小鸣"
+      ]
+    },
+    {
+      "id": "114",
+      "type": "literal",
+      "key": "L10",
+      "focus": "请找到下列原文出处。假舆马者，非利足也",
+      "terms": [
+        "假舆马者",
+        "非利足也"
+      ]
+    },
+    {
+      "id": "115",
+      "type": "literal",
+      "key": "R04",
+      "focus": "请找到下列原文出处。不怨胜己者，反求诸己而已矣",
+      "terms": [
+        "不怨胜己者",
+        "反求诸己而已矣"
+      ]
+    },
+    {
+      "id": "116",
+      "type": "literal",
+      "key": "R09",
+      "focus": "请找到下列原文出处。山下有泽，君子以惩忿窒欲",
+      "terms": [
+        "山下有泽",
+        "君子以惩忿窒欲"
+      ]
+    },
+    {
+      "id": "117",
+      "type": "literal",
+      "key": "N05",
+      "focus": "请找到下列原文出处。予助苗长矣，苗则槁矣",
+      "terms": [
+        "予助苗长矣",
+        "苗则槁矣"
+      ]
+    },
+    {
+      "id": "118",
+      "type": "literal",
+      "key": "N10",
+      "focus": "请找到下列原文出处。子墨子解带为城，以牒为械",
+      "terms": [
+        "子墨子解带为城",
+        "以牒为械"
+      ]
+    },
+    {
+      "id": "119",
+      "type": "literal",
+      "key": "S05",
+      "focus": "请找到下列原文出处。入国而问俗，入门而问讳",
+      "terms": [
+        "入国而问俗",
+        "入门而问讳"
+      ]
+    },
+    {
+      "id": "120",
+      "type": "literal",
+      "key": "S07",
+      "focus": "请找到下列原文出处。以荒政十有二聚万民，二曰薄征",
+      "terms": [
+        "以荒政十有二聚万民",
+        "二曰薄征"
+      ]
+    },
+    {
+      "id": "121",
+      "type": "literal",
+      "key": "P02",
+      "focus": "请找到下列原文出处。春潮帶雨晚來急，野渡無人舟自橫",
+      "terms": [
+        "春潮帶雨晚來急",
+        "野渡無人舟自橫"
+      ]
+    },
+    {
+      "id": "122",
+      "type": "literal",
+      "key": "P09",
+      "focus": "请找到下列原文出处。啼時驚妾夢，不得到遼西",
+      "terms": [
+        "啼時驚妾夢",
+        "不得到遼西"
+      ]
+    },
+    {
+      "id": "123",
+      "type": "literal",
+      "key": "P11",
+      "focus": "请找到下列原文出处。嘈嘈切切錯雜彈，大珠小珠落玉盤",
+      "terms": [
+        "嘈嘈切切錯雜彈",
+        "大珠小珠落玉盤"
+      ]
+    },
+    {
+      "id": "124",
+      "type": "literal",
+      "key": "P16",
+      "focus": "请找到下列原文出处。問渠那得清如許，爲有源頭活水來",
+      "terms": [
+        "問渠那得清如許",
+        "爲有源頭活水來"
+      ]
+    }
+  ]
+}
