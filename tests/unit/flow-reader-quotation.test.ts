@@ -57,18 +57,31 @@ test.each([seed, '「' + seed + '」', '学而不思则罔，思而不学则殆�
 });
 
 test.each([
-  ['「學而不思則罔」的下句呢？', '思而不学，则殆。', false],
-  ['请问，姑苏城外寒山寺，下一句是什么？', '夜半鐘聲到客船。', true],
-  ['請問“野曠天低樹”的下一句怎麼寫？', '江清月近人。', true],
-  ['春眠不觉晓 下半句', '處處聞啼鳥。', true],
-] as const)('a literal continuation request %s starts at the verified next line', async (input, expected, poetry) => {
+  ['「學而不思則罔」的下句呢？', '思而不学，则殆。', false, false],
+  ['请问，姑苏城外寒山寺，下一句是什么？', '夜半鐘聲到客船。', true, false],
+  ['請問“野曠天低樹”的下一句怎麼寫？', '江清月近人。', true, false],
+  ['春眠不觉晓 下半句', '處處聞啼鳥。', true, false],
+  ['「思而不學則殆」的上一句呢？', '学而不思，则罔；', false, true],
+  ['达则兼善天下上半句', '穷则独善其身，', false, true],
+  ['“清泉石上流”前一句是什么', '明月松間照，', true, true],
+  ['請問，江清月近人的上句怎麼寫？', '野曠天低樹，', true, true],
+  ['夜半钟声到客船，上一句是？', '姑蘇城外寒山寺，', true, true],
+] as const)('a literal neighbour request %s starts at the verified line', async (input, expected, poetry, previous) => {
   const events: FlowEvent[] = [], observer = jest.fn();
   jest.mocked(flowJson).mockImplementationOnce(async (_, prompt) => {
     if (events[0]?.type !== 'head') throw new Error('Missing head');
     const frame = events[0].chain.frames[0]!;
     expect(frame.fullText.slice(frame.quoteStart, frame.quoteEnd)).toBe(expected);
     expect(frame).toMatchObject({ quote: expected, ready: false, meaning: '', reflection: '' });
-    expect(frame.quoteStart).toBe(observer.mock.calls[0]![0].seedQuote.end);
+    const { seedQuote, focus } = observer.mock.calls[0]![0];
+    if (previous) {
+      expect(frame.quoteEnd).toBe(seedQuote.start);
+      expect(focus).toContain('要找的上句');
+      expect(focus).toContain('与下一句');
+    } else {
+      expect(frame.quoteStart).toBe(seedQuote.end);
+      expect(focus).toContain('要找的下句');
+    }
     expect(prompt).toMatchObject({ seed: input, candidates: [{ sourceId: frame.sourceId, text: expect.stringContaining(expected) }] });
     return { frames: [{ sourceId: frame.sourceId, quote: expected, meaning: '', reflection: '顺着前句，换个角度读下去。', relevance: .99, anchors: [] }] };
   });
@@ -82,6 +95,8 @@ test.each([
 });
 
 test.each([
+  '「春眠不觉晓」的上一句是什么？', '「清泉石上流」上句是什么意思？', '「处处闻啼鸟」上一句与「花落知多少」的关系',
+  '「清泉石上流」的上一句是什么？还有别篇吗？', '「学而不思则罔」的上句', '「学而时习之」上一句', '「处处闻啼鸟」\n上句',
   '「学而不思则罔」的下句对我有什么启发？', '如何看待「学而不思则罔」下一句？',
   '「学而不思则罔」的下句是什么，能比较别篇吗？', '「己所不欲，勿施于人」下一句是什么？',
   '「学而不思则罔」和「思而不学则殆」的下一句是什么？', '「疑是地上霜」下半句是什么？',
@@ -96,6 +111,7 @@ test.each([
 
 test('a next-line request cannot enable a missing poetry pack', async () => {
   const core = await resolveContentScope();
+  expect((await readerQuotation('夜半钟声到客船，上一句', core)).adjacent).toBeUndefined();
   expect((await readerQuotation('姑苏城外寒山寺，下一句', core)).adjacent).toBeUndefined();
   expect(await readerQuotation('春眠不觉晓下一句', { ...core, unavailable: ['poetry'] })).toEqual({});
 });

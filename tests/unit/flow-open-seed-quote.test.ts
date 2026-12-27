@@ -46,6 +46,21 @@ test('recognizes only a single complete Han quotation and refuses malformed requ
   }
 });
 
+test.each([
+  ['甲曰：“穷则独善其身。”乙曰：“达则兼善天下。”', '上一句'],
+  ['有人问，达则兼善天下。', '上句'],
+  ['穷则独善其身。达则兼善天下。', '前一句'],
+  ['穷则独善其身，\n达则兼善天下。', '上半句'],
+  ['穷则独善其身；达则兼善天下。', '上半句'],
+  ['一言，二言，达则兼善天下。', '上一句'],
+  ['穷则独善其身，达则兼善天下。穷则独善其身，达则兼善天下。', '上一句'],
+])('previous lookup does not cross boundaries or resolve ambiguous %s for %s', async (text, question) => {
+  jest.mocked(corpus.flowCorpus).mockResolvedValue([row('core-previous', text)]);
+  const result = await readerQuotation('「达则兼善天下」的' + question, await resolveContentScope());
+  expect(result.adjacent).toBeUndefined();
+  expect(result.direct).toBeUndefined();
+});
+
 test('resolves canonical UTF-16 positions and keeps the original in one bounded window', async () => {
   const text = '𠮷。' + '之前。'.repeat(200) + canonical + '所问原文。' + '之后。'.repeat(200);
   const anchor = row('core-anchor', text);

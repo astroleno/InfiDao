@@ -572,9 +572,13 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
       } else if (direct) {
         const { passage, quoteStart, quote } = direct;
         head = frameFrom(passage, quote, '', 1, undefined, quoteStart);
-        focus = opening?.adjacent
-          ? '读者要找的下句已在《' + passage.workTitle + '》原文中定位。先读这一句，解释它与上一句在用字、情景或意思上怎样相接。'
-          : '从《' + passage.workTitle + '》的原句出发，读清其中的用字、意象或转折，不代读者设定处境。';
+        if (opening?.adjacent) {
+          const previous = quoteStart < direct.range.start;
+          focus = '读者要找的' + (previous ? '上句' : '下句') + '已在《' + passage.workTitle +
+            '》原文中定位。先读这一句，解释它与' + (previous ? '下一句' : '上一句') + '在用字、情景或意思上怎样相接。';
+        } else {
+          focus = '从《' + passage.workTitle + '》的原句出发，读清其中的用字、意象或转折，不代读者设定处境。';
+        }
         terms = Array.from(quote.matchAll(/\p{Script=Han}{2,20}/gu), match => match[0]).slice(0, 5);
         if (!terms.length) terms = [Array.from(quotationKey(quote)).slice(0, 10).join('')];
       } else if (pair) {

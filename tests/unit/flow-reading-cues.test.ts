@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { readingCues, cueStrength } from '@/lib/content/reading-cues';
+import { compactCandidates } from '@/lib/flow/context';
 import { candidatesFor } from '@/lib/flow/candidates';
 import { resetContentStore, searchPoetry } from '@/lib/content/store';
 
@@ -34,6 +35,23 @@ test('a colloquial question can suggest a comparison without replacing a pinned 
   expect((await candidatesFor(terms, '', new Set([carving!.id]))).map(r => r.id)).not.toContain(carving!.id);
   const pinned = 'rysxguji-lunyu-1-1';
   expect((await candidatesFor(terms, '', new Set(), pinned))[0]?.id).toBe(pinned);
+});
+
+test.each([
+  ['学习', '思考', '学而不思，则罔'],
+  ['只读书', '不动脑', '学而不思，则罔'],
+  ['生命', '正义', '舍生而取义'],
+  ['性命', '道义', '舍生而取义'],
+  ['重任', '苦难', '天将降大任'],
+  ['重担', '磨炼', '天将降大任'],
+  ['堆土', '风雨', '积土成山'],
+  ['站得高', '看得远', '登高而招'],
+])('two concrete clues %s and %s retain the original in a compact reading window', async (a, b, original) => {
+  const terms = [a, b];
+  const rows = await candidatesFor(terms, '', new Set());
+  const { input } = compactCandidates(rows, terms);
+  expect(input.slice(0, 6).some(row => row.text.includes(original))).toBe(true);
+  expect(readingCues([a, a], '', 'core')).toEqual([]);
 });
 
 const withPoetry = process.getBuiltinModule?.('node:sqlite') ? describe : describe.skip;

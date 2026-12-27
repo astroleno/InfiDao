@@ -121,23 +121,41 @@ function readingLine({ passage, range }: OpenSeedQuote) {
   });
 }
 
-// Recognize requests for the literal next line only. A comparison, a
-// question about its meaning or additional context still needs a planner.
-function nextLineRequest(text: string) {
+// Recognize requests for literal neighbours only. A comparison, a
+// question about meaning or additional context still needs a planner.
+function adjacentLineRequest(text: string) {
   if (lineBreak.test(text)) return;
-  const request = /^(?:[请請][问問][，,]?)?(.+?)[，,。；;：:]?的?(下一句|下句|[后後]一句|下半句)(?:是什[么麼]|是哪一句|怎[么麼][写寫说說接]|是|呢)?[。？！?!.]*$/u
-    .exec(text.replace(/[\p{Zs}\t]/gu, ''));
-  if (!request) return;
-  const fragment = request[1]!;
+  const compact = text.replace(/[\p{Zs}\t]/gu, '').replace(/^[请請][问問][，,]?/u, '');
+  const request = /[，,。；;：:]?的?(下一句|下句|[后後]一句|下半句|上一句|上句|前一句|上半句)(?:是什[么麼]|是哪一句|怎[么麼][写寫说說接]|是|呢)?[。？！?!.]*$/u.exec(compact);
+  if (!request || !request.index) return;
+  // The entire remaining prefix must itself resolve to one original.
+  const fragment = compact.slice(0, request.index);
   const cue = fragment.match(quotation)?.[0] === fragment ? explicitOpenQuotation(fragment)
     : /^[\p{Script=Han}，。！？；：、,.!?;:]+$/u.test(fragment) ? quotationCue(fragment) : undefined;
-  return cue && { cue, half: request[2] === '下半句' };
+  return cue && { cue, half: request[1]!.endsWith('半句'), previous: /^[上前]/u.test(request[1]!) };
+}
+
+function previousLine(hit: OpenSeedQuote, half: boolean): ReaderLine | undefined {
+  // Work back from the unique, bounded occurrence in this same edition.
+  // Never step past a speaker change, newline or an intervening quotation.
+  const before = hit.passage.text.slice(0, hit.range.start).replace(/[\p{Zs}\t]+$/u, '');
+  // Stay within one sentence. Only a comma can join two half-lines.
+  // Parallel prose may have one internal comma before its semicolon,
+  // e.g. 学而不思，则罔； followed by 思而不学，则殆。
+  const semicolon = /[；;]$/u.test(before);
+  if (semicolon && (half || hit.passage.work)) return;
+  const previous = semicolon
+    ? /(?:^|[。！？；;?!“「『\r\n\u2028\u2029])([\p{Script=Han}、]{2,20}(?:[，,][\p{Script=Han}、]{1,16})?[；;])$/u
+    : /(?:^|[。！？；;?!“「『\r\n\u2028\u2029])([\p{Script=Han}、]{2,20}[，,])$/u;
+  const quote = previous.exec(before)?.[1];
+  if (!quote || /[曰云問问答]/u.test(quote + hit.passage.text.slice(hit.range.start, hit.range.end))) return;
+  return { ...hit, quote, quoteStart: before.length - quote.length };
 }
 
 function nextLine(hit: OpenSeedQuote, half: boolean): ReaderLine | undefined {
   const { passage, range } = hit;
   const end = passage.text[range.end - 1]!;
-  if (!(half ? /[，；,;]/u : /[，；,;。！？?!]/u).test(end)) return;
+  if (!(half ? /[，,]/u : /[，；,;。！？?!]/u).test(end)) return;
   // Stay in this passage and sentence structure. Do not follow a closing
   // quotation into another speaker, join paragraphs or infer missing words.
   const tail = passage.text.slice(range.end);
@@ -149,18 +167,19 @@ function nextLine(hit: OpenSeedQuote, half: boolean): ReaderLine | undefined {
 }
 
 // A verified head is possible only for a complete original or an
-// unambiguous request for the literal line immediately following it.
+// unambiguous request for the line immediately before or after it.
 export async function readerQuotation(seed: string, scope: ContentScope): Promise<ReaderQuotation> {
   if (seed.length > 120 || scope.unavailable.length) return {};
   const text = seed.trim();
-  const next = nextLineRequest(text);
+  const request = adjacentLineRequest(text);
   const quoted = explicitOpenQuotation(text);
   const whole = !quoted || text.match(quotation)?.[0] === text;
-  const cue = next?.cue ?? quoted ?? (/^[\p{Script=Han}，。！？；：、,.!?;:\p{Z}\t]+$/u.test(text) ? quotationCue(text) : undefined);
+  const cue = request?.cue ?? quoted ?? (/^[\p{Script=Han}，。！？；：、,.!?;:\p{Z}\t]+$/u.test(text) ? quotationCue(text) : undefined);
   if (!cue) return {};
   const result = await resolveCue(cue, scope);
-  if (next) {
-    const adjacent = 'hit' in result && nextLine(result.hit, next.half);
+  if (request) {
+    const readLine = request.previous ? previousLine : nextLine;
+    const adjacent = 'hit' in result && readLine(result.hit, request.half);
     return adjacent ? { adjacent } : { resolution: result };
   }
   if ('hit' in result) return whole ? {
