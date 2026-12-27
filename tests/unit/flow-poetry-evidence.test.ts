@@ -1,10 +1,16 @@
 /** @jest-environment node */
+import { poetryNouns } from '@/lib/content/poetry-cues';
 import { poetryEvidence } from '@/lib/content/poetry-evidence';
 import { readingCues } from '@/lib/content/reading-cues';
 import type { ContentDatabase } from '@/lib/content/sqlite';
 import { resetContentStore, searchPoetry } from '@/lib/content/store';
 
 const images = (terms: string[], focus = '') => readingCues(terms, focus, 'poetry');
+
+test('a classifier must follow a numeral before an isolated noun is expanded', () => {
+  expect(poetryNouns('阵雨 对门 把门 扇门 头牛')).toBe('阵雨 对门 把门 扇门 头牛');
+  expect(poetryNouns('一阵雨 一扇门 两头牛')).toBe('下雨 门户 黄牛');
+});
 
 test('counts distinct objects across terms before secondary details of a long first term', () => {
   const plan = images(['一把扇', '一只鹤', '一壶茶']);
@@ -54,6 +60,16 @@ test('posting lookup bounds both overflow and extra reads, and keeps cached IDs 
     expect(query).toMatch(/^body : /);
     expect(limit).toBeLessThanOrEqual(33);
   }
+});
+
+test('overflow cannot erase verified evidence in a passage already read by ordinary search', () => {
+  const shard = postings(48);
+  shard.all.mockImplementationOnce(() => [{ rowid: 47 }]);
+  const plan = poetryEvidence([shard.db], [['竹林'], ['雨', '夜雨']], 1000)!;
+  expect(plan.extra(0, new Set())).toEqual([]);
+  expect(plan.strength(0, 47, '竹林深处听夜雨')).toBeGreaterThan(0);
+  expect(plan.strength(0, 47, '竹林深处闻鹧鸪')).toBe(0);
+  expect(shard.get).not.toHaveBeenCalled();
 });
 
 const withPoetry = process.getBuiltinModule?.('node:sqlite') ? describe : describe.skip;

@@ -38,14 +38,15 @@ export function poetryEvidence(databases: ContentDatabase[], clues: string[][], 
     let index = indexes.get(db);
     if (!index) { index = prepare(db); indexes.set(db, index); }
     const masks = new Map<number, number>();
+    let saturated = false;
     for (const [i, keys] of groups.entries()) {
       const ids = posting(index, keys);
-      if (ids.length > maxPostingRows) { frequencies[i] = total; continue; }
+      if (ids.length > maxPostingRows) { saturated = true; frequencies[i] = total; continue; }
       frequencies[i]! += ids.length;
       for (const id of ids) masks.set(id, (masks.get(id) ?? 0) | (1 << i));
     }
     const rows = [...masks].filter(([, mask]) => mask & (mask - 1));
-    return { index, rows, matches: new Set(rows.map(([id]) => id)) };
+    return { index, rows, saturated, matches: new Set(rows.map(([id]) => id)) };
   });
   // Saturate at one for images in fewer than 1/128 of passages.
   // Using a conservative upper bound for overflow cannot make an image rarer.
@@ -56,10 +57,16 @@ export function poetryEvidence(databases: ContentDatabase[], clues: string[][], 
     extra(shard: number, seen: Set<number>) {
       const { index, rows } = shards[shard]!;
       return rows.sort((a, b) => scores[b[1]]! - scores[a[1]]!).filter(([id]) => !seen.has(id))
-        .slice(0, maxExtraRows).flatMap(([id]) => index.read.get(id) ?? []);
+        .slice(0, maxExtraRows).flatMap(([id]) => {
+          const row = index.read.get(id);
+          return row ? [row] : [];
+        });
     },
     strength(shard: number, id: number, text: string) {
-      if (!shards[shard]!.matches.has(id)) return 0;
+      const { matches, saturated } = shards[shard]!;
+      // Overflow limits *additional reads*. An already decoded broad hit
+      // may still contain both complete expressions in the same couplet.
+      if (!saturated && !matches.has(id)) return 0;
       return nearbyImages(text, groups, weights);
     },
   };
