@@ -1,5 +1,7 @@
 import type { PassageRecord } from '@/types';
 import { linkedPassages } from './reading-links';
+import { orderedDetail } from '@/lib/content/reading-words';
+import { foldReading } from '@/lib/content/reading-forms';
 
 // Modern clues can be separated in the gloss ("奏起乐") or appear in the
 // opposite order in the original ("鹿鸣"). Index only local pairs, never
@@ -18,7 +20,7 @@ function nearbyPairs(text: string) {
 }
 
 const readings = Object.values(linkedPassages).map(([id, quote, meaning]) => ({
-  id: 'rysxguji-' + id, quote, pairs: nearbyPairs(quote + '。' + meaning),
+  id: 'rysxguji-' + id, quote, pairs: nearbyPairs(foldReading(quote + '。' + meaning)),
 }));
 const filler = new Set('之的得了是于在与有而不为以其所能让如何什么自己一个这种可以时候怎样我们你他人也就到从要来去中上下里对这那又会把才都很再没有看见');
 
@@ -27,6 +29,8 @@ const filler = new Set('之的得了是于在与有而不为以其所能让如�
 // variation of the same term is never enough.
 export function glossEvidence(terms: string[], byId: ReadonlyMap<string, PassageRecord>, exclude: ReadonlySet<string>) {
   const clues = terms.slice(0, 8).flatMap(term => {
+    term = foldReading(term.trim());
+    if (orderedDetail(term)) return [];
     const chars = Array.from(term);
     if (chars.length < 2 || chars.length > 8 || !/^\p{Script=Han}+$/u.test(term)) return [];
     const pairs = chars.slice(1).flatMap((right, index) => {

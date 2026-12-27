@@ -54,3 +54,9 @@ test('rival accounts of the last basket survive compaction, exclusion and a pinn
   expect((await candidatesFor(terms, '', hidden)).map(x => x.id)).not.toContain(book.id);
   expect((await candidatesFor(terms, '', hidden, book.id))[0]?.id).toBe(book.id);
 });
+
+test('scatter matching cannot override the direction of a predicate', () => {
+  const index = buildReadingIndex([passage('吾不忍其觳觫，以羊易之。'), passage('朋友信之。')]);
+  expect(nearbyDetails(['以牛代羊', '不忍心'], index, new Set())).toEqual([]);
+  expect(nearbyDetails(['朋友', '不守信用'], index, new Set())).toEqual([]);
+});

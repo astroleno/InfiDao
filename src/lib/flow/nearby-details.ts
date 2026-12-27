@@ -1,6 +1,7 @@
 import type { PassageRecord } from '@/types';
 import type { ReadingIndex } from './reading-index';
 import { foldReading } from '@/lib/content/reading-forms';
+import { orderedDetail } from '@/lib/content/reading-words';
 
 const { concreteTask } = require('../../../shared/content/text.cjs') as { concreteTask(query: string): boolean };
 const grammar = new Set('的了和吗着在于为也有们过就要以他她它这那个很再不无子得一二三多没能上下东西自里问想给像比把将但却因才还该可去些如怎何什么从人时对我只应经让或被事意说到样太跟学找故句文写思表达出处原典描同你');
@@ -14,7 +15,8 @@ export function nearbyDetails(terms: string[], rank: ReadingIndex, exclude: Read
   const atoms = new Map<string, Atom>();
   const words = [...new Set(terms.slice(0, 8).map(t => foldReading(t.trim())))];
   for (const [group, word] of words.entries()) {
-    if (!/^\p{Script=Han}{1,10}$/u.test(word) || words.some(other => other !== word && other.includes(word))) continue;
+    if (!/^\p{Script=Han}{1,10}$/u.test(word) || orderedDetail(word) ||
+        words.some(other => other !== word && other.includes(word))) continue;
     for (const glyph of new Set(word)) {
       if (grammar.has(glyph)) continue;
       const df = rank.frequency(glyph);

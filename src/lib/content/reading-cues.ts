@@ -148,8 +148,16 @@ export interface CoreReadingPlan {
 
 const boundedTerms = (terms: string[]) => terms.slice(0, 8).map(term => term.slice(0, 40));
 
+// Keep a request to set something aside out of supplementary evidence.
+// Content-level negation (不忍、不可兼得) is itself a useful clue.
+export function recallFocus(focus: string) {
+  return foldReading(focus.slice(0, 240))
+    .replace(/不是(?:(?!而是)[^。！？!?；;\n]){1,80}而是/gu, ' ')
+    .replace(/(?:排除|撇开|跳过|暂且不论|避开|不(?:想|要|用|必|再)?(?:讨论|探讨|谈论|谈|讲|提及|涉及|考虑|关注|分析|举例|引用))(?:(?!而是|改谈|改为|只看|只谈|只关心|只关注)[^，。,！？!?；;\n])*/gu, ' ');
+}
+
 export function coreReadingPlan(terms: string[], focus: string): CoreReadingPlan {
-  const bounded = boundedTerms(terms), angle = focus.slice(0, 240);
+  const bounded = boundedTerms(terms), angle = recallFocus(focus);
   if (concreteTask([...bounded, angle].join(' '))) return { groups: [], plannedMask: 0 };
   const groups = new Set<string[]>(), families = new Set<string[]>(), details: string[][] = [];
   for (const value of bounded) {
@@ -182,7 +190,7 @@ export function coreReadingPlan(terms: string[], focus: string): CoreReadingPlan
   };
   for (const keys of groups) add(keys, true);
   const extra = angle && (groups.size || families.size) && selected.length < 4
-    ? coreIdeas(foldReading(angle)) : undefined;
+    ? coreIdeas(angle) : undefined;
   if (groups.size) for (const keys of extra?.ideas ?? []) add(keys, false);
   for (const keys of families) add(keys, true);
   if (!groups.size) for (const keys of extra?.ideas ?? []) add(keys, false);
@@ -203,7 +211,7 @@ export function readingCues(terms: string[], focus: string, pack: 'core' | 'poet
   const bounded = boundedTerms(terms);
   // The poetry store caches FTS expressions, so its clues must remain
   // dictionary expressions only, never snippets from the reader.
-  const planned = poetryNouns(normalize(bounded.join(' '))), text = planned + ' ' + normalize(focus.slice(0, 240));
+  const planned = poetryNouns(normalize(bounded.join(' '))), text = planned + ' ' + normalize(recallFocus(focus));
   const clues = poetic.flatMap(([pattern, keys]) => {
     const match = pattern.exec(text);
     return match ? [{ start: match.index, end: match.index + match[0].length, keys }] : [];
@@ -247,7 +255,14 @@ export function cueMatch(original: string, plan: string[][] | CoreReadingPlan): 
       if (!folded || seen.has(folded)) continue;
       seen.add(folded);
       const weak = /^.$/u.test(folded);
+      const teacher = (folded === '师' || folded === '为师') && keys.includes('吾师');
       for (let i = text.indexOf(folded); i >= 0; i = text.indexOf(folded, i + 1)) {
+        if (teacher) {
+          // 师 is also a military unit. Require a local teaching context
+          // when the sentence counts or deploys troops.
+          const nearby = text.slice(Math.max(0, i - 12), i + 12);
+          if (/[军兵旅卒战戎征伍]/u.test(nearby) && !/[教学诲弟授问]/u.test(nearby)) continue;
+        }
         hits.push({ start: offsets?.[i] ?? i, end: offsets?.[i + folded.length] ?? i + folded.length,
           bit: weak ? bit | shortEvidence : bit });
         matched |= bit;

@@ -171,3 +171,28 @@ withPoetry('poetic comparisons', () => {
     expect(await searchPoetry('重阳机票多少钱', 12, terms, groups)).toEqual([]);
   });
 });
+
+test('a reader can set aside a subject without losing the requested alternative', () => {
+  for (const note of ['排除落井的故事，只关心童蒙教育', '不谈落井，而是想看童蒙', '不是落井而是认字']) {
+    expect(cueStrength('今人乍见孺子将入于井。', coreReadingPlan(['小孩', '儿童'], note))).toBe(0);
+  }
+  expect(cueStrength('足食，足兵，民信之矣。', coreReadingPlan(['百姓'], '不要讨论粮食和军队，关注平民'))).toBe(0);
+  expect(cueStrength('问君归期未有期，巴山夜雨涨秋池。',
+    readingCues(['夜雨'], '不谈春风，只看归期', 'poetry'))).toBeGreaterThan(0);
+});
+
+test('a negated predicate or an exchange cannot supply its opposite', () => {
+  for (const term of ['不守信用', '不值得信任', '绝不信任', '并不信任', '不再相信']) {
+    const plan = coreReadingPlan(['朋友', term], '');
+    expect(cueStrength('朋友有信。', plan)).toBe(0);
+    expect(cueStrength('朋友无信。', plan)).toBeGreaterThan(0);
+  }
+  expect(cueStrength('吾不忍其觳觫，以羊易之。', coreReadingPlan(['以牛代羊', '不忍心'], ''))).toBe(0);
+  expect(cueStrength('吾不忍其觳觫，以羊易之。', coreReadingPlan(['用羊代替牛', '不忍心'], ''))).toBeGreaterThan(0);
+});
+
+test('a military unit alone cannot corroborate an educator', () => {
+  const teaching = coreReadingPlan(['老师', '军队'], '');
+  expect(cueStrength('二千有五百人为师，师治兵。', teaching)).toBe(0);
+  expect(cueStrength('吾师教我用兵。', teaching)).toBeGreaterThan(0);
+});

@@ -13,7 +13,7 @@ import { planningScope, planningScopeGuidance, quotationKey, repeatsQuotation, u
 import { buildReadingIndex, type ReadingIndex } from './reading-index';
 import { nearbyDetails } from './nearby-details';
 import { glossEvidence } from './gloss-evidence';
-import { coreReadingPlan, cueMatch, readingCues } from '@/lib/content/reading-cues';
+import { coreReadingPlan, cueMatch, readingCues, recallFocus } from '@/lib/content/reading-cues';
 import { foldReading } from '@/lib/content/reading-forms';
 import { linkedReading } from './reading-links';
 import { readingReferences, wordReference, type WordEvidence } from './word-evidence';
@@ -131,6 +131,7 @@ export async function planFocus(seed: string, signal: AbortSignal, contentPacks:
 
 export async function candidatesFor(terms: string[], focus: string, exclude: Set<string>, forceId?: string, semantics: SemanticEntry[] = [], contentPacks: ContentPackId[] = ['core']) {
   const { byId, rank, reading } = await candidateIndex();
+  const angle = recallFocus(focus);
   const scores = new Map<string, number>(), planned = new Map<string, Set<string>>();
   for (const value of terms) {
     const term = value.trim(), key = equivalenceKey(term);
@@ -163,7 +164,7 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
     }
     for (const [id, score] of matches) scores.set(id, (scores.get(id) || 0) + score);
   }
-  const words = new Set([...terms, ...Array.from({ length: Math.max(0, focus.length - 1) }, (_, i) => focus.slice(i, i + 2))]);
+  const words = new Set([...terms, ...Array.from({ length: Math.max(0, angle.length - 1) }, (_, i) => angle.slice(i, i + 2))]);
   for (const entry of semantics) {
     const row = byId.get(entry.id);
     if (!row || row.textHash !== entry.textHash || row.corpusVersion !== entry.corpusVersion || entry.promptVersion !== FLOW_PROMPT_VERSION) continue;
@@ -217,7 +218,7 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
   }
   if (!includePoetry) return core;
   const cues = forceId ? [] : readingCues(terms, focus, 'poetry');
-  const poetry = (await searchPoetry([...terms, focus].join(' '), 32, terms, cues)).map(({ passage }) => passage)
+  const poetry = (await searchPoetry([...terms, angle].join(' '), 32, terms, cues)).map(({ passage }) => passage)
     .filter(passage => !exclude.has(passage.id) || passage.id === forceId);
   // Poetry scores and classical lexical scores are on different scales, so
   // fusing them by score let poems fill the whole pool. Alternate by rank:

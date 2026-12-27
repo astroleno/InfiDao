@@ -113,17 +113,27 @@ function compound(term: string) {
   return undefined;
 }
 
+const negation = /^(?:没有|缺乏|不值得|不讲|不肯|不再|不知|不懂|并不|绝不|不愿|不能|无法|不|没|未曾|从未)/u;
+
+// A loose bag of glyphs would discard the polarity or reverse the
+// participants. These expressions still go through the ordered matcher.
+export function orderedDetail(term: string) {
+  return negation.test(term) || /^(?:用|拿|以)?.{1,2}(?:换掉|换取|代替|替代|换|代).{1,2}$/u.test(term);
+}
+
 function wordFamily(phrase: string) {
   if (!/^\p{Script=Han}{2,9}$/u.test(phrase)) return;
   const exact = families.get(phrase);
   if (exact) return exact;
   // Grammatical particles may interrupt a collocation (小鸟在叫,
   // 敲响了大钟). Drop one only if the remaining words form a known unit.
-  const reduced = phrase.replace(/(?<=\p{Script=Han})(?:应该|正在|要|着|了|在|得)(?=\p{Script=Han})/u, '');
-  const positive = reduced.replace(/^(?:没有|缺乏|不讲|不肯|不再|不知|不懂|不|没)/u, '');
-  if (positive !== reduced) {
-    const negative = families.get(positive)?.filter(key => /^[不无未弗]/u.test(key));
-    return negative?.length ? negative : undefined;
+  // Strip polarity first so the 得 in 不值得 stays part of the negation.
+  const positive = phrase.replace(negation, '');
+  const reduced = positive.replace(/(?<=\p{Script=Han})(?:应该|正在|要|着|了|在|得)(?=\p{Script=Han})/u, '');
+  if (positive !== phrase) {
+    // An empty family consumes the negated phrase, preventing the tokenizer
+    // from retrying the positive noun on its own.
+    return families.get(reduced)?.filter(key => /^[不无未弗]/u.test(key));
   }
   return families.get(reduced) ?? compound(reduced);
 }
@@ -134,7 +144,7 @@ let segmenter: Intl.Segmenter | undefined;
 export function readingWords(text: string) {
   if (text.length < 2) return [];
   const exact = wordFamily(text);
-  if (exact) return [exact];
+  if (exact) return exact.length ? [exact] : [];
   segmenter ??= new Intl.Segmenter('zh-Hans', { granularity: 'word' });
   const tokens = Array.from(segmenter.segment(text), part => part.segment);
   const result: string[][] = [];
@@ -143,7 +153,7 @@ export function readingWords(text: string) {
       const phrase = tokens.slice(i, end).join('');
       const family = wordFamily(phrase);
       if (family) {
-        result.push(family);
+        if (family.length) result.push(family);
         i = end - 1;
         break;
       }
