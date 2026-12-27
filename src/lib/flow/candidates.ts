@@ -12,6 +12,7 @@ import type { FlowFrame, FlowReadingContext } from './contracts';
 import { planningScope, planningScopeGuidance, quotationKey, repeatsQuotation, unreadPoemExcerpt } from './context';
 import { buildReadingIndex, type ReadingIndex } from './reading-index';
 import { nearbyDetails } from './nearby-details';
+import { nearbyRoots } from './core-nearby';
 import { glossEvidence } from './gloss-evidence';
 import { coreReadingPlan, cueMatch, readingCues, recallFocus } from '@/lib/content/reading-cues';
 import { foldReading } from '@/lib/content/reading-forms';
@@ -187,7 +188,8 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
       return hit ? [{ row, strength: hit.strength, weak: Number(!!hit.weak), span: hit.end - hit.start }] : [];
     });
     const details = nearbyDetails(terms, reading, exclude, angle);
-    if (supported.length || gloss || details.length) {
+    const roots = nearbyRoots(terms, reading, exclude, angle);
+    if (supported.length || gloss || details.length || roots.length) {
       // Keep competing accounts of a scene. Match more independent clues
       // first, then prefer nearby evidence to a shorter *passage*.
       supported.sort((a, b) => b.strength - a.strength || a.weak - b.weak || a.span - b.span ||
@@ -198,20 +200,20 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
       // and multi-term hit. We may replace duplicate short-term results.
       const slots = includePoetry ? 3 : 6;
       const direct = [...new Set(terms.map(t => foldReading(t.trim())).filter(t => Array.from(t).length >= 2))];
+      // Keep an existing lexical hit when it also has independent nearby
+      // roots. A coincidental bigram on its own does not earn a slot.
+      const corroborated = new Set(roots.map(hit => hit.row));
       const covered = new Set<string>();
       const prefix = new Set(core.slice(0, slots).filter((row, i) => {
         const { text } = reading.view(row);
         const hits = direct.filter(term => text.includes(term));
-        const keep = i === 0 || hits.length > 1 || hits.some(t => Array.from(t).length >= 4 || !covered.has(t));
+        const keep = i === 0 || corroborated.has(row) || hits.length > 1 || hits.some(t => Array.from(t).length >= 4 || !covered.has(t));
         for (const term of hits) covered.add(term);
         return keep;
       }));
       if (gloss && prefix.size < slots) prefix.add(gloss);
-      for (const { row } of supported.slice(0, includePoetry ? 2 : 3)) {
-        if (prefix.size < slots) prefix.add(row);
-      }
-      for (const { row } of details.slice(0, 2)) {
-        if (prefix.size < slots) prefix.add(row);
+      for (const hit of [supported[0], supported[1], roots[0], details[0], roots[1], supported[2], details[1], roots[2]]) {
+        if (hit && prefix.size < slots) prefix.add(hit.row);
       }
       // A close pair of full expressions is better evidence than an
       // incidental lexical score. Never take the lead from a direct quote.
@@ -225,7 +227,9 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
         leading.splice(leading.indexOf(clear), 1);
         leading.unshift(clear);
       }
-      core = [...leading, ...core.filter(row => !prefix.has(row))].slice(0, 40);
+      const alternatives = [...roots.slice(0, 6), ...supported.slice(0, 6), ...details.slice(0, 4)].map(hit => hit.row);
+      const lexical = core.filter(row => !prefix.has(row));
+      core = [...new Set([...leading, ...lexical.slice(0, slots - leading.length), ...alternatives, ...lexical])].slice(0, 40);
     }
   }
   if (!includePoetry) return core;

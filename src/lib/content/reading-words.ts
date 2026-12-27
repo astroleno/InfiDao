@@ -95,7 +95,7 @@ const motions: Record<string, string> = {
   鸣叫: '鸣', 叫: '鸣', 叫声: '鸣', 啼叫: '鸣 啼', 啼: '鸣 啼', 歌唱: '鸣', 飞翔: '飞', 飞走: '飞', 起飞: '飞',
   奔跑: '走 奔', 跑: '走 奔', 跳跃: '跃', 跳: '跃', 吹: '吹', 落下: '落', 凋谢: '凋 落',
 };
-const concreteGlyph = /^[鱼兔马鸟鹿牛羊鸡犬狗猪虎狼狐雁燕雀鹤鹊龙凤蛇虫蝶蝉蚕蜂竹梅松柏柳兰桃李禾稻粟麦草花木树山川河江海泉井水冰风雨雷雪霜云月星舟船车弓箭剑矛盾玉石金火土沙丝麻酒钟鼓斧]$/u;
+const concreteGlyph = /^[鱼兔马鸟鹿牛羊鸡犬狗猪虎狼狐雁燕雀鹤鹊龙凤蛇虫蝶蝉蚕蜂竹梅松柏柳兰桃李禾稻粟麦草花木树山川河江海泉井水冰风雨雷雪霜云月星舟船车弓箭剑矛盾玉石金火土沙丝布麻酒钟鼓斧]$/u;
 const object = (word: string) => objects[word] ?? (concreteGlyph.test(word) ? word : undefined);
 
 function compound(term: string) {
@@ -104,7 +104,7 @@ function compound(term: string) {
   const exchange = /^(?:用|拿|以)?(.{1,2}?)(?:换掉|换取|代替|替代|换|代)(.{1,2})$/u.exec(term);
   if (exchange) {
     const first = object(exchange[1]!), second = object(exchange[2]!);
-    if (first && second && first !== second) return ['易', '代'].flatMap(v => [first + v, v + second]);
+    if (first && second && first !== second) return ['易', '代', '贸'].flatMap(v => [first + v, v + second]);
   }
   for (let i = 1; i <= 3 && i < term.length; i++) {
     const left = term.slice(0, i), right = term.slice(i);
