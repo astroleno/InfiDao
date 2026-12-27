@@ -323,3 +323,46 @@ test('a novelty claim cannot publish a near-copy of an earlier reflection', asyn
     .rejects.toMatchObject({ code: 'RELATION_UNVERIFIED' });
   expect(published).toEqual([]);
 });
+
+test('a word explains its own turn; the next link compares the two immediately adjacent texts', async () => {
+  const context = { word: '虑', surface: 'quote' as const, source: '大学', quote: '安而后能虑。', before: '安而后能', after: '。' };
+  const prior = [{ source: '中庸', quote: '慎思之，明辨之。', reflection: '思过了，还有一步辨别。' }];
+  const reply = (description: string) => ({ frames: [{ id: frame.id, advance: '辨别有了本末这一尺度', relevant: true,
+    meaning: '', reflection: '从几件做法里辨出根本，才知道哪件事可以后办。', anchorIds: [],
+    knowledge: { topics: ['本末'], sense: '思量', relation: { type: 'elaboration', description } } }] });
+  const run = async (description: string, continuing: boolean) => {
+    jest.mocked(flowJson).mockResolvedValueOnce(reply(description));
+    const [next] = await reviewRelations([frame], '旧心事', '辨明本末', [], new AbortController().signal,
+      context, undefined, prior, continuing);
+    return next;
+  };
+  const first = await run('从「虑」到「本末」，思量时要先辨出根本。', false);
+  expect(first!.knowledge?.sense).toBe('思量');
+  expect(jest.mocked(flowJson).mock.calls.at(-1)![1]).toMatchObject({ seed: '', connectFrom: 'selection' });
+
+  const next = await run('「明辨」要辨什么？「本末」给了一个分辨的次序。', true);
+  const [, input] = jest.mocked(flowJson).mock.calls.at(-1)!;
+  expect(input).toMatchObject({ connectFrom: 'previous', recentReadings: prior, seed: '',
+    frames: [{ source: '大学', chapter: '经一章', quote: frame.quote }] });
+  expect(JSON.stringify(input)).not.toContain('旧心事');
+  expect(next!.knowledge?.sense).toBeUndefined();
+  expect(next!.knowledge?.relation.description).toContain('明辨');
+  for (const fabricated of ['上句的「虑」也是区分本末。', '这里的「舍近求远」说明了次序。']) {
+    const clean = await run(fabricated, true);
+    expect(clean!.knowledge).toBeUndefined();
+    expect(clean!.quote).toBe(frame.quote);
+    expect(clean!.reflection).toContain('从几件做法里');
+  }
+});
+
+test('an incomplete optional note drops out without discarding the approved explanation', async () => {
+  const context = { word: '虑', surface: 'quote' as const, source: '大学', quote: '安而后能虑。', before: '安而后能', after: '。' };
+  for (const knowledge of [{ topics: ['本末'] }, { topics: ['本末'], relation: { type: 'cause' } }]) {
+    jest.mocked(flowJson).mockResolvedValueOnce({ frames: [{ id: 'f', relevant: true, anchorIds: [],
+      meaning: '本末有先后。', reflection: '从本末继续分清先后。', knowledge }] });
+    const [result] = await reviewRelations([frame], '', '本末', [], new AbortController().signal, context);
+    expect(result?.knowledge).toBeUndefined();
+    expect(result?.reflection).toBe('从本末继续分清先后。');
+    expect(result?.quote).toBe(frame.quote);
+  }
+});
