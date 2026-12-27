@@ -1,3 +1,5 @@
+import { readingActions } from './reading-actions';
+
 // Use the same stop words as the lexical index. A source name or metadata
 // match cannot serve as the extra literal detail in the body.
 const spec = require('../search/local-embedding-spec.json') as {
@@ -68,6 +70,7 @@ const vocabulary: [modern: string, classical: string][] = [
   ['渔网 鱼网 网眼 密网 捕捞 捕鱼 打鱼', '数罟 网罟 渔 罟'],
   ['工具 器具 用具 器械', '器用 利器 其器 器'],
   ['锋利 磨利 磨刀 磨快 磨锋利 打磨', '砺 磨 利其'],
+  ...readingActions,
 ];
 
 const families = new Map<string, string[]>();
@@ -113,7 +116,7 @@ function compound(term: string) {
   return undefined;
 }
 
-const negation = /^(?:没有|缺乏|不值得|不讲|不肯|不再|不知|不懂|并不|绝不|不愿|不能|无法|不|没|未曾|从未)/u;
+const negation = /^(?:没有|缺乏|不值得|不讲|不肯|不再|不知|不懂|并不|绝不|不愿|不能|不想|不要|别去|无法|不|没|未曾|从未)/u;
 
 // A loose bag of glyphs would discard the polarity or reverse the
 // participants. These expressions still go through the ordered matcher.
@@ -133,7 +136,7 @@ function wordFamily(phrase: string) {
   if (positive !== phrase) {
     // An empty family consumes the negated phrase, preventing the tokenizer
     // from retrying the positive noun on its own.
-    return families.get(reduced)?.filter(key => /^[不无未弗]/u.test(key));
+    return (families.get(positive) ?? families.get(reduced))?.filter(key => /^[不无未弗]/u.test(key));
   }
   return families.get(reduced) ?? compound(reduced);
 }
@@ -145,6 +148,9 @@ export function readingWords(text: string) {
   if (text.length < 2) return [];
   const exact = wordFamily(text);
   if (exact) return exact.length ? [exact] : [];
+  // Every family is at least two characters. A shorter segment of this
+  // word cannot match if the whole word already missed.
+  if (text.length === 2) return [];
   segmenter ??= new Intl.Segmenter('zh-Hans', { granularity: 'word' });
   const tokens = Array.from(segmenter.segment(text), part => part.segment);
   const result: string[][] = [];

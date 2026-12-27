@@ -180,13 +180,13 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
   // retrieval clue only. Generation and review see the actual source.
   if (!forceId && contentPacks.includes('core')) {
     const gloss = glossEvidence(terms, byId, exclude);
-    const plan = coreReadingPlan(terms, focus);
+    const plan = coreReadingPlan(terms, focus, reading.frequency);
     const supported = reading.cooccurrences(plan.groups).flatMap(row => {
       if (exclude.has(row.id) || row.corpusVersion !== 'guji-core-v1') return [];
-      const hit = cueMatch(row.text, plan);
+      const hit = cueMatch(reading.view(row), plan);
       return hit ? [{ row, strength: hit.strength, weak: Number(!!hit.weak), span: hit.end - hit.start }] : [];
     });
-    const details = nearbyDetails(terms, reading, exclude);
+    const details = nearbyDetails(terms, reading, exclude, angle);
     if (supported.length || gloss || details.length) {
       // Keep competing accounts of a scene. Match more independent clues
       // first, then prefer nearby evidence to a shorter *passage*.
@@ -200,7 +200,7 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
       const direct = [...new Set(terms.map(t => foldReading(t.trim())).filter(t => Array.from(t).length >= 2))];
       const covered = new Set<string>();
       const prefix = new Set(core.slice(0, slots).filter((row, i) => {
-        const text = foldReading(row.text);
+        const { text } = reading.view(row);
         const hits = direct.filter(term => text.includes(term));
         const keep = i === 0 || hits.length > 1 || hits.some(t => Array.from(t).length >= 4 || !covered.has(t));
         for (const term of hits) covered.add(term);
@@ -213,7 +213,19 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
       for (const { row } of details.slice(0, 2)) {
         if (prefix.size < slots) prefix.add(row);
       }
-      core = [...prefix, ...core.filter(row => !prefix.has(row))].slice(0, 40);
+      // A close pair of full expressions is better evidence than an
+      // incidental lexical score. Never take the lead from a direct quote.
+      const first = core[0];
+      const top = supported[0];
+      const clear = gloss ?? (top && !top.weak && top.span <= 32 ? top.row : undefined);
+      const directLead = first && direct.some(term => reading.view(first).text.includes(term) ||
+        [first.source, first.workTitle, first.chapter].includes(term));
+      const leading = [...prefix];
+      if (clear && !directLead && prefix.has(clear)) {
+        leading.splice(leading.indexOf(clear), 1);
+        leading.unshift(clear);
+      }
+      core = [...leading, ...core.filter(row => !prefix.has(row))].slice(0, 40);
     }
   }
   if (!includePoetry) return core;

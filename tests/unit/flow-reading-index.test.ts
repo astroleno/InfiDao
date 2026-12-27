@@ -1,3 +1,4 @@
+import { cueMatch, coreReadingPlan } from '@/lib/content/reading-cues';
 import { buildReadingIndex } from '@/lib/flow/reading-index';
 import { nearbyDetails } from '@/lib/flow/nearby-details';
 import { candidatesFor } from '@/lib/flow/candidates';
@@ -59,4 +60,43 @@ test('scatter matching cannot override the direction of a predicate', () => {
   const index = buildReadingIndex([passage('吾不忍其觳觫，以羊易之。'), passage('朋友信之。')]);
   expect(nearbyDetails(['以牛代羊', '不忍心'], index, new Set())).toEqual([]);
   expect(nearbyDetails(['朋友', '不守信用'], index, new Set())).toEqual([]);
+});
+
+test('a focus detail can support two planned words, but cannot replace either of them', () => {
+  const near = passage('鹤与鹿遇霜。'), far = passage('鹤与鹿。霜落。');
+  const index = buildReadingIndex([near, far, passage('鹤遇霜。')]);
+  expect(nearbyDetails(['仙鹤', '小鹿'], index, new Set(), '早霜').map(hit => hit.row)).toEqual([near]);
+  expect(nearbyDetails(['仙鹤'], index, new Set(), '鹿与霜')).toEqual([]);
+  expect(nearbyDetails(['仙鹤', '小鹿'], index, new Set(), '鹿和鹤')).toEqual([]);
+  expect(nearbyDetails(['仙鹤', '小鹿'], index, new Set([near.id]), '早霜')).toEqual([]);
+});
+
+test('an indexed projection returns the same literal offsets even for supplementary characters', () => {
+  const row = passage('纁色，目覩。');
+  const index = buildReadingIndex([row]);
+  const result = cueMatch(index.view(row), [['𫄸色'], ['目睹']]);
+  expect(result).toEqual(cueMatch(row.text, [['𫄸色'], ['目睹']]));
+  expect(row.text.slice(result!.start, result!.end)).toBe('纁色，目覩');
+});
+
+test('a rare component must corroborate a known idea in the same close phrase', () => {
+  const rare = (glyph: string) => glyph === '雾' ? 19 : 900;
+  const plan = coreReadingPlan(['读书', '雾气'], '', rare);
+  expect(cueMatch('为学如雾。', plan)).toMatchObject({ weak: true });
+  expect(cueMatch('为学。朝雾。', plan)).toBeUndefined();
+  expect(cueMatch('为学如雾。', coreReadingPlan(['读书', '雾气'], '', () => 900))).toBeUndefined();
+  expect(cueMatch('为学如雾。', coreReadingPlan(['读书', '没有雾气'], '', rare))).toBeUndefined();
+  expect(cueMatch('雾雪。', coreReadingPlan(['雾气', '残雪'], '', () => 1))).toBeUndefined();
+});
+
+test('direction and explicit exclusions survive all retrieval paths on the pinned edition', async () => {
+  const front = async (terms: string[], focus = '') => (await candidatesFor(terms, focus, new Set()))
+    .slice(0, 6).map(row => row.text).join('\n');
+  expect(await front(['以羊代牛', '不忍心'])).toContain('以羊易之');
+  expect(await front(['以牛代羊', '不忍心'])).not.toContain('以羊易之');
+  expect(await front(['小孩', '儿童'], '排除落井的故事，只关心童蒙教育')).not.toMatch(/入[于於]井/u);
+  expect(await front(['老师', '军队'])).not.toMatch(/师治兵|师观兵|百人为师|舞师掌教兵舞|教不习，师不众/u);
+  const lead = await front(['朋友', '不值得信任']);
+  expect(lead).toMatch(/朋友不信|不信乎朋友/u);
+  expect(lead).not.toMatch(/朋友信之/u);
 });

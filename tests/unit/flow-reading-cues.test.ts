@@ -194,5 +194,7 @@ test('a negated predicate or an exchange cannot supply its opposite', () => {
 test('a military unit alone cannot corroborate an educator', () => {
   const teaching = coreReadingPlan(['老师', '军队'], '');
   expect(cueStrength('二千有五百人为师，师治兵。', teaching)).toBe(0);
+  expect(cueStrength('舞师掌教兵舞。', teaching)).toBe(0);
+  expect(cueStrength('兵不利，教不习，师不众。', teaching)).toBe(0);
   expect(cueStrength('吾师教我用兵。', teaching)).toBeGreaterThan(0);
 });

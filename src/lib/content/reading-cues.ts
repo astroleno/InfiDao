@@ -1,5 +1,5 @@
-import { foldReading, readingText } from './reading-forms';
-import { literalDetail, readingWords } from './reading-words';
+import { foldReading, readingText, type ReadingText } from './reading-forms';
+import { literalDetail, orderedDetail, readingWords } from './reading-words';
 import { poetryImagery, poetryNouns } from './poetry-cues';
 
 // Query vocabulary only. Each row is one idea and several possible expressions
@@ -156,7 +156,7 @@ export function recallFocus(focus: string) {
     .replace(/(?:排除|撇开|跳过|暂且不论|避开|不(?:想|要|用|必|再)?(?:讨论|探讨|谈论|谈|讲|提及|涉及|考虑|关注|分析|举例|引用))(?:(?!而是|改谈|改为|只看|只谈|只关心|只关注)[^，。,！？!?；;\n])*/gu, ' ');
 }
 
-export function coreReadingPlan(terms: string[], focus: string): CoreReadingPlan {
+export function coreReadingPlan(terms: string[], focus: string, frequency?: (glyph: string) => number): CoreReadingPlan {
   const bounded = boundedTerms(terms), angle = recallFocus(focus);
   if (concreteTask([...bounded, angle].join(' '))) return { groups: [], plannedMask: 0 };
   const groups = new Set<string[]>(), families = new Set<string[]>(), details: string[][] = [];
@@ -195,7 +195,24 @@ export function coreReadingPlan(terms: string[], focus: string): CoreReadingPlan
   for (const keys of families) add(keys, true);
   if (!groups.size) for (const keys of extra?.ideas ?? []) add(keys, false);
   for (const keys of extra?.words ?? []) add(keys, false);
-  for (const keys of details) add(keys, true, true);
+  // One rare component of an unfamiliar modern compound can corroborate
+  // an existing idea. A pair of fragments cannot make a comparison.
+  let expanded = false;
+  for (const keys of details) {
+    const before = selected.length;
+    add(keys, true, true);
+    const word = keys[0]!;
+    if (!frequency || expanded || selected.length === before || !(groups.size || families.size) ||
+        keys.length !== 1 || word.length < 2 || orderedDetail(word)) continue;
+    const parts = [...new Set(word)].filter(glyph => {
+      const df = frequency(glyph);
+      return df > 0 && df <= 100 && !selected.slice(0, -1).some(group => group.some(k => k.includes(glyph)));
+    });
+    if (parts.length) {
+      selected[selected.length - 1] = [...keys, ...parts];
+      expanded = true;
+    }
+  }
   if (selected.length < 2) return { groups: [], plannedMask: 0 };
   return { groups: selected, plannedMask };
 }
@@ -240,11 +257,11 @@ const strengths = Array.from({ length: shortEvidence }, (_, mask) => {
   return count < 2 ? 0 : count * 10 - (31 - Math.clz32(mask));
 });
 
-export function cueMatch(original: string, plan: string[][] | CoreReadingPlan): CueMatch | undefined {
+export function cueMatch(source: string | ReadingText, plan: string[][] | CoreReadingPlan): CueMatch | undefined {
   const groups = Array.isArray(plan) ? plan : plan.groups;
   const required = Array.isArray(plan) ? shortEvidence - 1 : plan.plannedMask;
   if (groups.length < 2) return;
-  const { text, offsets } = readingText(original);
+  const { original, text, offsets } = typeof source === 'string' ? readingText(source) : source;
   const hits: { start: number; end: number; bit: number }[] = [];
   const seen = new Set<string>();
   let matched = 0;
@@ -255,13 +272,14 @@ export function cueMatch(original: string, plan: string[][] | CoreReadingPlan): 
       if (!folded || seen.has(folded)) continue;
       seen.add(folded);
       const weak = /^.$/u.test(folded);
-      const teacher = (folded === '师' || folded === '为师') && keys.includes('吾师');
+      const teacher = keys.includes('吾师') && keys.includes('为师');
       for (let i = text.indexOf(folded); i >= 0; i = text.indexOf(folded, i + 1)) {
         if (teacher) {
           // 师 is also a military unit. Require a local teaching context
           // when the sentence counts or deploys troops.
-          const nearby = text.slice(Math.max(0, i - 12), i + 12);
-          if (/[军兵旅卒战戎征伍]/u.test(nearby) && !/[教学诲弟授问]/u.test(nearby)) continue;
+          const nearby = text.slice(Math.max(0, i - 12), i + folded.length + 12);
+          // 教 by itself also denotes military drill or ritual instruction.
+          if (/[军兵旅卒战戎征伍]/u.test(nearby) && !/学|诲|弟子|受业|授业|教我|教人|教之|师友/u.test(nearby)) continue;
         }
         hits.push({ start: offsets?.[i] ?? i, end: offsets?.[i + folded.length] ?? i + folded.length,
           bit: weak ? bit | shortEvidence : bit });

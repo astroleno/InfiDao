@@ -67,7 +67,7 @@ test.each([0,1,5,7,11,13,17,19,23,25,29])('word at %i delivers a verified passag
   expect(flowJson).toHaveBeenCalledTimes(1);
   expect(reviewRelations).toHaveBeenCalledTimes(1);
   expect(reviewRelations).toHaveBeenCalledWith(expect.anything(), '', expect.any(String), expect.anything(), signal,
-    expect.objectContaining({ word: OPENING_QUOTE[start], surface: 'quote' }), expect.any(Function), expect.anything());
+    expect.objectContaining({ word: OPENING_QUOTE[start], surface: 'quote' }), expect.any(Function), expect.anything(), false);
 });
 
 test('the opening cursor follows the actual next sentence without waiting for a model', async () => {

@@ -10,7 +10,7 @@ type Atom = { group: number; weight: number };
 // A modern retelling often retains the objects in a story while changing
 // the verbs or separating a compound. Look for their distinctive glyphs in
 // a short span. Common characters and shared suffixes supply no evidence.
-export function nearbyDetails(terms: string[], rank: ReadingIndex, exclude: ReadonlySet<string>) {
+export function nearbyDetails(terms: string[], rank: ReadingIndex, exclude: ReadonlySet<string>, focus = '') {
   if (terms.length < 2 || concreteTask(terms.join(' '))) return [];
   const atoms = new Map<string, Atom>();
   const words = [...new Set(terms.slice(0, 8).map(t => foldReading(t.trim())))];
@@ -34,10 +34,22 @@ export function nearbyDetails(terms: string[], rank: ReadingIndex, exclude: Read
   }
   if (groups.size < 2) return [];
 
+  // Supplement an already anchored pair with one further concrete detail.
+  // Focus alone never retrieves a row. Do not let it reintroduce a word
+  // skipped for its polarity or direction, even as a single glyph.
+  const planned = new Set(words.join(''));
+  const extra = new Map<string, number>();
+  for (const glyph of focus.slice(0, 100)) {
+    if (planned.has(glyph) || grammar.has(glyph) || !/\p{Script=Han}/u.test(glyph)) continue;
+    const count = rank.frequency(glyph);
+    if (count && count <= 180) extra.set(glyph, Math.min(7, Math.log2(6000 / count)));
+    if (extra.size === 10) break;
+  }
+
   const results: { row: PassageRecord; score: number }[] = [];
   for (const row of rank.cooccurrences([...groups.values()])) {
     if (exclude.has(row.id) || row.corpusVersion !== 'guji-core-v1') continue;
-    const text = foldReading(row.text);
+    const { text } = rank.view(row);
     const hits: { at: number; glyph: string; atom: Atom }[] = [];
     for (const [glyph, atom] of atoms) {
       if (atom.group < 0) continue;
@@ -57,7 +69,17 @@ export function nearbyDetails(terms: string[], rank: ReadingIndex, exclude: Read
         distinct.add(next.glyph);
         found.add(next.atom.group);
         weight += next.atom.weight;
-        if (found.size < 2 || distinct.size < 3) continue;
+        if (found.size < 2) continue;
+        if (distinct.size === 2) {
+          if (extra.size && span <= 16 && !/[。！？!?]/u.test(text.slice(first.at, next.at))) {
+            const around = text.slice(Math.max(0, first.at - 6), first.at).split(/[。！？!?]/u).at(-1)! +
+              text.slice(first.at, next.at + 7).split(/[。！？!?]/u)[0]!;
+            for (const [glyph, plus] of extra) {
+              if (around.includes(glyph) && weight + plus >= 15) score = Math.max(score, weight + plus / 2 - span / 10);
+            }
+          }
+          continue;
+        }
         const stops = text.slice(first.at, next.at).match(/[。！？!?]/gu)?.length ?? 0;
         if (stops > 1) continue;
         score = Math.max(score, weight + (found.size - 2) * 3 - Math.log2(1 + span / 4) - 2 * stops);
