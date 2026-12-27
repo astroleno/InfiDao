@@ -65,3 +65,27 @@ for (const checkTitle of [false, true]) {
   }
 }
 console.table(scores);
+
+// Classify misses using the frozen quote-only rule. The raw report stores
+// rank and pool size, so the stricter title check applies only after clipping.
+const stage = row => {
+  if (row.targetRank != null) return row.targetRank <= 6 ? 'top6' : 'rank7to12';
+  if (row.uncompactedRank != null) return 'lostInExcerpt';
+  return row.poolSize === 0 ? 'empty' : 'otherPassages';
+};
+const breakdown = [];
+for (const data of [old, current]) {
+  for (const pack of ['core', 'poetry']) {
+    const counts = { empty: 0, otherPassages: 0, lostInExcerpt: 0, rank7to12: 0, top6: 0 };
+    for (const row of data.rows.filter(r => r.targetPack === pack)) counts[stage(row)]++;
+    breakdown.push({ revision: data.phase, pack, ...counts });
+  }
+}
+console.table(breakdown);
+const displaced = old.rows.flatMap((before, i) => {
+  const after = current.rows[i];
+  if (before.targetRank !== 1 || after.targetRank === 1) return [];
+  return [{ id: after.id, source: after.target.source, quote: after.target.quote,
+    rank: after.targetRank, nowFirst: after.candidates[0]?.source }];
+});
+if (displaced.length) console.table(displaced);
