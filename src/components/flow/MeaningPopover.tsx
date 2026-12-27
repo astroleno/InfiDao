@@ -19,10 +19,17 @@ export function explanationLabel(frame: FlowFrame) {
   return hasGloss ? '释义' : '';
 }
 
+// The citation in a word gloss refers to the previous quotation only.
+function citedWords(note: string) {
+  return Array.from(note.matchAll(/“(\p{Script=Han}{1,16})”|「(\p{Script=Han}{1,16})」/gu),
+    match => (match[1] ?? match[2])!).sort((a, b) => b.length - a.length);
+}
+
 /** Keep reading and branching on the original surface. No request is needed
  * to put the checked explanation and its actual source side by side. */
 export function MeaningPopover({ frame, previous, children, onClose, returnFocus }: {
-  frame: FlowFrame; previous?: { frame: FlowFrame; word?: string | undefined; revisit: () => void } | undefined;
+  frame: FlowFrame; previous?: { frame: FlowFrame; word?: string | undefined;
+    selected?: { start: number; end: number } | undefined; revisit: () => void } | undefined;
   children: ReactNode; onClose: () => void; returnFocus?: HTMLElement | null;
 }) {
   const dialogRef = useFlowDialog(onClose, true, undefined, returnFocus);
@@ -30,6 +37,8 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
   const label = explanationLabel(frame), relation = connection(frame);
   const gloss = frame.knowledge?.sense;
   const sense = previous?.word && relation && typeof gloss === 'string' && gloss.trim();
+  const evidence = citedWords(relation);
+  const earlier = sense ? [...citedWords(sense), ...evidence] : evidence;
   return <div className={styles.meaningBackdrop} data-flow-meaning-backdrop role="presentation"
     onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className={styles.meaningPopover} role="dialog" aria-modal="true" aria-labelledby={title}>
@@ -40,7 +49,7 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
         </button>
       </header>
       <div className={styles.meaningBody} data-flow-meaning-content tabIndex={0}>
-        <blockquote className={styles.meaningQuote} lang="zh-Hant"><ClassicExcerpt frame={frame} /></blockquote>
+        <blockquote className={styles.meaningQuote} lang="zh-Hant"><ClassicExcerpt frame={frame} evidence={evidence} /></blockquote>
         {children && <>
           <h3 className={styles.sectionLabel}>释义</h3>
           <p>{children}</p>
@@ -55,7 +64,7 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12h-2" /></svg>
             回看上句 · {previous.frame.source}
           </span>
-          <ClassicExcerpt frame={previous.frame} />
+          <ClassicExcerpt frame={previous.frame} evidence={earlier} selected={previous.selected} />
         </button>}
       </div>
     </section>

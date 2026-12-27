@@ -67,11 +67,45 @@ function copyCanonical(event: ClipboardEvent<HTMLSpanElement>) {
   }
 }
 
+type ExcerptRange = { start: number; end: number };
+
+function evidenceRange(quote: string, evidence: string[], selected?: ExcerptRange) {
+  for (const term of evidence) {
+    if (!term) continue;
+    if (selected) {
+      const start = quote.indexOf(term, Math.max(0, selected.end - term.length));
+      if (start >= 0 && start <= selected.start) return { start, end: start + term.length };
+    } else {
+      const start = quote.indexOf(term);
+      if (start >= 0 && start === quote.lastIndexOf(term)) return { start, end: start + term.length };
+    }
+  }
+  return selected;
+}
+
 /** A read-only quotation uses the same glyphs and source-copy behaviour as the stream. */
-export function ClassicExcerpt({ frame }: { frame: FlowFrame }) {
+export function ClassicExcerpt({ frame, evidence = [], selected }: {
+  frame: FlowFrame; evidence?: string[]; selected?: ExcerptRange | undefined;
+}) {
   const displayed = displayClassicQuote(frame);
+  const parts = [{ text: displayed, source: frame.quote, highlighted: false }];
+  const range = evidenceRange(frame.quote, evidence, selected);
+  if (range) {
+    const { start, end } = range;
+    const hit = frame.quote.slice(start, end);
+    const source = [frame.quote.slice(0, start), hit, frame.quote.slice(end)];
+    const glyphs = Array.from(displayed);
+    if (glyphs.length === Array.from(frame.quote).length) {
+      parts.length = 0;
+      source.forEach((text, index) => {
+        if (!text) return;
+        parts.push({ text: glyphs.splice(0, Array.from(text).length).join(''), source: text, highlighted: index === 1 });
+      });
+    }
+  }
   return <span className={styles.classicText} lang="zh-Hant" onCopy={copyCanonical}>
-    <span data-flow-classic-part data-flow-source-text={displayed !== frame.quote ? frame.quote : undefined}>{displayed}</span>
+    {parts.map(({ text, source, highlighted }, i) => <span key={i} data-flow-classic-part
+      data-flow-evidence={highlighted ? (Array.from(text).length <= 5 ? 'word' : 'phrase') : undefined} data-flow-source-text={text !== source ? source : undefined}>{text}</span>)}
   </span>;
 }
 

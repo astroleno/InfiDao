@@ -78,6 +78,13 @@ export function previousReading(entries: StreamEntry[], entry: StreamEntry, reco
       entry.chainId !== path.chain.chainId || path.chain.frames[0]?.id !== entry.frame.id) return;
   const selected = origin.selection ? resolveSelection(prior.frame, origin.selection) : null;
   const word = selected && selected.id === origin.anchorId && selected.text === origin.label ? selected.text : undefined;
+  const range = origin.selection, { quoteStart, quoteEnd, quote } = prior.frame;
+  // Only the reader's verified choice on this excerpt can disambiguate
+  // repeated text. Offsets in a gloss or the rest of the book do not apply.
+  if (word && range && !range.surface && range.start >= quoteStart && range.end <= quoteEnd &&
+      quote.slice(range.start - quoteStart, range.end - quoteStart) === word) {
+    return { prior, word, selected: { start: range.start - quoteStart, end: range.end - quoteStart } };
+  }
   return { prior, word };
 }
 

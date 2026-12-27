@@ -1499,7 +1499,7 @@ export function FlowStream(props: Props) {
       onNotes: () => { props.onRead(menuEntry); setNotesFor(notesFor === entryKey(menuEntry) || notesFor === menuEntry.frame.id ? null : entryKey(menuEntry)); },
     } : undefined} />
     {meaningEntry && <MeaningPopover frame={meaningEntry.entry.frame} onClose={closeMeaning} returnFocus={meaningTrigger.current}
-      previous={previous ? { frame: previous.prior.frame, word: previous.word, revisit() {
+      previous={previous ? { frame: previous.prior.frame, word: previous.word, selected: previous.selected, revisit() {
         revisitKey.current = entryKey(previous.prior);
         setNotesFor(null);
         dismissMeaning();

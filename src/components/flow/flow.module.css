@@ -440,6 +440,11 @@
 .meaningBody > p { margin: 0; white-space: pre-line; text-wrap: balance; }
 .meaningBody h3.sectionLabel { display: flex; align-items: center; gap: 12px; color: #b6cccf; font-weight: var(--flow-weight-regular); margin: 20px 0 4px; }
 .meaningBody h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(175, 207, 218, .22), transparent); }
+.meaningBody [data-flow-evidence] {
+  color: var(--flow-focus);
+  background: linear-gradient(transparent 78%, rgb(143 218 215 / 22%) 78%);
+}
+.meaningBody [data-flow-evidence="word"] { white-space: nowrap; }
 .meaningBody .meaningSense { margin-bottom: 6px; font-size: var(--flow-size-control); color: var(--flow-muted); }
 .previousReading { display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 44px; margin-top: 20px; border: 0; border-top: 1px solid var(--halo); padding: 14px 0 0; background: transparent; text-align: left; color: #c5cdd5; font: inherit; font-size: var(--flow-size-control); cursor: pointer; }
 .previousReading .sectionLabel { display: flex; align-items: center; gap: 6px; }

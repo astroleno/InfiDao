@@ -53,6 +53,10 @@ test('a previous quote and a selected word require the correct stored parent and
   const records = [root, branch], entries = streamEntries(records);
   const previous = () => previousReading(entries, entries[2]!, records);
   expect(previous()).toEqual({ prior: entries[1], word: '知' });
+  Object.assign(parent, { quote: '知', quoteStart: 0, quoteEnd: 1 });
+  expect(previous()?.selected).toEqual({ start: 0, end: 1 });
+  Object.assign(parent, { quote: '止。', quoteStart: 1, quoteEnd: 3 });
+  expect(previous()?.selected).toBeUndefined();
   expect(previousReading(entries, entries[2]!)).toBeUndefined();
   branch.parentEntry = { ...origin, label: '别' };
   expect(previous()?.word).toBeUndefined();

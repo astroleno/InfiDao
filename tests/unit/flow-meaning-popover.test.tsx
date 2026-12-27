@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MeaningPopover } from '@/components/flow/MeaningPopover';
 import { FlowStream } from '@/components/flow/FlowStream';
 import { entryKey, type StreamEntry } from '@/lib/flow-browser/continuity';
 import type { FlowFrame } from '@/lib/flow/contracts';
@@ -220,4 +221,44 @@ test('revisiting the previous reading focuses the existing text, keeps the path 
   expect(props.onResume).not.toHaveBeenCalled();
   expect(props.onBranch).not.toHaveBeenCalled();
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('two quotations mark their cited words only, and copying across the mark keeps the original edition', () => {
+  const cited = { ...frame, quote: '学而时习之。', fullText: '学而时习之。', quoteEnd: 6,
+    knowledge: { topics: ['学习'], relation: { ...relation, description: '从“知止”到「时习」，再问怎样练习。' } } };
+  const previous = { frame, revisit: jest.fn() };
+  const view = render(<MeaningPopover frame={cited} previous={previous} onClose={jest.fn()}>{null}</MeaningPopover>);
+  const panel = screen.getByRole('dialog');
+  const quote = panel.querySelector('blockquote')!;
+  expect(quote.querySelector('[data-flow-evidence]')).toHaveTextContent('時習');
+  expect(panel.querySelector('button [data-flow-evidence]')).toHaveTextContent('知止');
+  expect(quote.textContent).toBe('學而時習之。');
+  const parts = quote.querySelectorAll('[data-flow-classic-part]');
+  const range = document.createRange();
+  range.setStart(parts[0]!.firstChild!, 1);
+  range.setEnd(parts[2]!.firstChild!, 1);
+  const selection = window.getSelection()!;
+  selection.removeAllRanges();
+  selection.addRange(range);
+  const setData = jest.fn();
+  fireEvent.copy(parts[1]!, { clipboardData: { setData } });
+  selection.removeAllRanges();
+  expect(setData).toHaveBeenCalledWith('text/plain', '而时习之');
+  const twice = { ...cited, quote: '时习时习。', fullText: '时习时习。', quoteEnd: 5 };
+  view.rerender(<MeaningPopover frame={twice} previous={previous} onClose={jest.fn()}>{null}</MeaningPopover>);
+  expect(panel.querySelector('blockquote [data-flow-evidence]')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /回看上句/ }));
+  expect(previous.revisit).toHaveBeenCalledTimes(1);
+});
+
+test('the tapped occurrence distinguishes repeated phrases in a verified pronunciation note', () => {
+  const quote = '知者乐水，知者乐。';
+  const previous = { frame: { ...frame, quote, fullText: quote, quoteEnd: quote.length },
+    word: '乐', selected: { start: 7, end: 8 }, revisit: jest.fn() };
+  const joys = { ...frame, knowledge: { topics: [], relation, sense: '“知者乐”的“乐”读 lè。' } };
+  render(<MeaningPopover frame={joys} previous={previous} onClose={jest.fn()}>{null}</MeaningPopover>);
+  const marked = screen.getByRole('dialog').querySelector('button [data-flow-evidence]');
+  expect(marked).toHaveTextContent('知者樂');
+  expect(marked?.previousSibling).toHaveTextContent('知者樂水，');
+  expect(marked?.nextSibling).toHaveTextContent('。');
 });
