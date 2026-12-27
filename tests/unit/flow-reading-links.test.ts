@@ -207,6 +207,53 @@ test.each([
   expect(next?.quote).toBe(linkedPassages[target][1]);
 });
 
+test.each([
+  ['order', '知', 'know'], ['river', '川上', 'ripples'], ['reeds', '道', 'steps'], ['steps', '自卑', 'humble'],
+  ['water', '寿', 'moon'], ['still', '未尝', 'nature'], ['nature', '天', 'calling'], ['music', '形', 'waiting'],
+  ['balance', '学而不思', 'vantage'], ['enough', '自强', 'sky'], ['age', '天命', 'calling'],
+  ['mind', '官', 'present'], ['rest', '身', 'examine'],
+] as const)('cross-book reading from %s through %s reaches %s only while its text is live and unread', async (source, label, target) => {
+  const rows = await flowCorpus(), frame = await checked(source), destination = await checked(target);
+  const selected = visible(frame).find(word => word.text === label);
+  expect(selected).toBeDefined();
+  const word = { ...selected!, label };
+  const result = linkedReading(frame, word, [frame.quote], rows);
+  expect(result?.target.id).toBe(destination.sourceId);
+  expect(result?.target.source).not.toBe(frame.source);
+  expect(result?.quote).toBe(destination.quote);
+  expect(linkedReading(frame, word, [frame.quote, destination.quote], rows)).toBeUndefined();
+  expect(linkedReading(frame, word, [], rows.filter(r => r.id !== destination.sourceId))).toBeUndefined();
+});
+
+test('the graph crosses from stillness to harmony and the broth analogy without a model hold', async () => {
+  const budget = { reserveModels: jest.fn(async () => { throw new Error('unexpected hold'); }), chargeModel: jest.fn() };
+  const owner = randomUUID();
+  async function read(step: Omit<FlowRequest, 'requestId'>) {
+    const events: FlowEvent[] = [];
+    await withFlowModelBudget(budget, () => runFlow({ ...step, graph: true, requestId: randomUUID() }, owner,
+      new AbortController().signal, event => events.push(event)));
+    const done = events.at(-1);
+    if (done?.type !== 'done') throw new Error('Missing linked passage');
+    return done.chain;
+  }
+  const open = await read({ op: 'open', seed: '' });
+  let chain = await read({ op: 'next', chainId: open.chainId, cursor: open.cursor! });
+  let frame = chain.frames.find(item => item.quote === linkedPassages.water[1])!;
+  for (const [label, target] of [
+    ['静', 'still'], ['未尝', 'nature'], ['静', 'measure'], ['和', 'harmony'], ['同', 'broth'], ['味', 'ensemble'],
+  ] as const) {
+    const { start, end } = visible(frame).find(word => word.text === label)!;
+    chain = await read({ op: 'branch', chainId: chain.chainId, fromFrameId: frame.id,
+      selection: { textHash: frame.textHash, corpusVersion: frame.corpusVersion, start, end } });
+    expect(chain.frames).toHaveLength(1);
+    frame = chain.frames[0]!;
+    expect(frame).toMatchObject({ ready: true, provenance: 'curated', quote: linkedPassages[target][1] });
+    if (target === 'nature') expect(frame.knowledge?.relation).toMatchObject({ type: 'contrast', description: expect.stringContaining('辨知') });
+    if (target === 'broth') expect(frame.knowledge?.relation.description).toContain('晏子');
+  }
+  expect(budget.reserveModels).not.toHaveBeenCalled();
+});
+
 test('gloss searches need two separate clues and a live original, never the same two characters twice', async () => {
   const rows = new Map((await flowCorpus()).map(row => [row.id, row]));
   for (const [terms, name] of [
