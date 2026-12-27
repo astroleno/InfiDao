@@ -1,0 +1,918 @@
+{
+  "厩焚。子退朝，曰：“伤人乎？”不问马。": [
+    {
+      "pack": "core",
+      "source": "论语",
+      "chapter": "第10章 乡党第十",
+      "id": "rysxguji-lunyu-10-18",
+      "start": 0,
+      "end": 19,
+      "textSHA256": "f92e173412a86dc21a2fe15846b2b335afd5f6357e101076a2e3a0471273ac2b"
+    }
+  ],
+  "闻《韶》，三月不知肉味": [
+    {
+      "pack": "core",
+      "source": "论语",
+      "chapter": "第7章 述而第七",
+      "id": "rysxguji-lunyu-7-13",
+      "start": 4,
+      "end": 15,
+      "textSHA256": "6b0e0c88c98ef039772b70e4cd7c8cd7a4ec476bdc4d888026b194a9402aa6a7"
+    }
+  ],
+  "浴乎沂，风乎舞雩，咏而归。": [
+    {
+      "pack": "core",
+      "source": "论语",
+      "chapter": "第11章 先进第十一",
+      "id": "rysxguji-lunyu-11-31",
+      "start": 24,
+      "end": 37,
+      "textSHA256": "c68d4df65c26010126253f08bf00ad58ea41c88c5f0a5712c2704b14253f9d5c"
+    }
+  ],
+  "三人行，必有我师焉：择其善者而从之，其不善者而改之。": [
+    {
+      "pack": "core",
+      "source": "论语",
+      "chapter": "第7章 述而第七",
+      "id": "rysxguji-lunyu-7-20",
+      "start": 4,
+      "end": 30,
+      "textSHA256": "8ab19344ff60bcba95a4099a33f69b13908b3d3158996b27ba3bf15f04f20fa4"
+    }
+  ],
+  "宋人有闵其苗之不长而揠之者": [
+    {
+      "pack": "core",
+      "source": "孟子",
+      "chapter": "第2章 卷二 梁惠王下",
+      "id": "rysxguji-mengzi-2-25",
+      "start": 72,
+      "end": 85,
+      "textSHA256": "9a6609ee84d38bb14a2cc49881cb2309b7311f575e3e0861fef5bc0c511a2502"
+    }
+  ],
+  "一人虽听之，一心以为有鸿鹄将至，思援弓缴而射之": [
+    {
+      "pack": "core",
+      "source": "孟子",
+      "chapter": "第9章 卷十一 告子上",
+      "id": "rysxguji-mengzi-9-10",
+      "start": 56,
+      "end": 79,
+      "textSHA256": "8dc1382efffbf555b302ffddcdf227e3df3878ab189eebbc1ea616848f65473b"
+    }
+  ],
+  "何可废也？以羊易之！": [
+    {
+      "pack": "core",
+      "source": "孟子",
+      "chapter": "第1章 卷一 梁惠王上",
+      "id": "rysxguji-mengzi-1-7",
+      "start": 86,
+      "end": 96,
+      "textSHA256": "7b0bcb846ed33acc8c32d5c7161706de6cb85e3a91add227333b8af93c517c75"
+    }
+  ],
+  "今人乍见孺子将入於井，皆有怵惕恻隐之心": [
+    {
+      "pack": "core",
+      "source": "孟子",
+      "chapter": "第2章 卷二 梁惠王下",
+      "id": "rysxguji-mengzi-2-32",
+      "start": 68,
+      "end": 87,
+      "textSHA256": "5234625e86079ce6332e025a23672488a7be840cab81ca4ee99e8eb0970183c4"
+    }
+  ],
+  "故不积蹞步，无以致千里；不积小流，无以成江海。": [
+    {
+      "pack": "core",
+      "source": "荀子",
+      "chapter": "第1章 劝学篇第一",
+      "id": "rysxguji-xunzi-1-5",
+      "start": 36,
+      "end": 59,
+      "textSHA256": "56927f4566a207ca24f21072a1b84f64a8cbe89ca9ad5501966e33ef867d052c"
+    }
+  ],
+  "假舟楫者，非能水也，而绝江河。": [
+    {
+      "pack": "core",
+      "source": "荀子",
+      "chapter": "第1章 劝学篇第一",
+      "id": "rysxguji-xunzi-1-2",
+      "start": 80,
+      "end": 95,
+      "textSHA256": "a73eac10ea5621e59c59c199dc50905c8e76242bbde81063de68c8f8f4394456"
+    }
+  ],
+  "子墨子解带为城，以牒为械": [
+    {
+      "pack": "core",
+      "source": "墨子",
+      "chapter": "第41章 公输第五十",
+      "id": "rysxguji-mozi-41-3",
+      "start": 7,
+      "end": 19,
+      "textSHA256": "00d004b883ce86e3a1513643214cb23135cc78afaba252384cd75358ed3cb25a"
+    }
+  ],
+  "冬温而夏凊，昏定而晨省": [
+    {
+      "pack": "core",
+      "source": "礼记",
+      "chapter": "第1章 曲礼",
+      "id": "rysxguji-liji-1-18",
+      "start": 7,
+      "end": 18,
+      "textSHA256": "16d56749135503f73cd71e1599322d4e6ee5423e4f0005efb9c1e8f716342fbb"
+    }
+  ],
+  "是故学然后知不足，教然后知困。": [
+    {
+      "pack": "core",
+      "source": "礼记",
+      "chapter": "第16章 学记",
+      "id": "rysxguji-liji-16-4",
+      "start": 26,
+      "end": 41,
+      "textSHA256": "113527544d037f60f85b2df4f93d5d0244911903f201e394483f68d821049408"
+    }
+  ],
+  "若阙地及泉，隧而相见，其谁曰不然？": [
+    {
+      "pack": "core",
+      "source": "春秋左传",
+      "chapter": "第2章 ◇隐公元年",
+      "id": "rysxguji-chunqiu-zuozhuan-2-12",
+      "start": 106,
+      "end": 123,
+      "textSHA256": "6065ac4db3d3379897ec75e90dca2bd1a1027944b7f1fab6c915edaa9f23001c"
+    }
+  ],
+  "郑人买其椟而还其珠": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第56章 右经",
+      "id": "rysxguji-hanfeizi-56-2",
+      "start": 106,
+      "end": 115,
+      "textSHA256": "10165863bd79c350393fb8b8c12ed335c29f9f44e6af7e06e481a4ff83d7dd40"
+    }
+  ],
+  "反归取之及反市罢遂不得履": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第56章 右经",
+      "id": "rysxguji-hanfeizi-56-26",
+      "start": 115,
+      "end": 127,
+      "textSHA256": "ebb7447ef3abc58722111db165ef0eca1df6ad33fac55be7f6d105ed189d1528"
+    }
+  ],
+  "以子之矛陷子之楯何如其人弗能应也": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第68章 难一第三十六【古人行事或有不合理韩子立义以难之】",
+      "id": "rysxguji-hanfeizi-68-4",
+      "start": 280,
+      "end": 296,
+      "textSHA256": "bf60663ebc41a98fc6fb8fbae127fee4a0b5bbadf2c2b5523fb9117a0378c634"
+    },
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第73章 难势第四十",
+      "id": "rysxguji-hanfeizi-73-4",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "4a2613f8ceae5b5fbc0124111377433d649f8d2c172273ec1351fba830151f3c"
+    }
+  ],
+  "兎走触株折颈而死因释其耒而守株": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第90章 五蠧第四十九",
+      "id": "rysxguji-hanfeizi-90-1",
+      "start": 210,
+      "end": 225,
+      "textSHA256": "625be924a02f4161598accfe59d1a65d881728d0a6830baa669f2b3ce4de9c44"
+    }
+  ],
+  "宣王死湣王立好一一聴之处士逃": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第45章 倒言七右经",
+      "id": "rysxguji-hanfeizi-45-27",
+      "start": 34,
+      "end": 48,
+      "textSHA256": "6b4744a8551f19b4fc9c750057f0bdde4d3294d7b70ed956b326b9969be5e3c2"
+    }
+  ],
+  "管仲曰老马之智可用也乃放老马而随之遂得道": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第29章 喻老第二十一",
+      "id": "rysxguji-hanfeizi-29-26",
+      "start": 20,
+      "end": 40,
+      "textSHA256": "5e21447b87fd1489594845a12ec7fe4fdef3f2db8aacb2994af6603612504e00"
+    }
+  ],
+  "今子欺之是教子欺也父欺子而不信其母非以成教也遂烹彘也": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第59章 叔向赋猎功多者受多功少者受少",
+      "id": "rysxguji-hanfeizi-59-6",
+      "start": 70,
+      "end": 96,
+      "textSHA256": "45a5a2cb2aaf8196f787e442e9c3eb6970c5c19f168e1465db89b17a7e072cca"
+    }
+  ],
+  "氓之蚩蚩，抱布贸丝。匪来贸丝，来即我谋。": [
+    {
+      "pack": "core",
+      "source": "诗经",
+      "chapter": "第58章 国风 卫风 氓",
+      "id": "rysxguji-shijing-58-1",
+      "start": 0,
+      "end": 20,
+      "textSHA256": "52788edea2508d11c88f936bbc1eb1856ab57ff512fda2ff8bfc292d83740cd2"
+    }
+  ],
+  "桃之夭夭，灼灼其华。之子于归，宜其室家。": [
+    {
+      "pack": "core",
+      "source": "诗经",
+      "chapter": "第6章 国风 周南 桃夭",
+      "id": "rysxguji-shijing-6-1",
+      "start": 0,
+      "end": 20,
+      "textSHA256": "ad9e10b5a0b9ac335c02935853a43333d3ba06492c1a8e2b9e9b24cfcae6013a"
+    }
+  ],
+  "风雨如晦，鸡鸣不已。既见君子，云胡不喜？": [
+    {
+      "pack": "core",
+      "source": "诗经",
+      "chapter": "第90章 国风 郑风 风雨",
+      "id": "rysxguji-shijing-90-3",
+      "start": 0,
+      "end": 20,
+      "textSHA256": "4d7151094b6337055a1a0ea3b30aca012b5987154af59c5880d478f05ea37d99"
+    }
+  ],
+  "心不在焉，视而不见，听而不闻，食而不知其味。": [
+    {
+      "pack": "core",
+      "source": "大学",
+      "chapter": "第1章 正文",
+      "id": "rysxguji-daxue-1-18",
+      "start": 55,
+      "end": 77,
+      "textSHA256": "91806364d822ccbdadb4b9c91a7c707cb73a5699a1a55dce4449fea6730c01dd"
+    },
+    {
+      "pack": "core",
+      "source": "礼记",
+      "chapter": "第40章 大学",
+      "id": "rysxguji-liji-40-8",
+      "start": 51,
+      "end": 73,
+      "textSHA256": "bb9b88419377086b7afd36ca02082577c9678fbd1de665d48419e43c4621b8e5"
+    }
+  ],
+  "人一能之己百之，人十能之己千之。": [
+    {
+      "pack": "core",
+      "source": "中庸",
+      "chapter": "第1章 正文",
+      "id": "rysxguji-zhongyong-1-31",
+      "start": 86,
+      "end": 102,
+      "textSHA256": "c1e0da2ad3688d5e0d50ba01b79a6c1452d92729471357d3b47355b248b03919"
+    }
+  ],
+  "履霜，坚冰至。": [
+    {
+      "pack": "core",
+      "source": "周易",
+      "chapter": "第2章 02. 坤（卦二）",
+      "id": "rysxguji-zhouyi-2-5",
+      "start": 3,
+      "end": 10,
+      "textSHA256": "f07ad36f7d095d86f2527e2f9c4bea45417bba28f6e8aa0ea15e5c59db85d706"
+    }
+  ],
+  "投我以木瓜，报之以琼琚。匪报也，永以为好也！": [
+    {
+      "pack": "core",
+      "source": "诗经",
+      "chapter": "第65章 国风 卫风 木瓜",
+      "id": "rysxguji-shijing-65-1",
+      "start": 0,
+      "end": 22,
+      "textSHA256": "92363eb79d60e1e968a6ffe1ce9b264d8b8abec47999b415f46860619a5ac961"
+    }
+  ],
+  "臨行密密縫，意恐遲遲歸。": [
+    {
+      "pack": "poetry",
+      "source": "遊子吟",
+      "chapter": "唐 · 孟郊",
+      "id": "poetry-27b65114cd604802c595a9ace1f30993-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "df6b156b59d8c85baa54fd8dcb384bd5d9dc66b95a324202699a27f37b238d29"
+    }
+  ],
+  "晚來天欲雪，能飲一杯無。": [
+    {
+      "pack": "poetry",
+      "source": "問劉十九",
+      "chapter": "唐 · 白居易",
+      "id": "poetry-6eea9b27ae93b7292ce379f2ca1e7b55-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "f368286e2c47efc6315ad35b78ca9ee78ffd027e879c9b7a1fd672bcc3ffc704"
+    }
+  ],
+  "肯與鄰翁相對飲，隔籬呼取盡餘桮。": [
+    {
+      "pack": "poetry",
+      "source": "客至",
+      "chapter": "唐 · 杜甫",
+      "id": "poetry-59b862adb359729b99369ab296a4377b-0",
+      "start": 51,
+      "end": 67,
+      "textSHA256": "4f87a2427b6a1b3029895f113ab4f9d0487afb4eb9dd1e14c8c2aebeeb76816d"
+    }
+  ],
+  "待到重陽日，還來就菊花。": [
+    {
+      "pack": "poetry",
+      "source": "過故人莊",
+      "chapter": "唐 · 孟浩然",
+      "id": "poetry-3c9de3c8098cd7efcdf36d3fb656faa6-0",
+      "start": 39,
+      "end": 51,
+      "textSHA256": "af4b8e9686f5671f20bc72df2ae4f6687db1a8eb05c9a28287dd2ffca601ab22"
+    }
+  ],
+  "敲门都不应，倚杖听江声。": [
+    {
+      "pack": "poetry",
+      "source": "临江仙",
+      "chapter": "宋 · 苏轼",
+      "id": "poetry-8b0f3ca6048fcae2e288699c8adef0b9-0",
+      "start": 25,
+      "end": 37,
+      "textSHA256": "3fe95fc3c7587a179be2ba573ef6cd3b847c31726c91af2eeabdbdaaf4a8c126"
+    }
+  ],
+  "松下問童子，言師採藥去。": [
+    {
+      "pack": "poetry",
+      "source": "訪羊尊師",
+      "chapter": "唐 · 孫革",
+      "id": "poetry-2c345567f51d7c4dd2d040009a650515-0",
+      "start": 0,
+      "end": 12,
+      "textSHA256": "8efe030c33e0c9d10d82fe302d9a0997d982c54fd0d9ef3e1ce83e02cbb067a6"
+    },
+    {
+      "pack": "poetry",
+      "source": "尋隱者不遇",
+      "chapter": "唐 · 賈島",
+      "id": "poetry-373fcdc9a82ad7ff1ab5c54942240a6d-0",
+      "start": 0,
+      "end": 12,
+      "textSHA256": "8efe030c33e0c9d10d82fe302d9a0997d982c54fd0d9ef3e1ce83e02cbb067a6"
+    }
+  ],
+  "欲得周郎顧，時時誤拂弦。": [
+    {
+      "pack": "poetry",
+      "source": "聽箏",
+      "chapter": "唐 · 李端",
+      "id": "poetry-515befd4672c514a1db9ba9b7ac14c28-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "e9fd170ec9c788970ca241066895202e868557c9295324db67f7df55d2a19b79"
+    }
+  ],
+  "何當共剪西窗燭，却話巴山夜雨時。": [
+    {
+      "pack": "poetry",
+      "source": "夜雨寄北",
+      "chapter": "唐 · 李商隱",
+      "id": "poetry-ee6fc8ee1031dc0dd9bba304750f9e07-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "14f397f28fadaa658f68e07203854ac2c722fd4313c5436cb30d5bfbfb8da315"
+    }
+  ],
+  "來日綺窗前，寒梅着花未。": [
+    {
+      "pack": "poetry",
+      "source": "雜詩三首 二",
+      "chapter": "唐 · 王維",
+      "id": "poetry-8bcb36b50bfa35073baf9dd382fd3669-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "70a6777c88ea0e8092250bb28c96389dcd0d384533cab68d5cf46a1015881f66"
+    }
+  ],
+  "遙知兄弟登高處，遍插茱萸少一人。": [
+    {
+      "pack": "poetry",
+      "source": "九月九日憶山東兄弟",
+      "chapter": "唐 · 王維",
+      "id": "poetry-2f33434935954deac1f5bfb962337d1e-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "bd270bd4d55a267dc5ef1ea345a03c0fb2d69d11f954a66193f1bd2e71fef932"
+    }
+  ],
+  "兩岸猨聲啼不盡，輕舟已過萬重山。": [
+    {
+      "pack": "poetry",
+      "source": "早發白帝城",
+      "chapter": "唐 · 李白",
+      "id": "poetry-f3d29aa7c3ff77d3e137ba91d4bdce31-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "005f8ea412ea22eb3b6abe2ef9165402e14fab8a5887c699b2e8923b7a60acde"
+    }
+  ],
+  "舊時王謝堂前燕，飛入尋常百姓家。": [
+    {
+      "pack": "poetry",
+      "source": "金陵五題 烏衣巷",
+      "chapter": "唐 · 劉禹錫",
+      "id": "poetry-c19c99070bbed8eeaef909262d9d95b0-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "0a19dbacc8343132d3be5340168619b965ac4090ad582c19b433cb796b142ed0"
+    }
+  ],
+  "姑蘇城外寒山寺，夜半鐘聲到客船。": [
+    {
+      "pack": "poetry",
+      "source": "楓橋夜泊",
+      "chapter": "唐 · 張繼",
+      "id": "poetry-cedb67bbf0dc83598068d2845c4f0dfc-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "4ce896e6a3265f48ddfe7d987b8faf0f8aa9d1736e53768c1a4eecd7fb52ab7e"
+    }
+  ],
+  "孤舟蓑笠翁，獨釣寒江雪。": [
+    {
+      "pack": "poetry",
+      "source": "江雪",
+      "chapter": "唐 · 柳宗元",
+      "id": "poetry-e040e33b407eec909764c2dfe79a0d1e-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "1bb3f60792ae51761d550ad8621b8c971b730addfa5ba0c45a1cbe9b386853dc"
+    }
+  ],
+  "隨風潛入夜，潤物細無聲。": [
+    {
+      "pack": "poetry",
+      "source": "春夜喜雨",
+      "chapter": "唐 · 杜甫",
+      "id": "poetry-853d5981055e206dacde3ff6cf6dce30-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "099b735a08841a31d422af676c629e4c8de433a32e8114854122c5d823482c00"
+    }
+  ],
+  "竹喧歸浣女，蓮動下漁舟。": [
+    {
+      "pack": "poetry",
+      "source": "山居秋暝",
+      "chapter": "唐 · 王維",
+      "id": "poetry-e809cc11ba34ec01868e203847f44040-0",
+      "start": 26,
+      "end": 38,
+      "textSHA256": "3d4b104ee65c7cb4a431f7617c52832f56d701fa0d3989cffe4bf246f50a4c55"
+    }
+  ],
+  "紅燭秋光冷畫屏，輕羅小扇撲流螢。": [
+    {
+      "pack": "poetry",
+      "source": "秋夕",
+      "chapter": "唐 · 杜牧",
+      "id": "poetry-d2b1e2612da18c27aa03018cd0c534df-0",
+      "start": 0,
+      "end": 16,
+      "textSHA256": "ae45fbd964b06b3e9ab753094477b69ca1f71d49248f43159408cebc6d540dfd"
+    }
+  ],
+  "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。": [
+    {
+      "pack": "poetry",
+      "source": "越调・天净沙秋思",
+      "chapter": "元 · 马致远",
+      "id": "poetry-789ac5cdc51ef8fd1cdb7dfeb359ef16-0",
+      "start": 0,
+      "end": 21,
+      "textSHA256": "8069d17f6e2d2319a39792e3ed6eca966a9e2863d554448d037c2f7f6eac7fea"
+    }
+  ],
+  "蓦然回首，那人却在，灯火阑珊处。": [
+    {
+      "pack": "poetry",
+      "source": "青玉案",
+      "chapter": "宋 · 辛弃疾",
+      "id": "poetry-52435d730eb1fe34fedb5741dde3a79c-0",
+      "start": 71,
+      "end": 87,
+      "textSHA256": "cd37fe8d8036b69bb07682d1a3c024f9fa07fb2f2bb5ab3ae10df940413b9015"
+    }
+  ],
+  "相顾无言，惟有泪千行。": [
+    {
+      "pack": "poetry",
+      "source": "江神子・江城子",
+      "chapter": "宋 · 苏轼",
+      "id": "poetry-7bd01e7551e260ddba3dd0c1cf1f7546-0",
+      "start": 67,
+      "end": 78,
+      "textSHA256": "e96a10ebfd481ee99eabab2d5383ff702d548ca787ef5468081508a0145fc444"
+    }
+  ],
+  "王師北定中原日，家祭無忘告乃翁。": [
+    {
+      "pack": "poetry",
+      "source": "示兒",
+      "chapter": "宋 · 陸游",
+      "id": "poetry-7a6fca63140d06144ffcaa91dda06b5e-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "c1f930e5f6a8052f7c404cd9da7babd2e3e24c5a5b3b00956e57ccea4d007af7"
+    }
+  ],
+  "問渠那得清如許，爲有源頭活水來。": [
+    {
+      "pack": "poetry",
+      "source": "觀書有感二首  其一",
+      "chapter": "宋 · 朱熹",
+      "id": "poetry-9a394b36ba908cf02cea3fa2b351972c-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "b8ea0da830931fa97ef36d172321944c2124bb9dcd1661750383d1174f31c3e7"
+    }
+  ],
+  "不識廬山真面目，只緣身在此山中。": [
+    {
+      "pack": "poetry",
+      "source": "題西林壁",
+      "chapter": "宋 · 蘇軾",
+      "id": "poetry-2313e660fb1f8812d6a33a6d8308387d-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "647653fd60a7facc0cc72e18a643bf5fad766c413632f79a04c931d7ddd9f584"
+    }
+  ],
+  "零落成泥碾作尘，只有香如故。": [
+    {
+      "pack": "poetry",
+      "source": "卜算子",
+      "chapter": "宋 · 陆游",
+      "id": "poetry-dbf9bc67156bbba94effe5c428796e72-0",
+      "start": 41,
+      "end": 55,
+      "textSHA256": "5589d104d170a25756cd748b17bfdc18053d2dee984d7ea7c11e62552e5a4374"
+    }
+  ],
+  "曲肱而枕之，乐亦在其中矣。": [
+    {
+      "pack": "core",
+      "source": "论语",
+      "chapter": "第7章 述而第七",
+      "id": "rysxguji-lunyu-7-14",
+      "start": 11,
+      "end": 24,
+      "textSHA256": "bc409b0e5d25326b8971a803cf240d3db93bad0f8e4f227eb1e10f47367790d5"
+    }
+  ],
+  "一箪食，一瓢饮，在陋巷，人不堪其忧，回也不改其乐。": [
+    {
+      "pack": "core",
+      "source": "论语",
+      "chapter": "第6章 雍也第六",
+      "id": "rysxguji-lunyu-6-11",
+      "start": 53,
+      "end": 78,
+      "textSHA256": "0a4ba8b2d0d0392f366217f4013db453d72513de6d6d2061cc6fb0b0972f588f"
+    }
+  ],
+  "从而谢焉，终不食而死。": [
+    {
+      "pack": "core",
+      "source": "礼记",
+      "chapter": "第2章 檀弓",
+      "id": "rysxguji-liji-2-187",
+      "start": 78,
+      "end": 89,
+      "textSHA256": "3ea6eba76504b193bb0108db642f62b8cbddf012647d8debf5feeea4efb16854"
+    }
+  ],
+  "蹴尔而与之，乞人不屑也。": [
+    {
+      "pack": "core",
+      "source": "孟子",
+      "chapter": "第9章 卷十一 告子上",
+      "id": "rysxguji-mengzi-9-11",
+      "start": 249,
+      "end": 261,
+      "textSHA256": "0a3ad54a788cda42b53afce63eac646163523a9ec5c34e0830cd3db90a68e09e"
+    }
+  ],
+  "三人言市有虎王信之乎王曰寡人信之": [
+    {
+      "pack": "core",
+      "source": "韩非子",
+      "chapter": "第45章 倒言七右经",
+      "id": "rysxguji-hanfeizi-45-8",
+      "start": 40,
+      "end": 56,
+      "textSHA256": "8e310c816cae90dd2c9e60e6c8ad802e5acd284ca57a44050555d98fb941a075"
+    }
+  ],
+  "苛政猛于虎也。": [
+    {
+      "pack": "core",
+      "source": "礼记",
+      "chapter": "第2章 檀弓",
+      "id": "rysxguji-liji-2-180",
+      "start": 103,
+      "end": 110,
+      "textSHA256": "5fe62bca3a8a4d152917b1716de97923b55f97efd7b85efbbf0f966128b44ab0"
+    }
+  ],
+  "染于苍则苍，染于黄则黄，所入者变，其色亦变": [
+    {
+      "pack": "core",
+      "source": "墨子",
+      "chapter": "第4章 所染第三",
+      "id": "rysxguji-mozi-4-1",
+      "start": 13,
+      "end": 34,
+      "textSHA256": "339617894f8bf13ea78ac2b0399a8f02018d7d8b4ea6de39deb433e56a61d360"
+    }
+  ],
+  "青、取之于蓝，而青于蓝；冰、水为之，而寒于水。": [
+    {
+      "pack": "core",
+      "source": "荀子",
+      "chapter": "第1章 劝学篇第一",
+      "id": "rysxguji-xunzi-1-1",
+      "start": 10,
+      "end": 33,
+      "textSHA256": "7196eac49ea3f4faebda3da15ba189cf983f3b74fd3790eede98666655ddaa4d"
+    }
+  ],
+  "以五十步笑百步，则何如？": [
+    {
+      "pack": "core",
+      "source": "孟子",
+      "chapter": "第1章 卷一 梁惠王上",
+      "id": "rysxguji-mengzi-1-3",
+      "start": 164,
+      "end": 176,
+      "textSHA256": "c828ef4ff5e4fcc819ee673591ff8215c49d9fd5212ce08f6888330b2535d7c4"
+    }
+  ],
+  "一鼓作气，再而衰，三而竭。": [
+    {
+      "pack": "core",
+      "source": "春秋左传",
+      "chapter": "第40章 ◇庄公十年",
+      "id": "rysxguji-chunqiu-zuozhuan-40-5",
+      "start": 19,
+      "end": 32,
+      "textSHA256": "4a0877ddfbc10df36eb1dc420443877465ea8681566f06da3cca0d533f442e1f"
+    }
+  ],
+  "未諳姑食性，先遣小姑嘗。": [
+    {
+      "pack": "poetry",
+      "source": "新嫁娘詞三首 三",
+      "chapter": "唐 · 王建",
+      "id": "poetry-08e4b32ebb9f209a37c06e5af6add483-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "4693ec875693a82659f61db4c374b489e6639991e178b31ec32fbf73ae133557"
+    }
+  ],
+  "畫眉深淺入時無。": [
+    {
+      "pack": "poetry",
+      "source": "近試上張籍水部",
+      "chapter": "唐 · 朱慶餘",
+      "id": "poetry-fb29fbc301cd7df1abf2ecd44ba19e93-0",
+      "start": 27,
+      "end": 35,
+      "textSHA256": "fd9e65e5c24ead0543b6094e824f96bc9bf1662d3f7ca5f2469880a67cc497fa"
+    }
+  ],
+  "小荷纔露尖尖角，早有蜻蜓立上頭。": [
+    {
+      "pack": "poetry",
+      "source": "小池",
+      "chapter": "宋 · 楊萬里",
+      "id": "poetry-42071b48475e1d40f64f78d33308f083-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "7eb33a2b295eff3f878306e07e7673cc2b5bf1db52d973c3b0613e810caf2cbf"
+    }
+  ],
+  "接天蓮葉無窮碧，映日荷花別樣紅。": [
+    {
+      "pack": "poetry",
+      "source": "曉出浄慈送林子方二首  其二",
+      "chapter": "宋 · 楊萬里",
+      "id": "poetry-effc278c1ee9ada8298d21ff70a4b16f-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "9028e002402d22d98ca5ce77611929b7c5759180fa1c57a6c21a5215515bb655"
+    }
+  ],
+  "近鄉情更怯，不敢問來人。": [
+    {
+      "pack": "poetry",
+      "source": "渡漢江",
+      "chapter": "唐 · 李頻",
+      "id": "poetry-0056b03131a989ee27e3b4da4c342bcb-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "8939cf2c8c8eef7cf311e083bc1e16c72cf2c18155c76a8b90969307e123083c"
+    },
+    {
+      "pack": "poetry",
+      "source": "渡漢江",
+      "chapter": "唐 · 宋之問",
+      "id": "poetry-86986ef3110510db7a3718db861eb7a6-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "8a5d4cbc9efccc2a6671dce28534b6b015d8594dcebedc895dfdf121c3261ee4"
+    }
+  ],
+  "兒童相見不相識，笑問客從何處來。": [
+    {
+      "pack": "poetry",
+      "source": "回鄉偶書二首 一",
+      "chapter": "唐 · 賀知章",
+      "id": "poetry-7dfb2742ab4f124d7354382b87ac6e0d-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "82f2a9e107e9a094dfdc06f9468670e7a5d5cbd4f16a8176a4b7ed8244886294"
+    }
+  ],
+  "勸君更盡一杯酒，西出陽關無故人。": [
+    {
+      "pack": "poetry",
+      "source": "渭城曲",
+      "chapter": "唐 · 王維",
+      "id": "poetry-9d1578a67caf5428e66ec898084f2295-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "8be47f6b195291ecad6eee4ad9a379cdfd57a61e188206274d3edfd57d6bc5b6"
+    }
+  ],
+  "孤帆遠影碧山盡，唯見長江天際流。": [
+    {
+      "pack": "poetry",
+      "source": "黃鶴樓送孟浩然之廣陵",
+      "chapter": "唐 · 李白",
+      "id": "poetry-b5f746534705cccf9f0cceac0b4a084c-0",
+      "start": 17,
+      "end": 33,
+      "textSHA256": "4b69da47bfed60487010688d5b5e4fdbecdb486969bd4bece48f742b73164c31"
+    }
+  ],
+  "舉杯邀明月，對影成三人。": [
+    {
+      "pack": "poetry",
+      "source": "月下獨酌四首 一",
+      "chapter": "唐 · 李白",
+      "id": "poetry-e8cb6a0ca813208c83e2badbe8d336fe-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "4e2ebf237f4b0b5fc8695577372af7ffeea1b4ba3c1e9f44f65594240974e1ab"
+    }
+  ],
+  "獨坐幽篁裏，彈琴復長嘯。": [
+    {
+      "pack": "poetry",
+      "source": "輞川集 竹里館",
+      "chapter": "唐 · 王維",
+      "id": "poetry-a5483fb1f0bc9c3ee397a9e525061ee4-0",
+      "start": 0,
+      "end": 12,
+      "textSHA256": "65c24a22279a9043ecab89dc1b9f225523181b1b03e98430c089c20ad0512105"
+    }
+  ],
+  "夜來風雨聲，花落知多少。": [
+    {
+      "pack": "poetry",
+      "source": "春曉",
+      "chapter": "唐 · 孟浩然",
+      "id": "poetry-2ab6fd52dde7ebc33c830a566fa26bd7-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "db45781aef486e524f00310e9f3989d2fa4ffa629181282918c1d9bf9b36e84c"
+    }
+  ],
+  "啼時驚妾夢，不得到遼西。": [
+    {
+      "pack": "poetry",
+      "source": "春怨",
+      "chapter": "唐 · 金昌緒",
+      "id": "poetry-ba79dded170701e2c49860c52184d218-0",
+      "start": 13,
+      "end": 25,
+      "textSHA256": "933d248ebcbdcc5617ff67bbef798a67b5038fd7ef510ca8850897f526571a59"
+    }
+  ],
+  "海上生明月，天涯共此時。": [
+    {
+      "pack": "poetry",
+      "source": "望月懷遠",
+      "chapter": "唐 · 張九齡",
+      "id": "poetry-538fe3b8897d9acc06eb3d0107e94dbb-0",
+      "start": 0,
+      "end": 12,
+      "textSHA256": "baf8dd35b2c95f78d4d977d4442493ec3bc875299cbcdd257081bb2ccf8c3973"
+    }
+  ],
+  "牀前看月光，疑是地上霜。": [
+    {
+      "pack": "poetry",
+      "source": "靜夜思",
+      "chapter": "唐 · 李白",
+      "id": "poetry-ada9a92cae1afc927bb42284efd3a96b-0",
+      "start": 0,
+      "end": 12,
+      "textSHA256": "f23743dc1ba9239c4e849c3a82cb8f6d274e048dc2be8ae8c11be50f6861adf2"
+    }
+  ],
+  "蒹葭苍苍，白露为霜。所谓伊人，在水一方": [
+    {
+      "pack": "core",
+      "source": "诗经",
+      "chapter": "第129章 国风 秦风 蒹葭",
+      "id": "rysxguji-shijing-129-1",
+      "start": 0,
+      "end": 19,
+      "textSHA256": "b8260f4912b35a692b7cb4b7a35e647f3f46ad7e4a26fd0c7d280938d875b092"
+    }
+  ],
+  "日日思君不见君，共饮长江水。": [
+    {
+      "pack": "poetry",
+      "source": "卜算子",
+      "chapter": "宋 · 李之仪",
+      "id": "poetry-9061da915fdfc36db6875c18d69a5570-0",
+      "start": 13,
+      "end": 27,
+      "textSHA256": "2035791e927a07526420eaf2a1c4f9d355b17a970a46e3f2d1241b6c5fe74ff8"
+    }
+  ],
+  "昔我往矣，杨柳依依。今我来思，雨雪霏霏。": [
+    {
+      "pack": "core",
+      "source": "诗经",
+      "chapter": "第167章 小雅 鹿鸣之什 采薇",
+      "id": "rysxguji-shijing-167-6",
+      "start": 0,
+      "end": 20,
+      "textSHA256": "192b6a9ed6298f27b2b0957ede2190d1e436947f107252ff9fbb734dc533231b"
+    }
+  ],
+  "风一更，雪一更，聒碎乡心梦不成，故园无此声": [
+    {
+      "pack": "poetry",
+      "source": "长相思·山一程",
+      "chapter": "清 · 纳兰性德",
+      "id": "poetry-ea69da02fbd64e9c4bf00fd28f3af544-0",
+      "start": 22,
+      "end": 43,
+      "textSHA256": "6b875e9d685153280296a6bba450b0c1cf2cf6f59d07acd0a041b1acc86f9eba"
+    }
+  ]
+}

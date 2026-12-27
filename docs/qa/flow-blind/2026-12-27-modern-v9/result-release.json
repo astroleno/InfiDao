@@ -1,0 +1,1095 @@
+{
+  "fingerprint": "6c0da5e89ee0afcdb67c911cbfa4c8f30f1e6468ed1ecebf7532331eb31037a1",
+  "rev": "ee6aac4c2692be2b9d776870828eb08c31222795",
+  "runtime": "v22.22.0",
+  "summary": {
+    "primary": {
+      "n": 78,
+      "pool": 43,
+      "raw6": 36,
+      "raw12": 39,
+      "input1": 13,
+      "input6": 36,
+      "input12": 40,
+      "mrr12": 0.2916
+    },
+    "core": {
+      "n": 60,
+      "pool": 31,
+      "raw6": 27,
+      "raw12": 30,
+      "input1": 9,
+      "input6": 27,
+      "input12": 31,
+      "mrr12": 0.2913
+    },
+    "mixed": {
+      "n": 18,
+      "pool": 12,
+      "raw6": 9,
+      "raw12": 9,
+      "input1": 4,
+      "input6": 9,
+      "input12": 9,
+      "mrr12": 0.2926
+    },
+    "paraphrase": {
+      "n": 18,
+      "pool": 6,
+      "raw6": 5,
+      "raw12": 6,
+      "input1": 0,
+      "input6": 5,
+      "input12": 6,
+      "mrr12": 0.0967
+    },
+    "contrast": {
+      "n": 12,
+      "pool": 8,
+      "raw6": 7,
+      "raw12": 7,
+      "input1": 0,
+      "input6": 7,
+      "input12": 7,
+      "mrr12": 0.2278
+    },
+    "literal": {
+      "n": 16,
+      "pool": 16,
+      "raw6": 16,
+      "raw12": 16,
+      "input1": 15,
+      "input6": 16,
+      "input12": 16,
+      "mrr12": 0.9688
+    }
+  },
+  "checks": {
+    "pair6": {
+      "both": 3,
+      "onlyOne": 6,
+      "neither": 9
+    },
+    "pair12": {
+      "both": 4,
+      "onlyOne": 6,
+      "neither": 8
+    },
+    "contrast6": {
+      "targetAhead": 7,
+      "decoyAhead": 0,
+      "neither": 5
+    },
+    "contrast12": {
+      "targetAhead": 7,
+      "decoyAhead": 0,
+      "neither": 5
+    }
+  },
+  "results": [
+    {
+      "id": "001",
+      "key": "I01",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "002",
+      "key": "I02",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "003",
+      "key": "I03",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "004",
+      "key": "I04",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "005",
+      "key": "I05",
+      "type": "primary",
+      "scope": "core",
+      "raw": 3,
+      "used": 3
+    },
+    {
+      "id": "006",
+      "key": "I06",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "007",
+      "key": "I07",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "008",
+      "key": "I08",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "009",
+      "key": "I09",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "010",
+      "key": "I10",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "011",
+      "key": "A01",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "012",
+      "key": "A02",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "013",
+      "key": "A03",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "014",
+      "key": "A04",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "015",
+      "key": "A05",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "016",
+      "key": "A06",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "017",
+      "key": "A07",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "018",
+      "key": "A08",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "019",
+      "key": "A09",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "020",
+      "key": "A10",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "021",
+      "key": "L01",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "022",
+      "key": "L02",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "023",
+      "key": "L03",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "024",
+      "key": "L04",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "025",
+      "key": "L05",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "026",
+      "key": "L06",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "027",
+      "key": "L07",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "028",
+      "key": "L08",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "029",
+      "key": "L09",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "030",
+      "key": "L10",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "031",
+      "key": "R01",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "032",
+      "key": "R02",
+      "type": "primary",
+      "scope": "core",
+      "raw": 29,
+      "used": 7
+    },
+    {
+      "id": "033",
+      "key": "R03",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "034",
+      "key": "R04",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "035",
+      "key": "R05",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "036",
+      "key": "R06",
+      "type": "primary",
+      "scope": "core",
+      "raw": 3,
+      "used": 3
+    },
+    {
+      "id": "037",
+      "key": "R07",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "038",
+      "key": "R08",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "039",
+      "key": "R09",
+      "type": "primary",
+      "scope": "core",
+      "raw": 11,
+      "used": 11
+    },
+    {
+      "id": "040",
+      "key": "R10",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "041",
+      "key": "N01",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "042",
+      "key": "N02",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "043",
+      "key": "N03",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "044",
+      "key": "N04",
+      "type": "primary",
+      "scope": "core",
+      "raw": 3,
+      "used": 3
+    },
+    {
+      "id": "045",
+      "key": "N05",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "046",
+      "key": "N06",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "047",
+      "key": "N07",
+      "type": "primary",
+      "scope": "core",
+      "raw": 3,
+      "used": 3
+    },
+    {
+      "id": "048",
+      "key": "N08",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "049",
+      "key": "N09",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "050",
+      "key": "N10",
+      "type": "primary",
+      "scope": "core",
+      "raw": 6,
+      "used": 6
+    },
+    {
+      "id": "051",
+      "key": "S01",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "052",
+      "key": "S02",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "053",
+      "key": "S03",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "054",
+      "key": "S04",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "055",
+      "key": "S05",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "056",
+      "key": "S06",
+      "type": "primary",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "057",
+      "key": "S07",
+      "type": "primary",
+      "scope": "core",
+      "raw": 8,
+      "used": 7
+    },
+    {
+      "id": "058",
+      "key": "S08",
+      "type": "primary",
+      "scope": "core",
+      "raw": 10,
+      "used": 10
+    },
+    {
+      "id": "059",
+      "key": "S09",
+      "type": "primary",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "060",
+      "key": "S10",
+      "type": "primary",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "061",
+      "key": "P01",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "062",
+      "key": "P02",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "063",
+      "key": "P03",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 3,
+      "used": 3
+    },
+    {
+      "id": "064",
+      "key": "P04",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5
+    },
+    {
+      "id": "065",
+      "key": "P05",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 15,
+      "used": null
+    },
+    {
+      "id": "066",
+      "key": "P06",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 3,
+      "used": 3
+    },
+    {
+      "id": "067",
+      "key": "P07",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5
+    },
+    {
+      "id": "068",
+      "key": "P08",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "069",
+      "key": "P09",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "070",
+      "key": "P10",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "071",
+      "key": "P11",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "072",
+      "key": "P12",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "073",
+      "key": "P13",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5
+    },
+    {
+      "id": "074",
+      "key": "P14",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "075",
+      "key": "P15",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "076",
+      "key": "P16",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "077",
+      "key": "P17",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 39,
+      "used": null
+    },
+    {
+      "id": "078",
+      "key": "P18",
+      "type": "primary",
+      "scope": "mixed",
+      "raw": 22,
+      "used": null
+    },
+    {
+      "id": "079",
+      "key": "I01",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "080",
+      "key": "I02",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "081",
+      "key": "A02",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "082",
+      "key": "A04",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "083",
+      "key": "L01",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "084",
+      "key": "L04",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "085",
+      "key": "R01",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "086",
+      "key": "R02",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "087",
+      "key": "N01",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": 4,
+      "used": 4
+    },
+    {
+      "id": "088",
+      "key": "N03",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "089",
+      "key": "S01",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "090",
+      "key": "S05",
+      "type": "paraphrase",
+      "scope": "core",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "091",
+      "key": "P02",
+      "type": "paraphrase",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "092",
+      "key": "P05",
+      "type": "paraphrase",
+      "scope": "mixed",
+      "raw": 11,
+      "used": 11
+    },
+    {
+      "id": "093",
+      "key": "P07",
+      "type": "paraphrase",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5
+    },
+    {
+      "id": "094",
+      "key": "P12",
+      "type": "paraphrase",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "095",
+      "key": "P13",
+      "type": "paraphrase",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5
+    },
+    {
+      "id": "096",
+      "key": "P16",
+      "type": "paraphrase",
+      "scope": "mixed",
+      "raw": null,
+      "used": null
+    },
+    {
+      "id": "097",
+      "key": "I03",
+      "type": "contrast",
+      "scope": "core",
+      "raw": 2,
+      "used": 2,
+      "decoy": null
+    },
+    {
+      "id": "098",
+      "key": "I05",
+      "type": "contrast",
+      "scope": "core",
+      "raw": 2,
+      "used": 2,
+      "decoy": null
+    },
+    {
+      "id": "099",
+      "key": "A02",
+      "type": "contrast",
+      "scope": "core",
+      "raw": 2,
+      "used": 2,
+      "decoy": null
+    },
+    {
+      "id": "100",
+      "key": "A07",
+      "type": "contrast",
+      "scope": "core",
+      "raw": null,
+      "used": null,
+      "decoy": null
+    },
+    {
+      "id": "101",
+      "key": "A04",
+      "type": "contrast",
+      "scope": "core",
+      "raw": 2,
+      "used": 2,
+      "decoy": null
+    },
+    {
+      "id": "102",
+      "key": "A06",
+      "type": "contrast",
+      "scope": "core",
+      "raw": 3,
+      "used": 3,
+      "decoy": null
+    },
+    {
+      "id": "103",
+      "key": "L01",
+      "type": "contrast",
+      "scope": "core",
+      "raw": null,
+      "used": null,
+      "decoy": null
+    },
+    {
+      "id": "104",
+      "key": "L03",
+      "type": "contrast",
+      "scope": "core",
+      "raw": null,
+      "used": null,
+      "decoy": null
+    },
+    {
+      "id": "105",
+      "key": "P02",
+      "type": "contrast",
+      "scope": "mixed",
+      "raw": null,
+      "used": null,
+      "decoy": null
+    },
+    {
+      "id": "106",
+      "key": "P04",
+      "type": "contrast",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5,
+      "decoy": null
+    },
+    {
+      "id": "107",
+      "key": "P08",
+      "type": "contrast",
+      "scope": "mixed",
+      "raw": 15,
+      "used": null,
+      "decoy": null
+    },
+    {
+      "id": "108",
+      "key": "P03",
+      "type": "contrast",
+      "scope": "mixed",
+      "raw": 5,
+      "used": 5,
+      "decoy": null
+    },
+    {
+      "id": "109",
+      "key": "I03",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "110",
+      "key": "I07",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "111",
+      "key": "A05",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "112",
+      "key": "A08",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "113",
+      "key": "L03",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "114",
+      "key": "L10",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "115",
+      "key": "R04",
+      "type": "literal",
+      "scope": "core",
+      "raw": 2,
+      "used": 2
+    },
+    {
+      "id": "116",
+      "key": "R09",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "117",
+      "key": "N05",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "118",
+      "key": "N10",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "119",
+      "key": "S05",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "120",
+      "key": "S07",
+      "type": "literal",
+      "scope": "core",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "121",
+      "key": "P02",
+      "type": "literal",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "122",
+      "key": "P09",
+      "type": "literal",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "123",
+      "key": "P11",
+      "type": "literal",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    },
+    {
+      "id": "124",
+      "key": "P16",
+      "type": "literal",
+      "scope": "mixed",
+      "raw": 1,
+      "used": 1
+    }
+  ]
+}

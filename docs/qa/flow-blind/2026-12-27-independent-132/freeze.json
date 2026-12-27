@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "baseline": "dcfd66b",
+  "frozenAt": "2026-12-27T03:09:33.906Z",
+  "frozenFiles": {
+    "questions.json": "9f4ec1daa5e85a5491254bae752b75b703318b98ccaec0414737aa974412c193",
+    "references.json": "0126bb7e606086fa4faf1070139f14dac7a33757602c155d86e11f197fe5e7ec",
+    "run.cjs": "8f29514462a02c50bdce7fd76b7c46b8f8a80444480d514676f80f19654da4c3",
+    "metrics.cjs": "5f779ad1c5f113196f3404db3938cac8b9295ecdbbddce8bf1e1f1fe5b7fd979",
+    "corpus.cjs": "ef7894e2eb92aaf9a473d6078eb517a5db0ba184cabab315224346269f5135f4",
+    "validate.cjs": "fd646faf305865384c405f1781add80fe13c254aeeb64184bba8fd2d25ceadb0",
+    "freeze.cjs": "d21e34b76e1c67b20c61dbeaefda299a98e9fa6162bab87bba128d4ec0544293"
+  },
+  "corpus": {
+    "coreVersion": "guji-core-v1",
+    "poetryVersion": "poetry-63eda33f1cb2bed8",
+    "files": {
+      "data/corpus-manifest.json": "e0fb16868d57f3d338375676b54829140daff06388fca77c9b5d91ce665ce56a",
+      "data/content-packs/manifest.json": "bb6ed11595cbc5fb92b47b66444ace62984450c79be733492bc15de7818255f1",
+      "data/poetry/selected-1000-v10/manifest.json": "54ae00e1466ed7a21fad18c26379e151b3003e3cfa9e3440fea540d6b954ed60",
+      "data/sixclassics-sample.jsonl": "46eba6e46169a1ad701ad8c9ed3b4108b0fa184b77d1893e77bcac4572d9ab37",
+      "data/rysxguji/guji-core-v1.jsonl": "596df3e835e2ba53971ffa303bfe480ebe808f6692533073be8d460ebd2ed431",
+      "data/poetry/selected-1000-v10/shard-0.sqlite": "23e2bd73d32e8c5f6c13f9b914e91c340102cee91b8fd776f262dbd385871d25",
+      "data/poetry/selected-1000-v10/shard-1.sqlite": "89ee2ec69da675abe50232adacc3cdbe63f59fbcba9b5335387db00c84d42c61",
+      "data/poetry/selected-1000-v10/shard-2.sqlite": "d10210990c992cede9d25269529b29200fa295843faa78b8f639c049abecad4a",
+      "data/poetry/selected-1000-v10/shard-3.sqlite": "4c07c32684d9fa09000bb6f41f718a80685dcf1a6ec696dfe04b58804a3462c5",
+      "data/poetry/selected-1000-v10/shard-4.sqlite": "2692950673f04535744cc50b9463af75e0fe891c93de78b926249186419cd9ba",
+      "data/poetry/selected-1000-v10/shard-5.sqlite": "f8a4d32333bb66db08e230c998351d7eab88ecb57c6fda7edd3bc49ddb06de67",
+      "data/poetry/selected-1000-v10/shard-6.sqlite": "29dfa53a41cbd786db7e0ce9bb222430e4a4d93574df7408b3ebf3b7e1467a0f",
+      "data/poetry/selected-1000-v10/shard-7.sqlite": "bf659424e347fefb31defb3551ca34e8362152d00094bd957b7147afba1a0f58",
+      "data/poetry/selected-1000-v10/shard-8.sqlite": "d07d85833f8e36741d3b9bc6b8e6177988056d1718793e9bd45ed9264f4745f2",
+      "data/poetry/selected-1000-v10/shard-9.sqlite": "736c19892adcbbac3294c1047428f85a3b644bb9c662095f3e169042e7d6c2cd",
+      "data/poetry/selected-1000-v10/shard-a.sqlite": "22ec8cc7b3adc5ac9bbc6ba88fdc826429ad41172c1e793e890079756852e171",
+      "data/poetry/selected-1000-v10/shard-b.sqlite": "593845b3cf5302b1b02ffc35b2c4e6529f39fbe056b3cea36f9932c27cfdc1de",
+      "data/poetry/selected-1000-v10/shard-c.sqlite": "18f761d4beafb97fe559cbe3639e0f1c7fbcc2f84751bcbd6437f619ed1936ba",
+      "data/poetry/selected-1000-v10/shard-d.sqlite": "ed104e07650f071228d345c2afcd06e933ac644b7033eb1c3b2315fee4d9cc1b",
+      "data/poetry/selected-1000-v10/shard-e.sqlite": "b5f08cc1f996d9820d829775f1c2c6ac4cbffd10e76d2803b805fab19ccb1de1",
+      "data/poetry/selected-1000-v10/shard-f.sqlite": "49447d1c331c28ef3aa8923884cd51073ec9ea812e3a60e04ac5bd6d55548db6"
+    }
+  },
+  "counts": {
+    "questions": 132,
+    "rewritePairs": 52,
+    "contrastPairs": 14
+  },
+  "rules": {
+    "inputs": "Use only free-form modern terms and the focus. No additional semantics, forced IDs, exclusions or model planning.",
+    "ranking": "Run candidatesFor, then compactCandidates(rows,terms). Score compacted input in its original order, up to 12.",
+    "exactHit": "First single excerpt containing the entire literal target quote by String.includes. Do not normalize scripts, punctuation or spelling. Multiple editions with the same exact passage count.",
+    "rank": "One-based rank or null. Uncompacted rank is diagnostic only.",
+    "rewritePairs": "Both independent phrasings must hit the shared quote by k. The denominator is the number of pairs.",
+    "contrast": "Each direction ranks an intended quote versus a specified near miss. A win requires the intended quote by k, strictly ahead of the distractor or with distractor absent. Both missing and ties are never wins. Both directions must win for a contrast pair to pass.",
+    "thresholds": [
+      1,
+      6,
+      12
+    ],
+    "totals": "Overall includes every question including both contrast directions. Separate rates for rewrite-only, contrast-only, scope, target pack and theme. Percentages are rounded to two decimals."
+  }
+}
