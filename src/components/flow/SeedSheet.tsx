@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import styles from './flow.module.css';
 import { FlowWaiting } from './FlowWaiting';
 import { useFlowDialog } from './useFlowDialog';
@@ -28,7 +29,7 @@ export function SeedSheet({ returnFocus, excerpt, open, value, busy, continuing 
     <div className={styles.sheetBackdrop} role="presentation" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section ref={dialogRef} className={styles.seedSheet} role="dialog" aria-modal="true" aria-labelledby="flow-seed-title">
         <h2 id="flow-seed-title">{continuing ? '添一念' : '带着一念进入经典'}</h2>
-        {continuing && excerpt ? <p id="flow-seed-context" className={styles.seedExcerpt}>{excerpt}</p>
+        {continuing && excerpt ? <p id="flow-seed-context" className={styles.seedExcerpt} lang="zh-Hant">{excerpt}</p>
           : <p id="flow-seed-context" className={styles.muted}>{continuing ? '与眼前的经文相连，也可以带来新的方向。' : '可以写，也可以留空，从精选经文开始。'}</p>}
         <label className={styles.srOnly} htmlFor="flow-seed-input">此刻的一念</label>
         <textarea id="flow-seed-input" value={value} maxLength={THOUGHT_LIMIT} disabled={busy}
@@ -48,7 +49,10 @@ export function SeedSheet({ returnFocus, excerpt, open, value, busy, continuing 
         {busy && <FlowWaiting busy={waitingForHead} onCancel={onCancel} cancelRef={cancelRef} />}
         <div className={styles.sheetActions}>
           <button className={styles.textButton} type="button" onClick={onClose}>返回阅读</button>
-          <button className={styles.primaryButton} type="button" disabled={!canSubmit} onClick={onSubmit}>{busy ? '正在展开' : continuing ? '沿此念继续' : '开始阅读'}</button>
+          <button className={styles.primaryButton} type="button" disabled={!canSubmit} onClick={onSubmit}>
+            {busy ? '正在展开' : continuing ? '沿此念继续' : '开始阅读'}
+            {!busy && <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />}
+          </button>
         </div>
       </section>
     </div>

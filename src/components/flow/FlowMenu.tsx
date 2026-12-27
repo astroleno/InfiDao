@@ -223,7 +223,7 @@ export function FlowMenu(props: Props) {
         </div>}
         {reading && <div className={styles.readingMenuGroup} role="group" aria-label="眼前经句">
           <p className={styles.readingMenuSource}>{reading.source}</p>
-          {reading.excerpt && <p className={styles.readingMenuExcerpt}>{reading.excerpt}</p>}
+          {reading.excerpt && <p className={styles.readingMenuExcerpt} lang="zh-Hant">{reading.excerpt}</p>}
           {reading.onMeaning && <button className={styles.textButton} type="button" aria-haspopup="dialog" onClick={() => act(reading.onMeaning!)}><BookOpen aria-hidden="true" />{reading.meaningLabel || '释义'}<ChevronRight aria-hidden="true" /></button>}
           <button className={styles.textButton} type="button" aria-expanded={reading.sourceOpen} onClick={() => act(reading.onSource)}><ScrollText aria-hidden="true" />{reading.sourceOpen ? '收起原文' : '原文'}<ChevronRight aria-hidden="true" /></button>
           <div className={styles.readingTools}>

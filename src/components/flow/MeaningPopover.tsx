@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from 'react';
 import type { FlowFrame } from '@/lib/flow/contracts';
+import { citedWords } from '@/lib/flow/relation-evidence';
 import { ClassicExcerpt } from './LinkedText';
 import { useFlowDialog } from './useFlowDialog';
 import styles from './flow.module.css';
@@ -19,12 +20,6 @@ export function explanationLabel(frame: FlowFrame) {
   return hasGloss ? '释义' : '';
 }
 
-// The citation in a word gloss refers to the previous quotation only.
-function citedWords(note: string) {
-  return Array.from(note.matchAll(/“(\p{Script=Han}{1,16})”|「(\p{Script=Han}{1,16})」/gu),
-    match => (match[1] ?? match[2])!).sort((a, b) => b.length - a.length);
-}
-
 /** Keep reading and branching on the original surface. No request is needed
  * to put the checked explanation and its actual source side by side. */
 export function MeaningPopover({ frame, previous, children, onClose, returnFocus }: {
@@ -38,6 +33,7 @@ export function MeaningPopover({ frame, previous, children, onClose, returnFocus
   const gloss = frame.knowledge?.sense;
   const sense = previous?.word && relation && typeof gloss === 'string' && gloss.trim();
   const evidence = citedWords(relation);
+  // A word gloss belongs to the source of a tap, never its destination.
   const earlier = sense ? [...citedWords(sense), ...evidence] : evidence;
   return <div className={styles.meaningBackdrop} data-flow-meaning-backdrop role="presentation"
     onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
