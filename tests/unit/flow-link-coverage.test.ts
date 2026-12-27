@@ -54,7 +54,7 @@ test('the opening order is stable and deliberate taps still reach unread quotati
       if (first.target.source !== row.source) counts.isolatedCrossBook++;
       const alternative = linkedReading(frame, word, [quote, first.quote], rows);
       if (alternative) {
-        expect(alternative.quote).not.toBe(first.quote);
+        expect([quote, first.quote]).not.toContain(alternative.quote);
         counts.alternativeAfterFirst++;
       }
       const later = linkedReading(frame, word, seen, rows);
@@ -69,7 +69,11 @@ test('the opening order is stable and deliberate taps still reach unread quotati
   }
 
   if (process.env.FLOW_LINK_COVERAGE === '1') console.info(JSON.stringify(counts));
-  expect(counts.withHistory).toBeGreaterThanOrEqual(550);
-  expect(counts.withHistoryCrossBook).toBeGreaterThanOrEqual(275);
-  expect(counts.sourcesWithChoice).toBeGreaterThanOrEqual(27);
+  // Reported against this exact segmentation. If it changes, compare the
+  // reachable destinations before accepting a new denominator.
+  expect(counts.positions).toBe(1132);
+  expect(counts.alternativeAfterFirst).toBeGreaterThanOrEqual(367);
+  expect(counts.withHistory).toBeGreaterThanOrEqual(730);
+  expect(counts.withHistoryCrossBook).toBeGreaterThanOrEqual(393);
+  expect(counts.sourcesWithChoice).toBeGreaterThanOrEqual(71);
 });
