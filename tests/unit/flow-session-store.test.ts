@@ -225,6 +225,12 @@ test('a long graph can revisit a retired passage without storing a second histor
   const { earlier, chain } = await restarted.getContinuation(owner, 'a');
   expect(earlier).toEqual(frames.slice(0, 6).map(frame => frame.quote));
   expect(Object.keys(chain.nodes)).toHaveLength(64);
+  const at68 = await restarted.getContinuation(owner, 'a', 'f68');
+  expect(at68.earlier).toEqual(['句1', '句2', '句3', '句4']);
+  expect(Object.keys(at68.chain.nodes)).toEqual(frames.slice(4, 68).map(item => item.id));
+  expect((await restarted.getContinuation(owner, 'a', 'f4')).earlier).toEqual([]);
+  expect((await restarted.getContinuation(owner, 'a', 'invalid')).earlier).toEqual([]);
+  await expect(restarted.getContinuation('another', 'a', 'f68')).rejects.toMatchObject({ code: 'CHAIN_EXPIRED' });
   expect((await restarted.getChain(owner, 'a', 'other')).nodes.other).toBeUndefined();
   await expect(restarted.getChain('another', 'a', 'f2')).rejects.toMatchObject({ code: 'CHAIN_EXPIRED' });
   expect(await f.backend.read('flow:session:' + owner)).toEqual(stored);
@@ -232,6 +238,7 @@ test('a long graph can revisit a retired passage without storing a second histor
   f.advance(SESSION_TTL_MS - 1000);
   expect((await restarted.getChain(owner, 'a', 'f4')).nodes.f4).toBeUndefined();
   expect((await restarted.getContinuation(owner, 'a')).earlier).toEqual([]);
+  expect((await restarted.getContinuation(owner, 'a', 'f68')).earlier).toEqual([]);
 });
 
 test('a wrong expected cursor cannot commit or replace the current checkpoint', async () => {

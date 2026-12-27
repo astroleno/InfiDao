@@ -148,7 +148,11 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
         const history = [...older, ...live];
         const index = history.findIndex(frame => frame.id === lookup.through);
         if (index >= 0) {
-          const prefix = history.slice(Math.max(0, index + 1 - FRAME_WINDOW), index + 1);
+          const start = Math.max(0, index + 1 - FRAME_WINDOW);
+          const prefix = history.slice(start, index + 1);
+          // Retired predecessors are for local de-duplication only. Inherit
+          // neither prefetched successors nor a second stored history.
+          earlier.push(...history.slice(Math.max(0, start - FRAME_WINDOW), start).map(frame => frame.quote));
           chain.nodes = Object.fromEntries(prefix.map(frame => [frame.id, frame]));
           if (prefix.some((frame, i) => frame.ordinal !== i + 1)) chain.priorQuotesComplete = false;
         }
@@ -160,8 +164,8 @@ export function createSessionStore(backend: AtomicDocumentBackend, options: { cr
     async getChain(owner: string, id: string | undefined, through?: string) {
       return (await readChain(owner, id, through ? { through } : undefined)).chain;
     },
-    getContinuation(owner: string, id: string | undefined) {
-      return readChain(owner, id, 'next');
+    getContinuation(owner: string, id: string | undefined, through?: string) {
+      return readChain(owner, id, through ? { through } : 'next');
     },
     reserve(owner: string, input: { requestId: string; fingerprint: string; key: string; includeVerifiedBranches?: boolean }) {
       return mutate<Reservation>(owner, (document, now) => {

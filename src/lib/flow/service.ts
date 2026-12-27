@@ -313,7 +313,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
   let parent: StoredChain | undefined, parentFrame: FlowFrame | undefined;
   let anchor: FlowAnchor | undefined, lexical: ReturnType<typeof selectedLexeme> | undefined;
   let resumed: StoredChain | undefined;
-  let earlier: string[] = [];
+  let earlier: string[] = [], beforeBranch: string[] = [];
   let operationKey = 'open:' + request.requestId;
   if (request.rebaseFrom) {
     try {
@@ -328,7 +328,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
     resumed = await store.getChain(owner, request.chainId);
     operationKey = resumed.generationKey;
   } else if (request.op === 'branch') {
-    parent = await store.getChain(owner, request.chainId, request.fromFrameId);
+    ({ chain: parent, earlier: beforeBranch } = await store.getContinuation(owner, request.chainId, request.fromFrameId));
     parentFrame = parent.nodes[request.fromFrameId || ''];
     if (!parentFrame) throw new FlowError('ANCHOR_EXPIRED', '这个入口已不在当前经句中，请重新选择。', 409);
     lexical = request.selection ? selectedLexeme(parentFrame, request.selection) : undefined;
@@ -465,7 +465,7 @@ async function executeFlow(request: FlowRequest, owner: string, signal: AbortSig
         from.chain.version.endsWith(':' + OPENING_EDITION) && !scope.unavailable.length && scope.packIds.length === 1 &&
         scope.packIds[0] === 'core' && from.chain.contentScope?.fingerprint === scope.fingerprint && !reused) {
       const prior = inheritedQuotes ?? await precedingQuotes(from, owner, store, source);
-      const frames = linkedFrames(source, lexical, [...earlier, ...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
+      const frames = linkedFrames(source, lexical, [...beforeBranch, ...earlier, ...prior.quotes, ...(reservation.declined ?? [])], await flowCorpus());
       let frame = frames.at(-1);
       // The seven pinned opening words normally receive a fresh, reviewed
       // gloss. If the model hold is declined before generation, the exact
