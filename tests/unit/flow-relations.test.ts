@@ -366,3 +366,24 @@ test('an incomplete optional note drops out without discarding the approved expl
     expect(result?.quote).toBe(frame.quote);
   }
 });
+
+test('only literal evidence survives review, including root readings and ordinary quotation marks', async () => {
+  const run = async (description: string, selected = false, sense?: string) => {
+    const context = { surface: 'quote' as const, source: '大学', word: '知', quote: '知止而后有定。', before: '', after: '止而后有定。' };
+    jest.mocked(flowJson).mockResolvedValueOnce({ frames: [{ id: 'f', relevant: true, meaning: '', anchorIds: [],
+      reflection: '试着分清先后。', knowledge: { topics: ['本末'], sense, relation: { type: 'elaboration', description } } }] });
+    const [answer] = await reviewRelations([frame], '新旧之分', '先后', [], new AbortController().signal,
+      selected ? context : undefined);
+    expect(answer?.reflection).toBe('试着分清先后。');
+    return answer?.knowledge;
+  };
+  expect(await run('“物有本末”从根本说起。')).toBeDefined();
+  for (const fake of ['从“新旧之分”说到本末。', '「本末倒置」是它的结论。', '从“本末说起。', '“物有「本末」”']) {
+    expect(await run(fake)).toBeUndefined();
+  }
+  expect(await run('「知止」辨认方向，“本末”辨认轻重。', true, '“知止”是知道所止。'))
+    .toMatchObject({ sense: '“知止”是知道所止。' });
+  expect(await run('先看“知止”，再看「本末」。', true, '“终始”指先后。'))
+    .toEqual({ topics: ['本末'], relation: { type: 'elaboration', description: '先看“知止”，再看「本末」。' } });
+  expect(await run('眼前两句都写了“慎独”。', true)).toBeUndefined();
+});

@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { randomUUID } from 'node:crypto';
+import { supportedCitations } from '@/lib/flow/relation-evidence';
 import { glossEvidence } from '@/lib/flow/gloss-evidence';
 import { flowCorpus } from '@/lib/flow/candidates';
 import { runFlow } from '@/lib/flow/service';
@@ -33,6 +34,13 @@ async function checked(name: Name) {
     chapterLabel: source.chapter, meaning: '', reflection: '', reflectionSpans: [], anchors: [], provenance: 'curated' } as FlowFrame;
 }
 const visible = (frame: FlowFrame) => ranges(frame).filter(r => r.start >= frame.quoteStart && r.end <= frame.quoteEnd);
+
+test('every citation in a comparison belongs to one of the two displayed excerpts', () => {
+  for (const [from, , to, , description] of [...readingLinks, ...branchLinks]) {
+    const sources = [linkedPassages[from][1], linkedPassages[to][1]];
+    expect({ from, to, supported: supportedCitations(description, sources) }).toEqual({ from, to, supported: true });
+  }
+});
 
 test('every editorial direction has a real clickable word, exact target and distinct transition', async () => {
   const rows = await flowCorpus();
