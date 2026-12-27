@@ -65,3 +65,40 @@ test('motion blur follows the lit level and vanishes at rest', () => {
   energy.sample(5000, 1216, true);
   expect(energy.blur).toBe(0);
 });
+
+test('the fold clears its trail before the coloured afterglow, retaining full flick strength', () => {
+  const energy = new OpticalEnergy();
+  const top = drive(energy, 2400, 0, 480);
+  expect(energy.blur).toBe(OPTICAL_ENERGY.maxBlurPx);
+  expect(energy.dispersion).toBe(OPTICAL_ENERGY.peakDispersion);
+  for (let time = 496; time <= 960; time += 16) energy.sample(top, time, false);
+  const light = energy.level / OPTICAL_ENERGY.steps;
+  expect(light).toBeGreaterThan(.3);
+  expect(energy.blur).toBeLessThan(OPTICAL_ENERGY.maxBlurPx * light * .7);
+  expect(energy.sheen).toBeGreaterThan(OPTICAL_ENERGY.restSheen);
+  expect(energy.dispersion).toBeGreaterThan(OPTICAL_ENERGY.restDispersion);
+});
+
+test('a suspended reader returns without replaying flick energy or spending frames below a visible step', () => {
+  const energy = new OpticalEnergy();
+  const top = drive(energy, 2400, 0, 160);
+  energy.sample(top + 800, 60_160, false);
+  expect(energy.moving).toBe(false);
+  expect(energy.blur).toBe(0);
+  energy.sample(top + 840, 60_176, false);
+  expect(energy.moving).toBe(true);
+  for (let time = 60_192; time < 63_000; time += 16) {
+    energy.sample(top + 840, time, false);
+    expect(energy.moving).toBe(energy.level > 0);
+  }
+});
+
+test('turning motion back on measures speed from the new baseline', () => {
+  const energy = new OpticalEnergy();
+  energy.sample(0, 0, true);
+  energy.sample(90, 16, false);
+  expect(energy.blur).toBe(0);
+  expect(energy.dispersion).toBe(OPTICAL_ENERGY.restDispersion);
+  energy.sample(180, 32, false);
+  expect(energy.dispersion).toBeGreaterThan(OPTICAL_ENERGY.restDispersion);
+});

@@ -24,16 +24,19 @@ export class OpticalEnergy {
   sample(top: number, time: number, reducedMotion: boolean) {
     const previousTop = this.previousTop, previousTime = this.previousTime;
     this.previousTop = top; this.previousTime = time;
+    const wasReduced = this.reduced;
     this.reduced = reducedMotion;
-    if (reducedMotion) { this.value = 0; return this.value; }
+    if (reducedMotion || wasReduced) { this.value = 0; return this.value; }
     if (previousTop === undefined || previousTime === undefined || time <= previousTime) return this.value;
     const elapsed = time - previousTime;
     const speed = Math.abs(top - previousTop) * 1000 / elapsed;
     const genuine = elapsed <= OPTICAL_ENERGY.maxFrameGap && speed < OPTICAL_ENERGY.jumpSpeed;
     const target = genuine ? smooth((speed - OPTICAL_ENERGY.quietSpeed) / (OPTICAL_ENERGY.fullSpeed - OPTICAL_ENERGY.quietSpeed)) : 0;
     const tau = target > this.value ? OPTICAL_ENERGY.attackMs : OPTICAL_ENERGY.releaseMs;
-    const next = this.value + (target - this.value) * (1 - Math.exp(-Math.min(elapsed, 250) / tau));
-    this.value = next < .01 && target === 0 ? 0 : next;
+    // A hidden tab can miss the entire release. Decay through that gap
+    // instead of replaying stale light when the reader returns.
+    const next = this.value + (target - this.value) * (1 - Math.exp(-elapsed / tau));
+    this.value = target === 0 && next * OPTICAL_ENERGY.steps < .5 ? 0 : next;
     return this.value;
   }
 
@@ -46,7 +49,10 @@ export class OpticalEnergy {
   }
   get blur() {
     if (this.reduced) return 0;
-    return OPTICAL_ENERGY.maxBlurPx * this.level / OPTICAL_ENERGY.steps;
+    // The directional trail clears before the colour and rim light fade.
+    // Keep the same peak and use the existing levels so this adds no draws.
+    const light = this.level / OPTICAL_ENERGY.steps;
+    return OPTICAL_ENERGY.maxBlurPx * light * light * (2 - light);
   }
   get sheen() {
     if (this.reduced) return 0;

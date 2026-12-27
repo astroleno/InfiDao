@@ -4,7 +4,9 @@
 export const LENS = { radius: 68, growMs: 450, releaseMs: 320 } as const;
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const easeIn = (t: number) => t * t * t;
+// Let go with zero velocity at both ends so a held highlight fades into
+// the page without a hard cutoff on the final display frame.
+const releaseCurve = (t: number) => t * t * (3 - 2 * t);
 
 export class LensMotion {
   x = 0;
@@ -16,8 +18,15 @@ export class LensMotion {
   private value = 0;
 
   press(x: number, y: number, time: number) {
-    this.x = x; this.y = y;
     this.retarget(1, time, LENS.growMs);
+    if (this.from > 0) {
+      // A second press inherits only the thickness of glass already there.
+      // Match the shader's spherical dome; beyond the rim start a new lens.
+      const r = Math.hypot(x - this.x, y - this.y) / LENS.radius;
+      this.from *= Math.sqrt(Math.max(0, 1 - r * r));
+      this.value = this.from;
+    }
+    this.x = x; this.y = y;
   }
 
   /** The meaning opened: keep the lens at full strength. */
@@ -34,7 +43,7 @@ export class LensMotion {
   sample(time: number, reducedMotion = false) {
     if (reducedMotion) { this.from = this.to = this.value = 0; return 0; }
     const t = Math.max(0, Math.min(1, (time - this.start) / this.duration));
-    const eased = this.to > this.from ? easeOut(t) : easeIn(t);
+    const eased = this.to > this.from ? easeOut(t) : releaseCurve(t);
     this.value = t >= 1 ? this.to : this.from + (this.to - this.from) * eased;
     return this.value;
   }

@@ -39,3 +39,34 @@ test('reduced motion never forms a lens', () => {
   expect(lens.sample(LENS.growMs, true)).toBe(0);
   expect(lens.active).toBe(false);
 });
+
+test('the held lens recedes monotonically and releases its last highlight gently', () => {
+  const lens = new LensMotion();
+  lens.press(110, 250, 0);
+  lens.release(LENS.growMs);
+  const samples = Array.from({ length: 21 }, (_, i) => lens.sample(LENS.growMs + i * LENS.releaseMs / 20));
+  expect(samples[0]).toBe(1);
+  expect(samples[1]).toBeGreaterThan(.99);
+  expect(samples[19]).toBeLessThan(.01);
+  expect(samples[20]).toBe(0);
+  expect(samples.every((value, i) => !i || value < samples[i - 1]!)).toBe(true);
+  expect(lens.moving).toBe(false);
+});
+
+test('a second press inherits only the local thickness of a receding lens', () => {
+  const pressAgain = (distance: number) => {
+    const lens = new LensMotion();
+    lens.press(110, 250, 0);
+    lens.release(LENS.growMs);
+    const time = LENS.growMs + LENS.releaseMs / 2;
+    const before = lens.sample(time);
+    lens.press(110, 250 + distance, time);
+    const inherited = lens.sample(time);
+    expect(lens.sample(time + LENS.growMs)).toBe(1);
+    return inherited / before;
+  };
+  expect(pressAgain(0)).toBeCloseTo(1);
+  expect(pressAgain(LENS.radius * .8)).toBeCloseTo(.6);
+  expect(pressAgain(LENS.radius)).toBe(0);
+  expect(pressAgain(LENS.radius * 3)).toBe(0);
+});
