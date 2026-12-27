@@ -2,7 +2,9 @@
 
 ## 当前边界
 
-公网入口为 [InfiDao](https://aitoshuu.art/InfiDao)。现有路由指向腾讯上海源站的 `infidao-web`，端口为 3109。请先核对当前发布链接、[古文召回、点词释义与长读接续发布记录](2026-12-27-flow-ee6aac4-release.md)及此后新增的记录。
+公网入口为 [InfiDao](https://aitoshuu.art/InfiDao)。现有路由指向腾讯上海源站的 `infidao-web`，端口为 3109。请先核对当前发布链接、[古今语义、引文依据和阅读面板发布记录](2026-12-27-flow-e4d28ff-release.md)及此后新增的记录。
+
+2026-12-27 05:41 UTC 上线 `e4d28ff`，运行版本为 `infidao-d4a9f7a0f0c2890e`，回退目标为 05:33 UTC 的 `242e8eb`，即 `infidao-43775b4af372ed35`。两版检索与语料一致，最后一次补强键盘焦点。候选、正式与公网的 47 项资源哈希一致。见[新封存的 100 题](../qa/flow-blind/2026-12-27-independent-100/)和[上一轮 67 道漏召的复核](../qa/flow-blind/2026-12-27-replay-132/)。
 
 2026-12-27 03:57 UTC 上线 `ee6aac4`，运行版本为 `infidao-e13de70577c4743e`，回退目标为 `infidao-506044d01081a067`。补足现代说法、异体和诗词意象检索，区分同字不同义，改进长读后的点词去重。候选、正式与公网 47 项资源核对一致。见[独立回放及余下的漏召](../qa/flow-blind/2026-12-27-independent-132/)。
 
