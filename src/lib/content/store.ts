@@ -3,7 +3,7 @@ import type { PassageRecord } from '@/types';
 import { contentCatalog, contentRoot, readPoetryManifest, verifyPoetryFiles } from './registry';
 import { openContentDatabase, type ContentDatabase, type SQLiteRow } from './sqlite';
 import type { PoetryManifest, PoetryWork } from './contracts';
-import { cueMatch } from './reading-cues';
+import { poetryEvidence } from './poetry-evidence';
 
 const { normalize, compact, pairs, queryTokens, vector, topics, similarCompactOriginal, concreteTask } = require('../../../shared/content/text.cjs') as {
   normalize: (s: string) => string; compact: (s: string) => string; pairs: (s: string) => string[]; queryTokens: (s: string) => string[];
@@ -150,54 +150,20 @@ function decodeSearchRow(row: SQLiteRow) {
   const bytes = decode(row.vector as Uint8Array);
   if (!bytes || bytes.byteLength !== 256) throw new Error('Content embedding has invalid dimensions');
   const embedding = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-  const haystack = normalize(passage.source + passage.chapter + passage.text);
-  return { passage, embedding, haystack, imagery: passage.imagery || topics(haystack),
-    title: compact(passage.workTitle), author: compact(passage.work?.author || ''), compactText: compact(passage.text) };
+  const body = normalize(passage.text);
+  const haystack = normalize(passage.source + passage.chapter) + body;
+  return { passage, embedding, haystack, body, imagery: passage.imagery || topics(haystack),
+    title: compact(passage.workTitle), author: compact(passage.work?.author || ''), compactText: body.replace(/[^\p{L}\p{N}]/gu, '') };
 }
 
 function prepareSearch(db: ContentDatabase) {
   return {
     broad: db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search,8.0,5.0,1.0,2.0) LIMIT ?'),
     precise: db.prepare('SELECT p.rowid,p.json,p.vector FROM search JOIN passages p ON p.rowid=search.rowid WHERE search MATCH ? ORDER BY bm25(search) LIMIT 3'),
-    images: new Map<string, SQLiteRow[]>(),
     decoded: new Map<number, ReturnType<typeof decodeSearchRow>>(),
   };
 }
 const searchIndexes = new WeakMap<ContentDatabase, ReturnType<typeof prepareSearch>>();
-
-// Any pair of the four dictionary groups can occur in the original. The
-// first image may be a modern description with no literal counterpart.
-// Factor the cross-pairs to avoid repeating a group more than twice.
-function imagePredicate(cues: string[][]) {
-  // A lone glyph such as 夜 may corroborate a nearby image in an already
-  // retrieved verse. Never use it to fan out the FTS lookup.
-  const [a, b, c, d] = cues.slice(0, 4)
-    .map(keys => keys.filter(key => /^\p{Script=Han}{2,}$/u.test(key)))
-    .filter(keys => keys.length)
-    .map(keys => '(' + keys.map(key => '(' + pairs(key).map(ftsTerm).join(' AND ') + ')').join(' OR ') + ')');
-  if (!a || !b) return '';
-  if (!c) return a + ' AND ' + b;
-  const right = d ? `(${c} OR ${d})` : c;
-  return `(${a} AND ${b}) OR ((${a} OR ${b}) AND ${right})` + (d ? ` OR (${c} AND ${d})` : '');
-}
-
-function imageStrength(passage: PassageRecord, compactText: string, cues: string[][]) {
-  // The decoded, normalized text is a cheap rejection filter. Recheck the
-  // actual source for punctuation, distance and independent occurrences.
-  let count = 0;
-  for (const keys of cues) {
-    if (!keys.some(key => compactText.includes(key))) continue;
-    count++;
-    if (count < 2) continue;
-    const hit = cueMatch(passage.text, cues);
-    if (!hit) return 0;
-    // Two full expressions in a short couplet outrank a pair whose match
-    // relies on one character. Three points can overcome group ordering,
-    // never the evidence of an additional independent image.
-    return hit.strength + (!hit.weak && hit.end - hit.start <= 24 ? 3 : 0);
-  }
-  return 0;
-}
 
 export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = [], cues: string[][] = []): Promise<PoetryCandidate[]> {
   // Seasonal or travel words do not turn a concrete operational question into
@@ -206,39 +172,32 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
   const manifest = await activePoetryManifest();
   const terms = queryTokens(query);
   if (!terms.length) return [];
-  const match = terms.map(ftsTerm).join(' OR ');
+  // Planned queries already get a separate body lookup. Keep the
+  // broader channel for topics and the leading descriptive phrases.
+  const planned = cues.length >= 2 && literalTerms.length > 0;
+  const match = (planned ? terms.slice(0, 14) : terms).map(ftsTerm).join(' OR ');
   const literalKeys = [...new Set(literalTerms.slice(0, 8).map(compact)
     .filter(term => /^\p{Script=Han}{5,20}$/u.test(term)))];
-  const legacyPrecise = pairs(query).slice(0, 24).map(ftsTerm).join(' AND ');
+  // In planned imagery searches the focus is explanatory prose. Its
+  // complete 24-pair conjunction cannot verify a supplied quotation.
+  const legacyPrecise = planned ? '' : pairs(query).slice(0, 24).map(ftsTerm).join(' AND ');
   // Index the planned phrases independently of the explanatory focus.
   // The OR of bounded body predicates keeps one precise query per shard.
   const literalPredicates = literalKeys.map(term => '(' + pairs(term).map(ftsTerm).join(' AND ') + ')').join(' OR ');
-  const preciseMatch = literalPredicates ? `(${legacyPrecise}) OR body : (${literalPredicates})` : legacyPrecise;
-  // A bounded second body query only when the plan supplies independent
-  // images. Recheck the original below: FTS pairs need not be contiguous.
-  const together = imagePredicate(cues);
+  const preciseMatch = [legacyPrecise, literalPredicates && `body : (${literalPredicates})`].filter(Boolean).join(' OR ');
+  const shards = manifest.shards.map((_, i) => database(manifest, i));
+  const evidence = poetryEvidence(shards, cues, manifest.passages);
   const qVector = vector(query), intent = topics(query);
   const compactQuery = compact(query);
   const candidates: RankedPoetryCandidate[] = [];
-  for (let i = 0; i < manifest.shards.length; i++) {
-    const db = database(manifest, i);
+  for (const [i, db] of shards.entries()) {
     let index = searchIndexes.get(db);
     if (!index) { index = prepareSearch(db); searchIndexes.set(db, index); }
     const rows = index.broad.all(match, Math.max(4, Math.min(12, limit)));
     // A long literal quotation must survive broad topic matches before ranking.
     if (preciseMatch) rows.push(...index.precise.all(preciseMatch));
     const ordinary = rows.length;
-    if (together) {
-      // Only dictionary expressions, never personal text. The cache shares
-      // the lifetime of its immutable shard and keeps at most 48 extra rows.
-      let extra = index.images.get(together);
-      if (!extra) {
-        extra = index.precise.all('body : (' + together + ')');
-        if (index.images.size >= 16) index.images.delete(index.images.keys().next().value!);
-        index.images.set(together, extra);
-      }
-      rows.push(...extra);
-    }
+    if (evidence) rows.push(...evidence.extra(i, new Set(rows.map(row => row.rowid as number))));
     const seenRows = new Set<number>(), seenPassages = new Set<string>();
     for (const [position, row] of rows.entries()) {
       const rowId = row.rowid as number;
@@ -250,7 +209,7 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
       else if (index.decoded.size >= ROWS_PER_SHARD) index.decoded.delete(index.decoded.keys().next().value!);
       index.decoded.set(rowId, data);
       const { passage, haystack, imagery, embedding, title, author, compactText } = data;
-      const strength = together ? imageStrength(passage, compactText, cues) : 0;
+      const strength = evidence?.strength(i, rowId, data.body) ?? 0;
       if (position >= ordinary && !strength) continue;
       if (seenPassages.has(passage.id)) continue;
       seenPassages.add(passage.id);
@@ -274,13 +233,18 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
   const ranked = candidates.sort((a,b) =>
     Number(b.exactAuthor) - Number(a.exactAuthor) || Number(b.exactTitle) - Number(a.exactTitle) ||
     Number(b.exactText) - Number(a.exactText) || b.score - a.score || a.passage.id.localeCompare(b.passage.id));
-  if (together) {
-    let best = 0, index = -1, slot = 2;
-    for (const [i, item] of ranked.entries()) {
-      if (item.exactAuthor || item.exactTitle || item.exactText) slot = Math.max(slot, i + 1);
-      if (item.strength > best) { best = item.strength; index = i; }
+  if (evidence) {
+    // Reserve one ordinary result alongside the nearest independent
+    // images. Direct quotations, titles and authors always stay in front.
+    const first = ranked.findIndex(item => !(item.exactAuthor || item.exactTitle || item.exactText));
+    const supported = ranked.filter((item, i) => first >= 0 && i >= first && item.strength > 0)
+      .sort((a, b) => b.strength - a.strength + 2 * (b.score - a.score));
+    for (const [i, item] of supported.slice(0, 2).entries()) {
+      // Let only a strong pair or a corroborated scene take the lead.
+      const slot = first + (i ? 2 : Number(item.strength < 20));
+      const index = ranked.indexOf(item);
+      if (index > slot) ranked.splice(slot, 0, ...ranked.splice(index, 1));
     }
-    if (index > slot) ranked.splice(slot, 0, ...ranked.splice(index, 1));
   }
   for (const { passage, score, matchedTerms, compactText, exactAuthor, exactTitle, exactText } of ranked) {
     if (workIds.has(passage.workId) || acceptedTexts.some(previous => similarCompactOriginal(previous, compactText))) continue;

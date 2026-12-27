@@ -4,8 +4,7 @@ import { poetryImagery, poetryNouns } from './poetry-cues';
 
 // Query vocabulary only. Each row is one idea and several possible expressions
 // of it. No title, work identifier or destination is inferred from a cue.
-const { normalize, concreteTask } = require('../../../shared/content/text.cjs') as {
-  normalize(text: string): string;
+const { concreteTask } = require('../../../shared/content/text.cjs') as {
   concreteTask(text: string): boolean;
 };
 type Clue = [modern: RegExp, originals: string[]];
@@ -78,50 +77,51 @@ const classical: Clue[] = [
 ];
 
 const poetic: Clue[] = [
-  [/回乡|返乡|家乡|老家|故土|乡愁|故乡|想家|归心|思乡/u, ['故乡', '故园', '乡关', '归心']],
+  [/回乡|返乡|家乡|老家|故土|乡愁|故乡|故园|老乡|想家|归心|思乡/u, ['故乡', '故园', '乡关', '归心', '故里', '乡']],
   [/动物|禽兽|鸟兽|飞鸟|归鸟/u, ['鸟飞', '归鸟', '狐死', '飞鸟']],
-  [/古道|驿道|驿路|老路|道路/u, ['古道', '驿路', '长亭', '古路']],
+  [/古道|驿道|驿路|老路|道路|旧道|古路/u, ['古道', '驿路', '长亭', '古路']],
   [/夜雨|雨夜|(?:夜里|夜间|晚上)[^ ]{0,6}雨/u, ['夜雨', '雨夜', '入夜', '听雨']],
-  [/相聚|重逢|归期|归日|何时回|回家|回来了|归来|何时能回/u, ['归期', '何当', '重逢', '归来']],
+  [/相聚|重逢|归期|归日|何时回|什么时候回|回家|归家|回来|归来|晚归|何时能回/u, ['归期', '何当', '重逢', '归来']],
   [/共话|重提|再说起|聊天|长谈/u, ['共话', '却话', '话旧', '对床']],
-  [/远客|客愁|异乡|他乡|在外地|离乡|羁旅|在外漂泊/u, ['为客', '是客', '客愁', '异乡', '异客', '天涯']],
-  [/做梦|梦到|梦见|梦里|梦中|梦醒|梦觉|短梦|入梦/u, ['梦里', '梦回', '梦觉', '梦中']],
-  [/清晨|早上|破晓|拂晓|五更|天快亮|天刚亮/u, ['五更', '平明', '晓来', '向晓', '晓']],
-  [/春雨|春夜|春天|早春|春来|春风/u, ['春乃', '春夜', '春雨', '春风', '春光']],
+  [/远客|客愁|异乡|他乡|在外地|离乡|羁旅|漂泊/u, ['为客', '是客', '客愁', '异乡', '异客', '天涯']],
+  [/做梦|梦到|梦见|梦里|梦中|梦醒|梦觉|短梦|好梦|入梦|梦境/u, ['梦里', '梦回', '梦觉', '梦中', '梦']],
+  [/清晨|早上|早晨|破晓|拂晓|五更|天快亮|天刚亮/u, ['五更', '平明', '晓来', '向晓', '清晨', '晓', '朝']],
+  [/春雨|春夜|春天|早春|春来|春风|春日|春季|春景|暮春/u, ['春乃', '春夜', '春雨', '春风', '春光', '春']],
   [/无声|寂静|悄悄|安静|静悄悄/u, ['无声', '寂寂', '人踪灭', '悄然']],
   [/滋润|润泽|浇灌|滋养/u, ['润物', '沾衣', '雨润', '膏雨']],
   [/雨声|风雨|风和雨|下雨|冒雨|雨中|雨点/u, ['穿林', '风雨', '听雨', '雨声']],
-  [/夕阳|晚霞|斜晖|落日|日落|傍晚|黄昏|日暮/u, ['斜照', '斜阳', '夕阳', '日暮', '落日', '黄昏']],
-  [/回望|回头|回首|回看/u, ['回首', '回头', '回望', '回看']],
-  [/沿岸|岸边|河岸|江边|两岸/u, ['江边', '柳岸', '两岸', '江畔']],
-  [/猿啼|猿声|猿猴|猿鸣/u, ['猿声', '猨声', '猿啼', '猿鸣']],
-  [/小船|小舟|行舟|独舟|孤舟|坐船|乘船|渔船|舟快|船快|轻舟|船行/u, ['轻舟', '孤舟', '扁舟', '渔舟', '孤帆', '舟']],
-  [/高山|群山|山重|叠嶂|重山/u, ['重山', '千山', '万山', '青山']],
+  [/夕阳|晚霞|斜晖|斜阳|暮色|天黑|天晚|落日|日落|傍晚|黄昏|日暮/u, ['斜照', '斜阳', '夕阳', '日暮', '落日', '黄昏', '晚来']],
+  [/回望|回头|回首|回看|转身|转头/u, ['回首', '回头', '回望', '回看', '回顾']],
+  [/沿岸|岸边|河岸|江边|两岸|河边|江两边/u, ['江边', '柳岸', '两岸', '江畔']],
+  [/猿啼|猿声|猿猴|猿鸣|猿叫|猴子/u, ['猿声', '猨声', '猿啼', '猿鸣', '猿', '猨']],
+  [/小船|小舟|行舟|独舟|孤舟|坐船|乘船|渔船|渔舟|舟快|船快|轻舟|船行|条船|艘船|船上|船里|船只|船顺/u, ['轻舟', '孤舟', '扁舟', '渔舟', '孤帆', '舟', '船']],
+  [/高山|群山|山重|叠嶂|重山|看山|山峰|山峦/u, ['重山', '千山', '万山', '青山']],
   [/无言|沉默|说不出|哽咽|泪眼/u, ['无语', '无言', '凝噎', '泪眼']],
-  [/对视|相顾|互望|望着彼此|相看/u, ['相看', '相顾', '相对', '相望']],
+  [/对视|相顾|互望|互相望|望着彼此|相看/u, ['相看', '相顾', '相对', '相望']],
   [/残月|月牙|弯月|晓月/u, ['残月', '月钩', '晓月', '月如钩']],
   [/雪地|下(?:起了?|着|了)?雪|大雪|飞雪|雪花|积雪|风雪|雪景|雪中|雪天/u, ['江雪', '暮雪', '飞雪', '白雪', '雪']],
-  [/钓鱼|垂钓|独钓|雪钓|打鱼|渔翁|渔夫|钓翁/u, ['独钓', '垂钓', '蓑笠', '渔翁', '渔父']],
+  [/钓鱼|垂钓|独钓|雪钓|打鱼|渔翁|渔夫|钓翁|鱼竿|钓竿|下钩/u, ['独钓', '垂钓', '渔翁', '渔父', '钓']],
   [/人迹|脚印|足迹|无人烟/u, ['人踪', '人迹', '人烟', '行人']],
   [/寻访|访友|问路|打听|探访/u, ['问童', '借问', '问津', '寻访']],
   [/童子|小孩|孩子|小童|儿童|书童/u, ['童子', '儿童', '稚子', '小童']],
-  [/采药|草药|采草药/u, ['采药', '采芝', '药草']],
+  [/采药|草药|采草药|挖药|寻药/u, ['采药', '采芝', '药草']],
   [/湖面|湖水|湖光|西湖/u, ['湖上', '西湖', '湖光', '水光']],
-  [/妆容|化妆|淡妆|浓妆|梳妆/u, ['浓抹', '淡妆', '妆成', '梳妆']],
+  [/妆容|化妆|淡妆|浓妆|梳妆|梳头|打扮/u, ['浓抹', '淡妆', '妆成', '梳妆']],
   [/晴雨|晴天|放晴|下雨后|雨后|雨停/u, ['晴方', '雨亦', '雨后', '初晴']],
-  [/遗嘱|遗言|家祭|祭告|祭拜/u, ['家祭', '告乃', '祭我', '祭祀']],
-  [/国事|故国|收复|统一|失地|河山|山河/u, ['中原', '九州', '山河', '故国']],
+  [/遗嘱|遗言|遗愿|临终|临死/u, ['遗言', '临终', '死去', '死后', '身后']],
+  [/国事|故国|收复|统一|失地|河山|山河|中原/u, ['中原', '九州', '山河', '故国']],
   [/兰花|兰草|芳草|香草|蕙兰/u, ['滋兰', '树蕙', '芳草', '兰芷']],
   [/栽培|种植|培植|种养/u, ['九畹', '百亩', '手植', '种树']],
-  [/喝酒|举杯|饮酒|小酌|独酌|把酒|杯酒/u, ['举杯', '一杯', '饮酒', '把酒', '酒']],
+  [/喝(?:点|完|着|了|一杯)?酒|喝一杯|举杯|饮酒|小酌|独酌|把酒|杯酒|美酒|酒杯|酿酒|劝酒/u, ['举杯', '一杯', '饮酒', '把酒', '酒']],
   [/望月|明月|月亮|月光|月色|月下|赏月|月夜/u, ['明月', '月光', '月色', '月明', '婵娟']],
   [/思亲|亲人|兄弟|家人/u, ['兄弟', '思亲', '慈母', '家书']],
-  [/重阳|登高|重九/u, ['登高', '茱萸', '九日', '重阳']],
+  [/重阳|登高|重九|九月初?九|茱萸/u, ['登高', '茱萸', '九日', '重阳']],
   ...poetryImagery,
 ];
 
 // The detector can occur twice. In “放弃耕种，回去耕种”, for instance,
 // the first 耕种 is part of a longer phrase, the second stands on its own.
+const poetryDetectors = poetic.map(([pattern, keys]) => [new RegExp(pattern.source, 'gu'), keys] as const);
 const detectors = classical.map(([pattern, keys]) => [new RegExp(pattern.source, 'gu'), keys] as const);
 function coreIdeas(text: string) {
   const matches = detectors.flatMap(([pattern, keys]) =>
@@ -225,26 +225,34 @@ export function readingCues(terms: string[], focus: string, pack: 'core' | 'poet
     const firstExtra = groups.findIndex((_, i) => !(plannedMask & (1 << i)));
     return groups.filter((_, i) => i === firstExtra || (plannedMask & (1 << i)));
   }
-  const bounded = boundedTerms(terms);
+  const bounded = boundedTerms(terms).map(recallFocus);
   // The poetry store caches FTS expressions, so its clues must remain
   // dictionary expressions only, never snippets from the reader.
-  const planned = poetryNouns(normalize(bounded.join(' '))), text = planned + ' ' + normalize(recallFocus(focus));
-  const clues = poetic.flatMap(([pattern, keys]) => {
-    const match = pattern.exec(text);
-    return match ? [{ start: match.index, end: match.index + match[0].length, keys }] : [];
-  }).sort((a, b) => a.start - b.start || b.end - a.end);
-  const groups: string[][] = [];
+  const planned = poetryNouns(bounded.join(' ')), text = planned + ' ' + recallFocus(focus);
+  const clues = poetryDetectors.flatMap(([pattern, keys]) =>
+    Array.from(text.matchAll(pattern), match => ({ start: match.index, end: match.index + match[0].length, keys })))
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+  const groups: string[][] = [], additional: string[][] = [];
   let last = 0;
   for (const clue of clues) {
     if (clue.start < last) continue;
     if (!groups.length && clue.start >= planned.length) return [];
-    groups.push(clue.keys);
+    // Give each planned term a chance before spending the remaining
+    // slots on secondary images from a longer description.
+    const newTerm = !last || text.slice(last, clue.start).includes(' ');
     last = clue.end;
-    // Any pair may seed a body lookup. At most one group from the
-    // explanatory focus keeps every pair anchored in the plan.
-    if (groups.length === 4 || clue.start >= planned.length) break;
+    if (groups.includes(clue.keys) || additional.includes(clue.keys)) continue;
+    if (clue.start >= planned.length) {
+      // Keep every possible pair anchored in the plan.
+      additional.push(clue.keys);
+      break;
+    }
+    if (newTerm) groups.push(clue.keys);
+    else additional.push(clue.keys);
+    if (groups.length === 4) break;
   }
-  return groups.length >= 2 ? groups : [];
+  const selected = [...groups, ...additional].slice(0, 4);
+  return selected.length >= 2 ? selected : [];
 }
 
 interface CueMatch { strength: number; start: number; end: number; weak?: true }
