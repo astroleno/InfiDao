@@ -3,7 +3,7 @@ import type { PassageRecord } from '@/types';
 import { contentCatalog, contentRoot, readPoetryManifest, verifyPoetryFiles } from './registry';
 import { openContentDatabase, type ContentDatabase, type SQLiteRow } from './sqlite';
 import type { PoetryManifest, PoetryWork } from './contracts';
-import { cueStrength } from './reading-cues';
+import { cueMatch } from './reading-cues';
 
 const { normalize, compact, pairs, queryTokens, vector, topics, similarCompactOriginal, concreteTask } = require('../../../shared/content/text.cjs') as {
   normalize: (s: string) => string; compact: (s: string) => string; pairs: (s: string) => string[]; queryTokens: (s: string) => string[];
@@ -165,6 +165,40 @@ function prepareSearch(db: ContentDatabase) {
 }
 const searchIndexes = new WeakMap<ContentDatabase, ReturnType<typeof prepareSearch>>();
 
+// Any pair of the four dictionary groups can occur in the original. The
+// first image may be a modern description with no literal counterpart.
+// Factor the cross-pairs to avoid repeating a group more than twice.
+function imagePredicate(cues: string[][]) {
+  // A lone glyph such as 夜 may corroborate a nearby image in an already
+  // retrieved verse. Never use it to fan out the FTS lookup.
+  const [a, b, c, d] = cues.slice(0, 4)
+    .map(keys => keys.filter(key => /^\p{Script=Han}{2,}$/u.test(key)))
+    .filter(keys => keys.length)
+    .map(keys => '(' + keys.map(key => '(' + pairs(key).map(ftsTerm).join(' AND ') + ')').join(' OR ') + ')');
+  if (!a || !b) return '';
+  if (!c) return a + ' AND ' + b;
+  const right = d ? `(${c} OR ${d})` : c;
+  return `(${a} AND ${b}) OR ((${a} OR ${b}) AND ${right})` + (d ? ` OR (${c} AND ${d})` : '');
+}
+
+function imageStrength(passage: PassageRecord, compactText: string, cues: string[][]) {
+  // The decoded, normalized text is a cheap rejection filter. Recheck the
+  // actual source for punctuation, distance and independent occurrences.
+  let count = 0;
+  for (const keys of cues) {
+    if (!keys.some(key => compactText.includes(key))) continue;
+    count++;
+    if (count < 2) continue;
+    const hit = cueMatch(passage.text, cues);
+    if (!hit) return 0;
+    // Two full expressions in a short couplet outrank a pair whose match
+    // relies on one character. Three points can overcome group ordering,
+    // never the evidence of an additional independent image.
+    return hit.strength + (!hit.weak && hit.end - hit.start <= 24 ? 3 : 0);
+  }
+  return 0;
+}
+
 export async function searchPoetry(query: string, limit = 20, literalTerms: readonly string[] = [], cues: string[][] = []): Promise<PoetryCandidate[]> {
   // Seasonal or travel words do not turn a concrete operational question into
   // a poetry request. Explicit requests for poetic expression remain valid.
@@ -182,8 +216,7 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
   const preciseMatch = literalPredicates ? `(${legacyPrecise}) OR body : (${literalPredicates})` : legacyPrecise;
   // A bounded second body query only when the plan supplies independent
   // images. Recheck the original below: FTS pairs need not be contiguous.
-  const groups = cues.slice(0, 2).map(keys => '(' + keys.map(key => '(' + pairs(key).map(ftsTerm).join(' AND ') + ')').join(' OR ') + ')');
-  const together = groups.length === 2 ? groups.join(' AND ') : '';
+  const together = imagePredicate(cues);
   const qVector = vector(query), intent = topics(query);
   const compactQuery = compact(query);
   const candidates: RankedPoetryCandidate[] = [];
@@ -217,7 +250,7 @@ export async function searchPoetry(query: string, limit = 20, literalTerms: read
       else if (index.decoded.size >= ROWS_PER_SHARD) index.decoded.delete(index.decoded.keys().next().value!);
       index.decoded.set(rowId, data);
       const { passage, haystack, imagery, embedding, title, author, compactText } = data;
-      const strength = together ? cueStrength(normalize(passage.text), cues) : 0;
+      const strength = together ? imageStrength(passage, compactText, cues) : 0;
       if (position >= ordinary && !strength) continue;
       if (seenPassages.has(passage.id)) continue;
       seenPassages.add(passage.id);

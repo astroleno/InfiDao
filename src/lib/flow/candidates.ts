@@ -10,8 +10,11 @@ import { activePoetryPassage, poetryPassage, searchPoetry } from '@/lib/content/
 import type { ContentPackId, ContentScope } from '@/lib/content/contracts';
 import type { FlowFrame, FlowReadingContext } from './contracts';
 import { planningScope, planningScopeGuidance, quotationKey, repeatsQuotation, unreadPoemExcerpt } from './context';
+import { buildReadingIndex, type ReadingIndex } from './reading-index';
+import { nearbyDetails } from './nearby-details';
 import { glossEvidence } from './gloss-evidence';
-import { cueStrength, readingCues } from '@/lib/content/reading-cues';
+import { coreReadingPlan, cueMatch, readingCues } from '@/lib/content/reading-cues';
+import { foldReading } from '@/lib/content/reading-forms';
 import { linkedReading } from './reading-links';
 import { readingReferences, wordReference, type WordEvidence } from './word-evidence';
 
@@ -56,10 +59,10 @@ function equivalentLiteralMatch(row: PassageRecord, key: string) {
     equivalenceKey(row.text).includes(key);
 }
 
-let indexPromise: Promise<{ byId: Map<string, PassageRecord>; rank: ReturnType<typeof buildLexicalIndex> }> | undefined;
+let indexPromise: Promise<{ byId: Map<string, PassageRecord>; rank: ReturnType<typeof buildLexicalIndex>; reading: ReadingIndex }> | undefined;
 function candidateIndex() {
   return indexPromise ??= flowCorpus().then(corpus => ({
-    byId: passagesById(corpus), rank: buildLexicalIndex(corpus),
+    byId: passagesById(corpus), rank: buildLexicalIndex(corpus), reading: buildReadingIndex(corpus),
   })).catch(error => { indexPromise = undefined; throw error; });
 }
 
@@ -112,7 +115,7 @@ export async function planFocus(seed: string, signal: AbortSignal, contentPacks:
   const targetScope = planningScope(contentPacks);
   const recallGuide = [
     '先分辨读者是在寻找具体原作，还是想围绕话题阅读。只记得画面、动作、人物关系、情节先后或对照的两面，也可能是在找原作。',
-    '寻找原作时，先据这些细节辨认最可能的篇章，优先列出同一出处中最有辨识度的两至三段连续原文，每段单列，去掉标点。不要用意思相似的格言代替具体故事。不确定原句时用有把握的短语，不编造原文。',
+    '寻找原作时，先据这些细节辨认最可能的篇章，优先列出同一出处中最有辨识度的两至三段连续原文，每段单列，去掉标点。不要用意思相似的格言代替具体故事。不确定原句时保留读者描述中两个独立、可分辨的线索，如一个具体物件和一个动作，分开列在 terms 中。不要用同义词反复充数，不编造原文。',
     targetScope.poetryEnabled ? '诗词篇已打开，coreSources 之外也可检索唐诗宋词。若场景、情绪或比喻对应一首诗词，优先把最吻合的一联拆成两句逐字原文放在 terms 最前面。不要用作者、篇名、意象列表替代诗句。' : '',
     '开放话题要保留不同角度，给出至少两部不同作品的原文短语。',
   ].filter(Boolean).join('');
@@ -127,7 +130,7 @@ export async function planFocus(seed: string, signal: AbortSignal, contentPacks:
 }
 
 export async function candidatesFor(terms: string[], focus: string, exclude: Set<string>, forceId?: string, semantics: SemanticEntry[] = [], contentPacks: ContentPackId[] = ['core']) {
-  const { byId, rank } = await candidateIndex();
+  const { byId, rank, reading } = await candidateIndex();
   const scores = new Map<string, number>(), planned = new Map<string, Set<string>>();
   for (const value of terms) {
     const term = value.trim(), key = equivalenceKey(term);
@@ -168,42 +171,48 @@ export async function candidatesFor(terms: string[], focus: string, exclude: Set
     if (score) scores.set(entry.id, (scores.get(entry.id) || 0) + score * 0.25);
   }
   if (forceId) scores.set(forceId, 1000);
-  const core = Array.from(scores).sort((a, b) => b[1] - a[1])
+  let core = Array.from(scores).sort((a, b) => b[1] - a[1])
     .filter(([id]) => !exclude.has(id) || id === forceId).slice(0, 40)
     .flatMap(([id]) => byId.has(id) ? [byId.get(id)!] : []);
   const includePoetry = contentPacks.includes('poetry');
-  // Preserve the six leading ranks and the pool bound. A gloss is a
+  // Preserve the pool bound and use at most one authored gloss. It is a
   // retrieval clue only. Generation and review see the actual source.
   if (!forceId && contentPacks.includes('core')) {
     const gloss = glossEvidence(terms, byId, exclude);
-    if (gloss && !core.slice(0, 6).includes(gloss)) {
-      const index = core.indexOf(gloss);
-      if (index >= 0) core.splice(index, 1);
-      core.splice(6, 0, gloss);
-      if (core.length > 40) core.pop();
-    }
+    const plan = coreReadingPlan(terms, focus);
+    const supported = reading.cooccurrences(plan.groups).flatMap(row => {
+      if (exclude.has(row.id) || row.corpusVersion !== 'guji-core-v1') return [];
+      const hit = cueMatch(row.text, plan);
+      return hit ? [{ row, strength: hit.strength, weak: Number(!!hit.weak), span: hit.end - hit.start }] : [];
+    });
+    const details = nearbyDetails(terms, reading, exclude);
+    if (supported.length || gloss || details.length) {
+      // Keep competing accounts of a scene. Match more independent clues
+      // first, then prefer nearby evidence to a shorter *passage*.
+      supported.sort((a, b) => b.strength - a.strength || a.weak - b.weak || a.span - b.span ||
+        (scores.get(b.row.id) ?? 0) - (scores.get(a.row.id) ?? 0) || a.row.text.length - b.row.text.length);
 
-    const groups = readingCues(terms, focus, 'core');
-    const matches = new Set(groups.flat().flatMap(key => rank.rareMatches(key)));
-    let best = 0, extra: PassageRecord | undefined;
-    for (const row of matches) {
-      if (exclude.has(row.id) || row.corpusVersion !== 'guji-core-v1') continue;
-      const strength = cueStrength(row.text, groups);
-      if (strength > best || (strength === best && extra && row.text.length < extra.text.length)) {
-        best = strength; extra = row;
+      // Poetry and core alternate. Keep the first direct hit of each
+      // requested expression in the leading slots, plus every long phrase
+      // and multi-term hit. We may replace duplicate short-term results.
+      const slots = includePoetry ? 3 : 6;
+      const direct = [...new Set(terms.map(t => foldReading(t.trim())).filter(t => Array.from(t).length >= 2))];
+      const covered = new Set<string>();
+      const prefix = new Set(core.slice(0, slots).filter((row, i) => {
+        const text = foldReading(row.text);
+        const hits = direct.filter(term => text.includes(term));
+        const keep = i === 0 || hits.length > 1 || hits.some(t => Array.from(t).length >= 4 || !covered.has(t));
+        for (const term of hits) covered.add(term);
+        return keep;
+      }));
+      if (gloss && prefix.size < slots) prefix.add(gloss);
+      for (const { row } of supported.slice(0, includePoetry ? 2 : 3)) {
+        if (prefix.size < slots) prefix.add(row);
       }
-    }
-    if (extra) {
-      // One comparison inside the six preserved slots. Keep direct matches
-      // and every explicit head ahead of any inferred comparison.
-      const slot = Math.max(includePoetry ? 2 : 5, 1 + core.findLastIndex(row =>
-        terms.some(term => term.length >= 5 && row.text.includes(term))));
-      const index = core.indexOf(extra);
-      if (index < 0 || index > slot) {
-        if (index >= 0) core.splice(index, 1);
-        core.splice(slot, 0, extra);
-        if (core.length > 40) core.pop();
+      for (const { row } of details.slice(0, 2)) {
+        if (prefix.size < slots) prefix.add(row);
       }
+      core = [...prefix, ...core.filter(row => !prefix.has(row))].slice(0, 40);
     }
   }
   if (!includePoetry) return core;

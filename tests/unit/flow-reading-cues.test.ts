@@ -1,7 +1,7 @@
 /** @jest-environment node */
-import { readingCues, cueStrength } from '@/lib/content/reading-cues';
+import { coreReadingPlan, readingCues, cueMatch, cueStrength } from '@/lib/content/reading-cues';
 import { compactCandidates } from '@/lib/flow/context';
-import { candidatesFor } from '@/lib/flow/candidates';
+import { candidatesFor, flowCorpus } from '@/lib/flow/candidates';
 import { resetContentStore, searchPoetry } from '@/lib/content/store';
 
 test('aliases need independent input and nearby, distinct evidence on the same original', () => {
@@ -24,6 +24,108 @@ test('a second occurrence can meet another idea even when the earlier one is too
   expect(cueStrength('夜雨' + '远'.repeat(60) + '归期', groups)).toBe(19);
   expect(cueStrength('夜雨' + '远'.repeat(61) + '归期', groups)).toBe(0);
   expect(cueStrength('夜雨', [['夜雨'], ['']])).toBe(0);
+});
+
+test('a shorter non-overlapping combination wins even when another alias starts first', () => {
+  const groups = [['春风'], ['送客归舟', '渡口'], ['归舟']];
+  expect(cueMatch('春风送客归舟渡口', groups)).toEqual({ start: 0, end: 8, strength: 28 });
+  expect(cueMatch('春风远行渡口，春风渡口', groups)).toEqual({ start: 7, end: 11, strength: 19 });
+});
+
+test('search-only folding preserves UTF-16 ranges even when a mapped glyph changes length', () => {
+  const original = '𠮷纁色，目覩。';
+  const match = cueMatch(original, [['𫄸色'], ['目睹']]);
+  expect(match).toEqual({ start: 2, end: 7, strength: 19 });
+  expect(original.slice(match!.start, match!.end)).toBe('纁色，目覩');
+  expect(cueStrength('兎走，兔走。', [['兔走'], ['兎走']])).toBe(0);
+});
+
+test('an alias, an unverified focus or a distant isolated glyph cannot supply a comparison', () => {
+  for (const terms of [
+    ['一只兔子', '兎', '兔儿'], ['魚', '鱼肉'], ['日積月累', '积少成多', '积攒'],
+    ['耳濡目染', '熏陶'], ['独处', '无人监督'], ['梧桐树', '梧桐'], ['河水', '河流'],
+    ['今天', '股票'], ['孟子', '礼记'], ['不愠', '不生气'],
+  ]) expect(readingCues(terms, '', 'core')).toEqual([]);
+  expect(readingCues(['心情'], '环境对人的熏陶', 'core')).toEqual([]);
+  expect(readingCues(['天冷', '松树'], '明天的天气预报', 'core')).toEqual([]);
+  expect(readingCues(['梧桐树', '凤凰鸟'], '', 'poetry')).toEqual([]);
+  expect(cueStrength('从谏，身正', readingCues(['求生'], '听劝和以身作则', 'core'))).toBe(0);
+  expect(cueStrength('君子必慎其独也。', readingCues(['慎独', '独处'], '', 'core'))).toBe(0);
+  const concrete = readingCues(['鱼', '熊掌'], '', 'core');
+  expect(cueStrength('鱼。熊掌', concrete)).toBe(0);
+  expect(cueStrength('鱼' + '远'.repeat(12) + '熊掌', concrete)).toBe(0);
+});
+
+test('a planned clue can use a later focus idea without letting two focus ideas win alone', () => {
+  const terms = ['读书', '新词汇', '现代汉语', '白话文'];
+  const focus = '听劝和思考';
+  const plan = coreReadingPlan(terms, focus);
+  for (const copy of [plan, structuredClone(plan)]) {
+    expect(cueStrength('纳谏，思之', copy)).toBe(0);
+    expect(cueStrength('学而不思，则罔', copy)).toBeGreaterThan(0);
+  }
+  const legacy = readingCues(terms, focus, 'core');
+  expect(cueStrength('纳谏，思之', legacy.map(keys => [...keys]))).toBe(0);
+});
+
+test('a compound remains one idea and weak roots cannot win over full phrases', () => {
+  expect(readingCues(['砍伐树木', '砍树'], '', 'core')).toEqual([]);
+  expect(readingCues(['敲响了大钟'], '', 'core')).toEqual([]);
+  const ambiguous = readingCues(['一只兔子灯', '水果', '冻结账户'], '', 'core');
+  expect(ambiguous.flat().filter(key => ['兔', '兎', '水', '冰'].includes(key))).toEqual([]);
+  const pair = readingCues(['礼节', '尊重'], '', 'core');
+  expect(cueMatch('敬礼', pair)?.weak).toBe(true);
+  expect(cueMatch('敬礼，有礼者敬人', pair)).toEqual({ start: 3, end: 8, strength: 19 });
+  const negative = readingCues(['朋友', '不守信用'], '', 'core');
+  expect(cueStrength('与朋友交，言而有信', negative)).toBe(0);
+  expect(cueStrength('与朋友交而不信乎', negative)).toBeGreaterThan(0);
+});
+
+test.each([
+  ['周遭 耳濡目染', '蓬生麻中'],
+  ['身邊的人 習染', '蓬生麻中'],
+  ['江海 日积月累', '积水成渊'],
+  ['迈步 点滴', '不积蹞步'],
+  ['青色 染布', '青、取之于蓝'],
+  ['水結成冰', '冰、水为之'],
+  ['念书 后来居上', '取之于蓝'],
+  ['一条鱼和熊掌', '鱼，我所欲也'],
+  ['自我約束 獨自一人', '小人闲居为不善'],
+  ['一只兔子 树桩', '兎走触株'],
+  ['一棵梧桐树 凤凰鸟', '凤凰鸣矣'],
+  ['學棋 心無旁騖', '使弈秋诲二人弈'],
+  ['天气转冷 柏树', '岁寒然后知松柏'],
+  ['小孩 跌进井里', '孺子将入於井'],
+  ['光阴 流动的水', '逝者如斯'],
+  ['对父母提意见', '事父母几谏'],
+  ['给朋友劝告', '忠告而善道之'],
+  ['交朋友 说话要算数', '与朋友交，言而有信'],
+  ['说话谨慎 行动', '讷于言而敏于行'],
+  ['治理国家 靠道德', '为政以德'],
+  ['信任 粮食 军队', '足食，足兵'],
+  ['用刑罚 没有羞耻', '齐之以刑'],
+  ['人性 善良', '人性之善'],
+  ['礼节 尊重', '有礼者敬人'],
+  ['斧头 山林 季节', '斧斤以时入山林'],
+  ['砍伐树木 小鸟在鸣叫', '伐木丁丁'],
+  ['捕捞 斧头', '数罟不入'],
+  ['敲响了大钟 回答问题', '善待问者如撞钟'],
+  ['芦苇 晨露', '蒹葭苍苍'],
+  ['用羊代替牛 不忍心', '以羊易之'],
+  ['不生气 没人理解', '人不知，而不愠'],
+  ['孝道 供养 尊敬', '今之孝者'],
+  ['富有 贫穷 威逼', '富贵不能淫'],
+  ['站得更高 向远处看', '登高而招'],
+])('independent evidence from %s is indexable in this edition', async (input, sample) => {
+  const groups = readingCues(input.split(' '), '', 'core');
+  const passage = (await flowCorpus()).find(row => row.text.includes(sample))!;
+  expect(passage).toBeDefined();
+  // The index requires at least one real two-character posting. The
+  // independent second detail is checked on the same unmodified body.
+  expect(groups.flat().some(key => [...key].length >= 2 && passage.text.includes(key))).toBe(true);
+  const match = cueMatch(passage.text, groups);
+  expect(match?.strength).toBeGreaterThan(0);
+  expect(match!.end - match!.start).toBeLessThanOrEqual(64);
 });
 
 test('a colloquial question can suggest a comparison without replacing a pinned head or reviving excluded evidence', async () => {
