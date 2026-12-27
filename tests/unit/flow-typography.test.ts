@@ -32,6 +32,10 @@ describe('the confirmed reading typography scale',()=>{
   it.each(['.topBar','.readingMenuSource','.meaningHeader h2','.sectionLabel','.muted','.knowledgeDetail .muted','.knowledgeRelation .muted'])('maps %s to captions',selector=>{
     expect(values(selector,'font-size').every(value=>value==='var(--flow-size-caption)')).toBe(true);
   });
+  it.each(['.experience .seedSheet textarea:focus-visible','.seedSheet .primaryButton:focus-visible'])('keeps a full keyboard focus ring on %s',selector=>{
+    expect(values(selector,'outline').at(-1)).toBe('2px solid var(--flow-focus)');
+    expect(values('.experience .seedSheet textarea:focus','outline')).not.toContain('none');
+  });
   it('does not leave one-off interface sizes or unapproved weights',()=>{
     css.walkDecls('font-size',decl=>{
       if(decl.parent?.type==='rule'&&(/streamQuote|readerQuote|lightQuote/.test(decl.parent.selector)||decl.parent.selector==='.staticFallback .classicText'))return;
