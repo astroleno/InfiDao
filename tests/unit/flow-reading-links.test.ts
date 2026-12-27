@@ -7,6 +7,7 @@ import { loadedContinuation, streamEntries } from '@/lib/flow-browser/continuity
 import type { FlowPathRecord } from '@/lib/flow-browser/storage';
 import { classicalBreaks } from '@/lib/flow/lexemes';
 import { linkedPassages, readingLinks, linkedReading } from '@/lib/flow/reading-links';
+import { branchLinks } from '@/lib/flow/reading-links-branches';
 import { followWord, contextForTurn } from '@/lib/flow/reading-history';
 import { withFlowModelBudget } from '@/lib/flow/model-budget';
 import { flowJson } from '@/lib/flow/model';
@@ -187,6 +188,24 @@ test('six requests retain the first 63 readings and carry the opening to 80 with
   const done = events.at(-1);
   if (done?.type !== 'done') throw new Error('No branch');
   expect(done.chain.frames.map(f => f.quote)).toEqual([linkedPassages.still[1]]);
+
+  // This tap goes back to no. 8 after 80 have loaded. No. 4 is already
+  // read there, but no. 65 and no. 30 still belong to the unchosen future.
+  let source = water, parent = current!;
+  for (const [label, index] of [['水', 64], ['澜', 29]] as const) {
+    const turn: FlowEvent[] = [];
+    const { start, end } = visible(source).find(item => item.text === label)!;
+    await withFlowModelBudget(budget, () => runFlow({
+      op: 'branch', requestId: randomUUID(), chainId: parent.chainId, graph: true, fromFrameId: source.id,
+      selection: { textHash: source.textHash, corpusVersion: source.corpusVersion, start, end },
+    }, owner, new AbortController().signal, event => turn.push(event)));
+    const last = turn.at(-1);
+    if (last?.type !== 'done') throw new Error('No earlier turn');
+    expect(last.chain.frames.map(f => f.quote)).toEqual([frames[index]!.quote]);
+    parent = last.chain;
+    source = last.chain.frames[0]!;
+  }
+  expect(budget.reserveModels).not.toHaveBeenCalled();
 });
 
 test.each([
@@ -274,4 +293,143 @@ test('gloss searches need two separate clues and a live original, never the same
     expect(glossEvidence([...terms], new Map([[hit!.id, { ...hit!, text: '原文已变' }]]), new Set())).toBeUndefined();
     expect(glossEvidence([terms[0], terms[0]], rows, new Set())).toBeUndefined();
   }
+});
+
+test('every added word and fallback has a selectable occurrence, a verified target and its own note', async () => {
+  const rows = await flowCorpus();
+  const all = [...readingLinks, ...branchLinks];
+  expect(new Set(all.map(link => link[3])).size).toBe(all.length);
+  expect(new Set(all.map(link => link[4])).size).toBe(all.length);
+  for (const [from, labels, to, reflection, description, type, topic, within, senses] of branchLinks) {
+    const frame = await checked(from);
+    if (within) expect(frame.quote.split(within)).toHaveLength(2);
+    for (const key of Object.keys(senses ?? {})) expect(labels.split('|')).toContain(key);
+    expect(description.length).toBeGreaterThan(14);
+    expect(description.length).toBeLessThanOrEqual(60);
+    expect(description).not.toBe(reflection);
+    for (const label of labels.split('|')) {
+      const occurrences = visible(frame).filter(token => token.text === label);
+      const reached = occurrences.some(token => {
+        const word = { ...token, label };
+        const seen = [frame.quote];
+        // A direction may be the second or third choice for this exact word.
+        while (seen.length <= all.length) {
+          const link = linkedReading(frame, word, seen, rows);
+          if (!link) return false;
+          expect(seen).not.toContain(link.quote);
+          if (link.reflection === reflection) {
+            expect(link.quote).toBe(linkedPassages[to][1]);
+            expect(link.target.id).toBe('rysxguji-' + linkedPassages[to][0]);
+            const sense = senses?.[label];
+            expect(link.knowledge).toEqual({ ...(sense ? { sense } : {}), topics: [topic], relation: { type, description } });
+            return true;
+          }
+          seen.push(link.quote);
+        }
+        throw new Error('Repeated route from ' + from + ' via ' + label);
+      });
+      expect({ from, label, to, reached }).toEqual({ from, label, to, reached: true });
+    }
+  }
+});
+
+test.each([
+  ['water', '乐', ['ripples', 'joys']],
+  ['gift', '女', ['meadow', 'grass']],
+  ['rest', '而后', ['season', 'plan', 'commitment']],
+] as const)('repeated occurrences of %s / %s keep their own readings even when another sense is still unread', async (name, label, targets) => {
+  const rows = await flowCorpus(), frame = await checked(name);
+  const words = visible(frame).filter(token => token.text === label);
+  expect(words).toHaveLength(targets.length);
+  for (const [index, token] of words.entries()) {
+    const word = { ...token, label };
+    const quote = linkedPassages[targets[index]!][1];
+    const link = linkedReading(frame, word, [frame.quote], rows);
+    expect(link?.quote).toBe(quote);
+    expect(linkedReading(frame, word, [frame.quote, quote], rows)).toBeUndefined();
+    expect(linkedReading(frame, word, [frame.quote, quote.replace(/[，。；]/gu, '')], rows)).toBeUndefined();
+  }
+  expect(linkedReading(frame, undefined, [frame.quote], rows)?.labels).not.toContain(label);
+});
+
+
+test.each([
+  ['water', '乐', 0, 'ripples', 'yào'],
+  ['water', '乐', 1, 'joys', 'lè'],
+  ['gift', '女', 0, 'meadow', 'nǚ'],
+  ['gift', '女', 1, 'grass', 'rǔ'],
+  ['measure', '之中', 0, 'nature', 'zhōng'],
+  ['measure', '中', 0, 'harmony', 'zhòng'],
+] as const)('explains the selected sense of %s / %s at occurrence %i', async (name, label, index, target, pronunciation) => {
+  const frame = await checked(name);
+  const word = visible(frame).filter(token => token.text === label)[index]!;
+  const link = linkedReading(frame, { ...word, label }, [frame.quote], await flowCorpus());
+  expect(link?.quote).toBe(linkedPassages[target][1]);
+  expect(link?.knowledge.sense ?? link?.knowledge.relation.description).toContain(pronunciation);
+});
+
+test.each([
+  ['measure', '发', 0, 'nature'], ['measure', '发', 1, 'tones'],
+  ['peach', '投', 0, 'exchange'], ['night', '食', 0, 'taste'], ['broth', '济', 0, 'counsel'],
+] as const)('on %s, %s at occurrence %i has a direct, specific route to %s', async (name, label, index, target) => {
+  const frame = await checked(name);
+  const token = visible(frame).filter(item => item.text === label)[index]!;
+  expect(linkedReading(frame, { ...token, label }, [frame.quote], await flowCorpus())?.quote).toBe(linkedPassages[target][1]);
+});
+
+test('a word sharing the same route does not inherit a neighbour’s gloss', async () => {
+  const rows = await flowCorpus(), frame = await checked('water');
+  const water = visible(frame).find(token => token.text === '水')!;
+  const link = linkedReading(frame, { ...water, label: '水' }, [frame.quote, linkedPassages.spring[1]], rows);
+  expect(link?.quote).toBe(linkedPassages.ripples[1]);
+  expect(link?.knowledge.sense).toBeUndefined();
+});
+
+test('a selected word cannot borrow another source, sense or nearby word when its routes are exhausted', async () => {
+  const rows = await flowCorpus(), frame = await checked('present');
+  const token = visible(frame).find(word => word.text === '心不在焉')!;
+  const word = { ...token, label: token.text };
+  const seen = [frame.quote, linkedPassages.still[1]];
+  expect(linkedReading(frame, word, seen, rows)?.quote).toBe(linkedPassages.chess[1]);
+  expect(linkedReading(frame, word, [...seen, linkedPassages.chess[1]], rows)?.quote).toBe(linkedPassages.lost[1]);
+  expect(linkedReading(frame, word, [...seen, linkedPassages.chess[1], linkedPassages.lost[1]], rows)).toBeUndefined();
+  expect(linkedReading({ ...frame, sourceId: 'rysxguji-mengzi-9-10' }, word, seen, rows)).toBeUndefined();
+  expect(linkedReading({ ...frame, textHash: 'stale' }, word, seen, rows)).toBeUndefined();
+  expect(linkedReading({ ...frame, ready: false }, word, seen, rows)).toBeUndefined();
+  expect(linkedReading(frame, { ...word, label: '心' }, seen, rows)).toBeUndefined();
+  const cut = { ...frame, quote: frame.quote.slice(0, 4), quoteEnd: frame.quoteStart + 4 };
+  expect(linkedReading(cut, word, seen, rows)).toBeUndefined();
+});
+
+test('after 80 readings the same word can be followed twice through distinct unread sources without model work', async () => {
+  const budget = { reserveModels: jest.fn(async () => { throw new Error('unexpected hold'); }), chargeModel: jest.fn() };
+  const owner = randomUUID();
+  async function read(step: Omit<FlowRequest, 'requestId'>) {
+    const events: FlowEvent[] = [];
+    await withFlowModelBudget(budget, () => runFlow({ ...step, graph: true, requestId: randomUUID() }, owner,
+      new AbortController().signal, event => events.push(event)));
+    const done = events.at(-1);
+    if (done?.type !== 'done') throw new Error('Missing linked passage');
+    return done.chain;
+  }
+  let chain = await read({ op: 'open', seed: '' });
+  for (let turn = 0; turn < 5; turn++) chain = await read({ op: 'next', chainId: chain.chainId, cursor: chain.cursor! });
+  let frame = chain.frames.at(-1)!;
+  expect(frame).toMatchObject({ ordinal: 80, quote: linkedPassages.night[1] });
+  for (const [label, target, clue] of [
+    ['思', 'vantage', '须臾'],
+    ['思', 'chess', '专心'],
+    ['学', 'lost', '放心'],
+  ] as const) {
+    const { start, end } = visible(frame).find(word => word.text === label)!;
+    chain = await read({ op: 'branch', chainId: chain.chainId, fromFrameId: frame.id,
+      selection: { textHash: frame.textHash, corpusVersion: frame.corpusVersion, start, end } });
+    expect(chain.frames).toHaveLength(1);
+    expect(chain.entry?.label).toBe(label);
+    frame = chain.frames[0]!;
+    expect(frame).toMatchObject({ ready: true, provenance: 'curated', quote: linkedPassages[target][1] });
+    expect(frame.knowledge?.relation.description).toContain(clue);
+  }
+  expect(budget.reserveModels).not.toHaveBeenCalled();
+  expect(budget.chargeModel).not.toHaveBeenCalled();
 });

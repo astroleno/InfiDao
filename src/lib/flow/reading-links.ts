@@ -3,6 +3,7 @@ import type { FlowFrame, FlowRelationType } from './contracts';
 import { OPENING_QUOTE } from './opening';
 import { passagesById } from './passages-by-id';
 import { repeatsQuotation } from './context';
+import { branchContinuations, branchLinks, branchPassages } from './reading-links-branches';
 
 // Each end is a passage in the pinned core edition. The note belongs to the
 // transition, not the destination: the same line can answer different words.
@@ -44,7 +45,7 @@ export const linkedPassages = {
   river: ['lunyu-9-13', '子在川上曰：“逝者如斯夫，不舍昼夜！”', '孔子望着河水，感叹流逝的一切就像这水，日夜不停。'],
   autumn: ['shijing-72-2', '彼采萧兮，一日不见，如三秋兮！', '采萧的那个人，一天没见，仿佛隔了三个秋天。'],
   reeds: ['shijing-129-1', '蒹葭苍苍，白露为霜。所谓伊人，在水一方，溯洄从之，道阻且长。', '芦苇苍茫，露已成霜。那个人在水的另一边，逆流去寻，路又难又长。'],
-  water: ['lunyu-6-22', '知者乐水，仁者乐山；知者动，仁者静；知者乐，仁者寿。', '知同智。孔子以水与山、动与静，分写智者和仁者。'],
+  water: ['lunyu-6-22', '知者乐水，仁者乐山；知者动，仁者静；知者乐，仁者寿。', '知同智。智者喜爱水，仁者喜爱山。智者好动，仁者沉静。智者快乐，仁者长寿。'],
   rest: ['zhouyi-66-14', '君子安其身而后动，易其心而后语，定其交而后求。', '先安身再行动，平心再说话，交情确定了再有所求。'],
   plan: ['zhongyong-1-30', '言前定则不跲，事前定则不困，行前定则不疚，道前定则不穷。', '跲是说话受阻。开口之前先想定，表达就不容易卡住。'],
   act: ['lunyu-2-10', '先行其言，而后从之。', '把要说的话先做出来，再让言语跟上。'],
@@ -106,13 +107,17 @@ export const linkedPassages = {
   mountain: ['mengzi-11-23', '孔子登东山而小鲁，登太山而小天下，故观於海者难为水，游於圣人之门者难为言。', '孔子登东山，觉得鲁国小了，登泰山，觉得天下小了。看过大海，寻常的水难入眼。向圣人求过学，寻常的言论便难以打动他。'],
   calling: ['zhongyong-1-1', '天命之谓性，率性之谓道，修道之谓教。', '《中庸》把天所赋予的叫作性，循着本性叫作道，修明这个道叫作教。'],
   broth: ['chunqiu-zuozhuan-202-29', '和如羹焉，水火醯醢盐梅以烹鱼肉，燀之以薪。宰夫和之，齐之以味，济其不及，以泄其过。', '晏子把和比作调羹。醯是醋，醢是肉酱。厨师用醋、肉酱、盐和梅子烹鱼肉，味淡处添些，过浓处减些。'],
+  ...branchPassages,
 } as const satisfies Record<string, Passage>;
 
 type Name = keyof typeof linkedPassages;
 // The short explanation is for the two originals read together. The
 // reflection in the stream has a different job: lead into the new passage.
-type Link = readonly [from: Name, words: string, to: Name, reflection: string,
+export type Link = readonly [from: Name, words: string, to: Name, reflection: string,
   connection: string, type: FlowRelationType, topic: string];
+// Some repetitions change sense within a single passage. A local phrase
+// identifies the selected occurrence without relying on character counts.
+export type WordLink = readonly [...Link, within?: string, senses?: Readonly<Record<string, string>>];
 // The first unread link also supplies a natural continuation without a tap.
 export const readingLinks: Link[] = [
   ['opening', '而后', 'order', '把前一句里的几个“而后”连起来读，静、安、虑各有先后。轮到手里这件事，哪一步该先走？《大学》接着让人分辨本末。',
@@ -133,8 +138,8 @@ export const readingLinks: Link[] = [
     '《大学》从“虑”走到“得”，孟子添上“不思”的一面，让两种结果并列。', 'similar', '思与得'],
   ['still', '静|乱|知', 'empty', '静要防的是纷扰打断辨知。荀子还提防另一种更安静的阻碍：心里早有了答案，新来的东西便进不去了。',
     '两句都说如何免受干扰。“静”防纷扰乱了辨知，“虚”防旧见挡了新知。', 'elaboration', '虚静之心'],
-  ['still', '动|不动', 'music', '心从未停过。把耳朵凑近些，《乐记》让这看不见的动有了声音。听见一句话里的迟疑，有时只凭那半声停顿。',
-    '荀子说心常在动，《乐记》接着可问，什么触动了心，又怎样从声音里听见？', 'elaboration', '感物与声音'],
+  ['still', '动|不动', 'music', '心从未停过，怎么听得见它在动？《乐记》把一句话拆成三步，外物触动人心，心有所感，声音才发出来。',
+    '荀子说心常在动。《乐记》追到触动人心的外物，又顺着心动写到发声。', 'elaboration', '感物与声音'],
   ['still', '心|梦', 'present', '醒着也会走神。试想一顿饭，筷子照动，吃完却说不出滋味。心究竟去了哪里？',
     '“乱知”说辨知受到干扰。“食而不知其味”给了一个舌尖上就能觉察的例子。', 'application', '心与感知'],
   ['empty', '虚|受|害', 'balance', '要为新东西留地方，学与思得彼此开门。只顾把东西收进来会迷路，只守住脑中已有的东西也会走窄。',
@@ -142,11 +147,11 @@ export const readingLinks: Link[] = [
   ['nature', '动|静|性|欲', 'measure', '《乐记》追问心怎样被触动。到了《中庸》，问题又往前走了一步：情绪已经生起，还能不能恰到好处？',
     '从“感于物而动”到“发而皆中节”，问题由情感如何发生转到表达是否合度。', 'elaboration', '情感的节度'],
   ['measure', '和|中|节', 'harmony', '一个人的喜怒有了分寸，叫作和。两个人意见相左时，和还在不在？孔子把“同”从“和”里分了出来。',
-    '前一句的“和”关乎喜怒表达得合宜，这一句的“和”关乎人与人怎样相处。', 'related', '和而不同'],
+    '“中节”的“中”读 zhòng，指合乎。喜怒表达合度叫“和”，孔子说的“和”则容得下人与人的不同。', 'related', '和而不同'],
   ['measure', '怒|喜怒哀乐', 'anger', '怒发出来，怎样才算有节？颜回的分寸有个可辨的落点：这股怒气有没有落到无关的人身上？',
     '怒也在喜怒哀乐之中。读“不迁怒”，可从怒气指向谁来理解“中节”。', 'application', '不迁怒'],
-  ['measure', '乐|喜|哀', 'dance', '情动于中，起初还听得见声音。再往下读，叹息也盛不下的那一部分，竟从手脚里跑出来。',
-    '前句衡量情感发出时的分寸，这里循着歌声、叹息和舞步，听它怎样越出言语。', 'related', '情动于中'],
+  ['measure', '乐|哀', 'poise', '喜怒哀乐发出来，合到什么分寸才算“和”？孔子评《关雎》，说过乐和哀，又各添了一个“不”字，分寸就落在了后面。',
+    '“中节”说情感表达有分寸。孔子评《关雎》，把欢乐与哀愁各自不过度的情形说了出来。', 'application', '哀乐有节'],
   ['harmony', '和|不同', 'limits', '能容下分歧，仍有一个难处。若怕伤和气，连该说的话也咽下去，求和本身便成了阻碍。',
     '能接纳不同意见，和便有了余地。“以礼节之”再给一味求和划出界限。', 'elaboration', '礼与和'],
   ['limits', '礼|礼节|和|节', 'advice', '在朋友之间，分寸落到一句劝告里。先得肯说，接着还得听得出，谈话到了哪里该停。',
@@ -157,9 +162,9 @@ export const readingLinks: Link[] = [
     '两处都尝不出滋味。一处是心不在焉，一处是听《韶》入神，同一细节照出两种心境。', 'contrast', '专注与忘味'],
   ['present', '心|见|心不在焉|视而不见', 'still', '眼前的东西为何没看进去？荀子把心的活动和辨知分开。念头可以来来往往，眼前这件事也可以不被它们遮住。',
     '从“视而不见”回看心的动静，区别在于心的活动有没有搅乱对眼前事物的辨知。', 'related', '动静与辨知'],
-  ['music', '声|动|音|感', 'bird', '说到发声，《诗经》先让我们听见斧声，再听见鸟声。又读两句，才知道这鸟在等另一声回答。',
+  ['music', '声|音', 'bird', '说到发声，《诗经》先让我们听见斧声，再听见鸟声。又读两句，才知道这鸟在等另一声回答。',
     '《乐记》从感触追到声音。《伐木》顺着一声鸟鸣，还听出了对回应的期待。', 'related', '友声'],
-  ['music', '人心|心|物', 'nature', '把声音往回追，追到人心刚刚与外物相遇的一刻。《乐记》把这一刻之前与之后，分别叫作静和动。',
+  ['music', '人心|心|物|动|感|使|起|由|生', 'nature', '把声音往回追，追到人心刚刚与外物相遇的一刻。《乐记》把这一刻之前与之后，分别叫作静和动。',
     '两段都写感物而动。一段从心动写到发声，另一段追问心动以前的状态。', 'elaboration', '感物而动'],
   ['shao', '闻|韶|乐|肉味|肉', 'dance', '一段乐声能让人尝不出肉味，也能让人忽然手舞足蹈。一个感觉悄悄退下去，另一个却从身体里涌出来。',
     '听《韶》入神，滋味从舌尖淡去。歌咏至极，手足自己动了起来。两处都让身体替心说话。', 'related', '乐与身体'],
@@ -169,7 +174,7 @@ export const readingLinks: Link[] = [
     '舞者不觉手足已动，孔子不觉老之将至。“不知”都从极投入的时刻生出来。', 'similar', '忘我'],
   ['forget', '发愤忘食|乐以忘忧|忘|忧|乐|老|不知', 'age', '一边说没察觉老之将至，一边又把一生的年岁数得很清楚。沉在一件事里，和回过头来看，时间有两副面孔。',
     '一边说“不知老之将至”，一边把十五到七十逐一数来。身在其中与回望一生，时间有两种读法。', 'contrast', '生命历程'],
-  ['age', '心|欲|矩|耳|耳顺|从心所欲|逾矩', 'measure', '从心所欲和不逾矩如何能同时发生？再看“中节”，情感可以充分流露，分寸就在流露的方式里。',
+  ['age', '心|欲|矩|从心所欲|逾矩', 'measure', '从心所欲和不逾矩如何能同时发生？再看“中节”，情感可以充分流露，分寸就在流露的方式里。',
     '“不逾矩”说心之所欲也能合乎规矩，“中节”则落在一回回喜怒哀乐如何发出。', 'similar', '情感的节度'],
   ['bird', '声|鸣|鸟', 'guest', '幽谷里一只鸟在寻同伴。换到宴席，诗人先写一群鹿相呼，才把笙瑟与客人请进来。',
     '《伐木》让鸟鸣唤来友声，《鹿鸣》从鹿的呼声转到人间迎宾的笙瑟。', 'similar', '以乐迎宾'],
@@ -177,7 +182,7 @@ export const readingLinks: Link[] = [
     '一句写“求”，一处写“来”。向外寻觅的友声，到这里成了远道而来的朋友。', 'related', '朋来之乐'],
   ['guest', '嘉宾|鸣|我有', 'friends', '《鹿鸣》把相迎的热闹铺陈得很满。孔子只留下来客和一句反问，笙瑟都撤去了，欢喜还在。',
     '《鹿鸣》写主人用什么迎客，《论语》从主人心里写出友人到来的欢喜。', 'similar', '朋来之乐'],
-  ['friends', '朋|有朋|远方|来|乐|不亦乐乎', 'alone', '朋友来了，欢喜从何而来？《学记》让来客暂时缺席。长久独学，连自己少听见了什么都很难知道。',
+  ['friends', '朋|有朋|远方|来', 'alone', '朋友来了，欢喜从何而来？《学记》让来客暂时缺席。长久独学，连自己少听见了什么都很难知道。',
     '有朋之乐从相逢时说起，独学之陋则从朋友缺席时看出。两句放在一起，友人也有切磋之益。', 'contrast', '以友辅学'],
   ['alone', '友|闻|独|学|独学|寡闻', 'candid', '有了同伴，见闻就一定会长吗？孔子把“多闻”放在“直”和“谅”旁边，交谈还得容得下实话。',
     '“寡闻”点出独学的局限。“多闻”正能相补，直与谅还关乎朋友相待的品格。', 'elaboration', '益友'],
@@ -189,7 +194,7 @@ export const readingLinks: Link[] = [
     '荀子看重能恰当指出自己过失的人，孔子把可学的范围推到同行者的善与不善。', 'similar', '见贤思齐'],
   ['teacher', '师|必有我师', 'eager', '在同行的人里找老师，人人都能教我一点。若倒过来，总想在同行的人里当老师呢？孟子一句话就把人问住了。',
     '“必有我师”说我能向谁学，“好为人师”说我急着教谁。两个“师”字调换了自己的位置。', 'contrast', '为师之戒'],
-  ['teacher', '善|从', 'enough', '同行时人人都可能是老师。真轮到自己教人，讲到一半卡住的那个地方，恰好显出自己还欠什么。',
+  ['teacher', '善|从', 'enough', '“择其善者而从之”，跟着人家做上一回，才知道自己哪一步还做不到。《学记》把这个发现放在“学”字之后。',
     '见到可取之处而跟着学，还会遇到自己的不足。《学记》把察觉不足看成自省的契机。', 'elaboration', '教学相长'],
   ['enough', '学|教|困|不足', 'ask', '知道自己卡住以后，问题从哪儿问起？《学记》把难处比作木节，先从旁边顺着纹理下手。',
     '“知不足”之后如何开口？攻木的比喻给发问排出次序，先从容易下手的地方问起。', 'application', '善问'],
@@ -202,7 +207,7 @@ export const readingLinks: Link[] = [
   ['night', '思|学|无益', 'balance', '把那一夜放到这两句话中间，便看得出缺的是哪一半。再反过来，若只顾着学，又会怎样？',
     '终夜独思写出一个人的经历。再看“思而不学”，便能辨出这段经历里缺少了什么。', 'elaboration', '学思相须'],
   ['balance', '学|思|殆|罔', 'enough', '学习能给思考添些什么？《学记》指出一种很具体的收获，终于能说清自己还不懂哪里。',
-    '前句说学和思为何相须，后句给出一个相接之处，学到发现不足，便有了反思的起点。', 'elaboration', '教学相长'],
+    '《论语》说只学不思容易迷惘。《学记》点出从学转向思的时刻，察觉不足，才会回头省察。', 'elaboration', '教学相长'],
   ['discern', '问|辨|学|博学|审问|明辨', 'ask', '把“审问”两字放慢些看。木头有纹理，也有难解的节，同一件事，先问哪一句会改变后面的进展。',
     '“审问”在博学之后、慎思之前。攻木的比喻把一个“审”字展开，连问的次序也值得斟酌。', 'elaboration', '善问'],
   ['discern', '行|笃|笃行', 'act', '读到末尾的“行”，再看孔子答子贡。若把话和行动放在一起排次序，他却把行放在前面。',
@@ -225,11 +230,11 @@ export const readingLinks: Link[] = [
     '在伊人与我之间，水是一重阻隔。到了“知者乐水”，水的流动又成了性情可以亲近的样子。', 'related', '山水与性情'],
   ['water', '静|动|仁者|知者|知', 'still', '《论语》把动和静分别写给两种人。荀子把它们放回同一颗心里，心始终在动，静又从哪里来？',
     '《论语》把动静分写在知者和仁者身上，荀子却问一颗常动的心怎样也能有静。', 'elaboration', '动静与辨知'],
-  ['water', '水|山|仁者乐山', 'spring', '智者为什么偏爱水？孟子记下了一个相近的问题。他把目光从眼前的水面移向了源头。',
+  ['water', '水', 'spring', '智者为什么偏爱水？孟子记下了一个相近的问题。他把目光从眼前的水面移向了源头。',
     '“乐水”与“动”并列。泉水昼夜不停，遇洼地先蓄再进，正好细看动也有缓急。', 'elaboration', '水的动势'],
-  ['rest', '安|心|交|求', 'advice', '开口之前先平心。若要说的是一句逆耳的劝告，除了看自己的心情，还得看朋友此刻听不听得进去。',
+  ['rest', '安|心', 'advice', '开口之前先平心。若要说的是一句逆耳的劝告，除了看自己的心情，还得看朋友此刻听不听得进去。',
     '“易其心而后语”说开口前如何平心，劝友一章接着问开口后怎样得体地收住。', 'application', '劝告的分寸'],
-  ['plan', '言|行|定|事|事前', 'act', '话要先想定，想定以后就该说了吗？孔子在想和说之间，还放进了一件事。',
+  ['plan', '言|行|定|事', 'act', '话要先想定，想定以后就该说了吗？孔子在想和说之间，还放进了一件事。',
     '开口前先有准备，发言前还可先做给人看。两处都在问，话说出口以前先完成了什么。', 'related', '言行先后'],
   ['act', '行|言|先|先行', 'promise', '说的话要做得到。可若事情变了，坚持照说过的做就一定合宜吗？孟子把守诺也放回具体情境里衡量。',
     '先行后言给承诺一道约束。孟子追问得更远，若原先说定的事有违义，还要照做吗？', 'contrast', '信与义'],
@@ -237,21 +242,21 @@ export const readingLinks: Link[] = [
     '丘隅的黄鸟寻到了落脚处，迁上乔木的鸟仍在寻找回应。一处看它停在哪里，一处听它为何而鸣。', 'contrast', '鸟与归宿'],
   ['teacher', '三人行|择|改|不善|善|从', 'compare', '三人同行，何必先分出谁是老师？看见别人的好处，脚步向他挪一挪。看见短处，目光倒转回来。',
     '“择其善”与“见贤思齐”都从旁人身上取法。“内自省”点明了看见不善时先看哪里。', 'similar', '见贤自省'],
-  ['eager', '人|患|好|为人|师', 'corner', '喜欢教人的时候，最难忍住的也许是抢先把答案讲完。孔子却在等，等对面那个人自己有一句话到了嘴边。',
+  ['eager', '人|患|师', 'corner', '喜欢教人的时候，最难忍住的也许是抢先把答案讲完。孔子却在等，等对面那个人自己有一句话到了嘴边。',
     '好为人师的人急于开口。孔子却先等学生自己想过，想说又说不出时才相助。', 'contrast', '为师之戒'],
-  ['corner', '愤|启|悱|发|举|一隅|三隅|反|复', 'guide', '桌子有四角，老师只说一角。余下三角留给谁？《学记》说到“开”便收住了手。',
+  ['corner', '愤|启|悱|发|复', 'guide', '桌子有四角，老师只说一角。余下三角留给谁？《学记》说到“开”便收住了手。',
     '“举一隅”给出开端，“以三隅反”留给学生。由此再读“开而弗达”，便看出教者停在哪里。', 'elaboration', '启发之道'],
   ['guide', '道|弗|牵|强|抑|开|达', 'sprouts', '“牵”字里有一只急于帮忙的手。让它落到禾苗上，孟子就讲出了一个让人先笑、再心疼的故事。',
     '“弗牵”给学习者留一分自己的力气。宋人把苗往上提，故事把强牵的后果写到了根上。', 'contrast', '顺势而教'],
   ['sprouts', '宋人|闵|苗|长|揠|芒|病|助|趋|槁', 'hurry', '站在田埂上看，拔过的苗确实高了。只隔了儿子跑去看一眼的工夫，方才那点成效就翻了个面。',
     '宋人盼苗快长，结果苗枯了。把愿望和结果并在一起，“欲速则不达”便有了形状。', 'application', '欲速不达'],
-  ['hurry', '欲|速|达|利|小|大事|不成', 'basket', '不急着看成果，眼前这一点小事还值不值得做？同样一筐土，孔子先把它放在了山顶，又搬回平地。',
-    '“欲速”把眼光放在抵达的那刻。半途的一篑土却把目光拉回手上，进或止仍可自己决定。', 'related', '进止由己'],
-  ['basket', '山|未成|篑|止|平地|覆|进|往', 'small', '山还远没堆起来，第一筐土算多少？荀子把分量放得更轻。只迈出一只脚，已经算进了那一千里。',
+  ['hurry', '欲|速|达', 'basket', '不急着看成果，眼前这一点小事还值不值得做？同样一筐土，孔子先把它放在了山顶，又搬回平地。',
+    '“欲速”把眼光放在抵达的那刻。只差一篑的山把目光拉回手上，进或止仍可自己决定。', 'related', '进止由己'],
+  ['basket', '山|未成|篑|平地|覆|进|往', 'small', '山还远没堆起来，第一筐土算多少？荀子把分量放得更轻。只迈出一只脚，已经算进了那一千里。',
     '一篑土让人看见进与止的选择，蹞步和小流把这个选择放进千里与江海的尺度里。', 'elaboration', '积少成多'],
-  ['small', '积|蹞|步|千里|小|流|江|海', 'horse', '想到千里，目光很容易追着最快的马去。荀子偏让它只跳一下，留下十天给另一匹慢马。',
+  ['small', '积|蹞|步|千里', 'horse', '想到千里，目光很容易追着最快的马去。荀子偏让它只跳一下，留下十天给另一匹慢马。',
     '从一步到千里，靠什么把许多步连起来？骐骥与驽马的比较落在“不舍”二字。', 'elaboration', '积渐有恒'],
-  ['horse', '骐骥|跃|十步|驽马十驾|功|舍', 'carve', '慢马走远了，蹄声渐渐听不见。下一句又响起一下一下的刻凿声，“舍”字也跟着过来了。',
+  ['horse', '骐骥|跃|十步|驽马十驾|舍', 'carve', '慢马走远了，蹄声渐渐听不见。下一句又响起一下一下的刻凿声，“舍”字也跟着过来了。',
     '从马行到刀刻，两个比喻共用“不舍”。一个把日程拉长，一个把材料换硬。', 'similar', '锲而不舍'],
   ['carve', '锲|舍|朽木|不折|锲而不舍|金石|镂', 'polish', '金石上留下了痕迹。《诗经》里的人望见河湾的绿竹，想起一位君子，竟也想到了打磨器物的手艺。',
     '刻到金石上，看得见坚持留下的痕迹。《诗》借同一双工匠的手，让人想见君子的修养。', 'related', '琢磨与修身'],
@@ -259,23 +264,23 @@ export const readingLinks: Link[] = [
     '子贡借切磋琢磨读出了老师话外的一层意思。接着读“告诸往而知来”，就能看见这一步推想。', 'application', '举一反三'],
   ['infer', '赐|言|诗|告|往|知|来', 'inquire', '子贡能从已经说出的听出还没说的，他也有听不明白的时候。他问孔文子何以称“文”，答话里正有一个“问”字。',
     '从已说的推知未说的，是会学。遇到自己还不懂的肯向人问，也是会学。', 'related', '好学'],
-  ['inquire', '敏而好学|不耻下问', 'know', '开口向人请教，得先承认有个地方自己没懂。把这句里的两个“不知”念响，倒比含混地说懂了更有底气。',
+  ['inquire', '不耻下问', 'know', '开口向人请教，得先承认有个地方自己没懂。把这句里的两个“不知”念响，倒比含混地说懂了更有底气。',
     '肯向人问，先得承认有未明白的地方。“不知为不知”让这种坦然也成了知的一部分。', 'elaboration', '知与不知'],
   ['know', '知之为知之|不知|知', 'doubt', '承认不知之后，那些拿不准的见闻安放在哪里？读到“阙”字，原来一句话里也可以先留个空处。',
     '承认不知之后，遇到一半明白、一半可疑的事怎样开口？“阙疑”给未定的部分留了位置。', 'application', '存疑慎行'],
   ['doubt', '多|闻|阙疑|慎言|尤|见|阙|殆|慎行|悔', 'listen', '听见一个人答应了某件事，哪一部分已经可以相信，哪一部分还得等等？孔子说自己从前和如今听法不同。',
     '从“多闻”到“多见”，听到与看到各有分量。评断一个人时，孔子也把听言和观行分成两步。', 'application', '听言观行'],
-  ['listen', '听|言|信|行|观|今', 'slow', '从听别人许诺，转到自己要开口的那一刻。若话慢一点，手脚快一点，旁人就不用等那么久。',
-    '从旁观者看，要把言与行分开察看。轮到自己，孔子却愿两者有快有慢。', 'related', '言行先后'],
+  ['listen', '听|言|信|行|观|今', 'slow', '从听别人许诺，转到自己要开口的那一刻。若要让旁人看见自己言行相称，开口和动手，哪一件该快些？',
+    '“听其言而观其行”是察人。“讷于言而敏于行”是律己，话说得谨慎，事做得敏捷。', 'related', '言行先后'],
   ['slow', '欲|讷|言|敏|行', 'examine', '话说得稳，事做得快，今天答应朋友的那一件，究竟做到了吗？曾子临到自己身上，连问了三次。',
     '言可缓，行须敏。曾子再把已经做过的事拿来逐件问，替人办事、交友、温习，究竟做到了几分？', 'application', '日省'],
   ['examine', '日|三|省吾|身|谋|不忠|朋友|交|不信|传|习', 'compare', '曾子挨件回想自己做过的事。孔子又指出一个省察的时刻，就在看见别人做事、心里刚有评判的时候。',
     '曾子的自省有每日固定的问法。孔子又指向一个随时会来的时刻，遇见别人的长处或不足。', 'elaboration', '见贤自省'],
-  ['compare', '见贤思齐|见|贤|内|自省', 'solemn', '“内自省”是心里的事，外面看得见吗？荀子写下“愀然”，连脸色那一点变化也留住了。',
+  ['compare', '见|贤|内|自省', 'solemn', '“内自省”是心里的事，外面看得见吗？荀子写下“愀然”，连脸色那一点变化也留住了。',
     '两句都从“见”转向自身。荀子多写出神色的变化，省察有了可见的样子。', 'similar', '见贤自省'],
   ['solemn', '善|修|自存|不善|愀然|自省', 'welcome', '一个人见到不善，神色凝重起来。另一个人听说自己有过，竟然很高兴。子路高兴的是什么？',
     '看见不善而神色肃然，听说自己有过却欢喜。同样肯面对过失，神情可以如此不同。', 'contrast', '闻过则喜'],
-  ['welcome', '路|人|告|过|喜|禹|善言|拜', 'change', '听到批评能欢喜，故事好像可以在这里打住。孔子把“过”说了两遍，中间还隔着一件没做完的事。',
+  ['welcome', '路|人|告|过|喜', 'change', '听到批评能欢喜，故事好像可以在这里打住。孔子把“过”说了两遍，中间还隔着一件没做完的事。',
     '闻过能喜，写的是别人指出过失的那一刻。接下来有没有改，才是“过而不改”所追问的。', 'elaboration', '改过'],
   ['change', '过|不改', 'eclipse', '改过时，旁人还记得那次过失吗？子贡让人抬起头来看一场日食。先看见暗下去的，后来也看得见光回来。',
     '“更”接住了前一句的“改”。日月之食的比喻，还把看见过失又看见改正的人写了进来。', 'elaboration', '改过'],
@@ -283,7 +288,7 @@ export const readingLinks: Link[] = [
     '日月复明写一次可见的改正，三个“新”字把更新的工夫推到此后每一天。', 'related', '日新'],
   ['renew', '苟|日|新|又', 'daily', '一连三个“新”字，容易让人只顾着往前学。子夏把日子拉到一个月，又回头清点那些原来就会的。',
     '“日日新”放进求学里，既要天天有所知，也要隔月还记得已经掌握的本领。', 'application', '好学'],
-  ['daily', '日|知|亡|月|忘|所能|好学', 'review', '读快了，“亡”和“忘”听来几乎一样。把原先不会的学会，把已经会的重新读过，有时竟是同一件事。',
+  ['daily', '日|知|亡|月|忘|所能', 'review', '读快了，“亡”和“忘”听来几乎一样。把原先不会的学会，把已经会的重新读过，有时竟是同一件事。',
     '“日知”与“无忘”分说新旧两件事。“温故而知新”让旧知本身也能生出新意。', 'elaboration', '温故知新'],
   ['review', '温故|知|新|师', 'young', '温习旧书的人可以为师。若把书交给一个后来才读到它的人，他会不会看出前人没有看出的东西？',
     '“温故知新”说为师者如何有新见。再看后生，后来的人也可能长出前人未有的见识。', 'related', '后生可畏'],
@@ -291,7 +296,7 @@ export const readingLinks: Link[] = [
     '“焉知”提醒人别急着衡量后生，“然后知”又点出看清松柏须等到岁寒。两个“知”都留给时间。', 'similar', '识人待时'],
   ['pine', '岁寒|知|松柏|凋', 'moon', '孔子等到天冷才认出松柏。诗人把枝叶正茂的样子送给所祝福的人，和山、月亮、朝阳放在了一起。',
     '同写松柏，《论语》看它经寒后凋，《诗》祝愿它长久茂盛。一处借以识别，一处借以祝颂。', 'related', '松柏之喻'],
-  ['moon', '如月|恒|日|升|南山|寿|骞|崩|松柏|茂|承', 'snow', '愿眼前的人长如松柏。翻过《天保》，紧邻的《采薇》里，一个久别的人回来了。记忆里的树却还停在出门那天。',
+  ['moon', '南山|寿|骞|崩|松柏|茂|承', 'snow', '愿眼前的人长如松柏。翻过《天保》，紧邻的《采薇》里，一个久别的人回来了。记忆里的树却还停在出门那天。',
     '祝颂里日月松柏写长久，归途中杨柳雨雪写变迁。时间都从眼前景物里显了出来。', 'contrast', '景物与岁月'],
   ['snow', '昔|往|杨柳|依依|今|雨雪|霏霏|行道|迟迟|渴|饥', 'rain', '归人走在雪里，还没写到相见。换到等人的一方，风雨已经把白昼遮暗，忽然听见一声鸡鸣。',
     '归途雨雪中，饥渴落在行人身上。风雨如夜时，一声“既见”却让人从昏暗中读到欢喜。', 'contrast', '风雨与相见'],
@@ -299,32 +304,32 @@ export const readingLinks: Link[] = [
     '一处鸡鸣穿过风雨，伴着相见的喜悦。另一处让鸡鸣落进两人的晨间问答。', 'related', '诗中鸡鸣'],
   ['dawn', '女|鸡|鸣|士|昧|旦|兴|视|夜|明星|烂', 'strings', '两个人还在争天亮了没有，下一章已经想着一起吃饭、饮酒。说着说着，竟把一整个晚年也说了进去。',
     '同一首诗里，起身看天色的细语，接到了相伴饮酒的愿望。“偕老”由一个清晨伸向一生。', 'elaboration', '琴瑟静好'],
-  ['strings', '饮酒|偕老|在|御|静|好', 'waiting', '“静好”里两人已经相伴。把日子往前拨到赴约那天，同一个“静”字旁边，多了个急得直抓头的人。',
-    '琴瑟在身边，两人已经相伴。城隅只见一人搔首徘徊，写的是相见之前那一刻。', 'contrast', '等候与相伴'],
+  ['strings', '饮酒|偕老|在|御|静|好', 'waiting', '“静好”写琴瑟相伴的安宁。《静女》里的“静”却在写姑娘，等着见她的那个人正急得一刻也站不住。',
+    '“静好”写相伴的安宁，“静女”写姑娘的娴静。城隅等她的人却急得搔首徘徊。', 'contrast', '等候与相伴'],
   ['waiting', '姝|俟|城隅|爱|不见|搔首|踟|蹰', 'gift', '城角等得心急，诗却跳过了她现身的那一刻。接下来先看清的，是她送来的那一点红。',
     '先写城隅看不见人，再写掌中彤管有光。“不见”与“有炜”连起了等待和收礼的欢喜。', 'elaboration', '赠物寄情'],
   ['gift', '娈|贻|彤|管|炜|说|怿|美', 'quince', '彤管的光彩里有赠礼人的影子。换到《木瓜》，收礼的人也想把这份心意放进一件东西里，送回去。',
     '从彤管到木瓜，所赠之物都牵着赠物的人。《木瓜》又把心意写进了回赠。', 'similar', '赠物寄情'],
   ['quince', '投|木瓜|报|琼|琚|永|好', 'peach', '一边是果实，一边是美玉，难怪要多说一句“匪报也”。再听另一首诗，来去的两只手里各放了一枚果子。',
     '两句都用“投我”“报之”。一边以美玉寄长久之好，一边让两种寻常果子往来相答。', 'similar', '投桃报李'],
-  ['peach', '投|桃|报|李', 'returnKind', '桃来李往，很容易接住。若递过来的偏偏是一桩怨，又该拿什么回手？孔子先替那份善意留了一个位置。',
+  ['peach', '桃|报|李', 'returnKind', '桃来李往，很容易接住。若递过来的偏偏是一桩怨，又该拿什么回手？孔子先替那份善意留了一个位置。',
     '桃来李往写善意如何回答善意。孔子把“怨”也放到“报”字之后，才有直与德的分别。', 'elaboration', '直与德'],
-  ['returnKind', '何以|报|德|以直报怨', 'blame', '已经结了怨，如何面对？再把时辰往前推，回到两人还在互相计较谁该多做一点的时候。',
+  ['returnKind', '何以|报|德', 'blame', '已经结了怨，如何面对？再把时辰往前推，回到两人还在互相计较谁该多做一点的时候。',
     '一句说已有怨时如何相报，一句往前一步，问平日如何责己、责人，可以少结怨。', 'related', '远怨'],
-  ['blame', '躬|厚|薄|责|人|怨', 'empathy', '少责备旁人，少到哪里才合适？把自己刚才要求的事，放到自己肩上试一试。',
+  ['blame', '躬|厚|薄|责|人|怨|远', 'empathy', '少责备旁人，少到哪里才合适？把自己刚才要求的事，放到自己肩上试一试。',
     '两处都把自己和旁人放在一起衡量。前句谈责备的轻重，后句划出不可强加于人的界限。', 'similar', '推己及人'],
-  ['empathy', '恕|己所不欲|勿|施|人', 'assist', '从自己身上想到旁人，前一句在将要伸手时停下。这一回，若知道站稳有多难，那只手也能扶人一把。',
+  ['empathy', '己所不欲|勿|施|人', 'assist', '从自己身上想到旁人，前一句在将要伸手时停下。这一回，若知道站稳有多难，那只手也能扶人一把。',
     '从“己所不欲”转到“己欲”，同样由自己推到旁人，动作却从有所克制变成了主动相助。', 'contrast', '推己及人'],
-  ['water', '乐|水|山|仁者乐山', 'ripples', '看水时，孔子看出了动静。孟子留意的却是水面陡然起伏的那一下，为什么非看波澜不可？',
-    '“乐水”写亲近水的性情。孟子把眼光引到波澜与洼地，示范在流动中还能看见什么。', 'elaboration', '观水'],
+  ['water', '仁者乐山|山', 'mountain', '“乐山”写人喜爱山。若亲自登上去呢？孟子写孔子登了两座山，每次都说到一个“小”字。',
+    '“乐山”的“乐”读 yào，指喜爱。孔子以山写仁者的性情，孟子转到登山以后看天下的眼界。', 'related', '山与眼界'],
   ['gathering', '置|行', 'basket', '怀人的时候，盛草的小筐迟迟不能满。孔子也请人看看手边的一筐，里面装着土，是放下还是接着往前走？',
     '采集者放下未满的筐，筑山者面对未覆的一篑土。两处都在未完成时写到了停手，缘故各异。', 'related', '进止由己'],
   ['ensemble', '钦|鼓|同音', 'harmony', '一旁吹笙，一旁击磬，两种声音清清楚楚，听起来却很和谐。人与人之间的“和”，能留下多少不同？',
     '不同的乐器同奏一曲，仍各有其声。带着这层听觉经验，再读人与人之间的“和”。', 'similar', '和而不同'],
   ['assist', '己|欲|立|人', 'guide', '愿意扶一把，扶到哪一步该松手？《学记》写老师引人上路，特意在“道”字后面补了一个“弗牵”。',
     '帮人站立，怎样还让对方自己用力？《学记》把这个问题放到引导学生时来回答。', 'application', '助人自立'],
-  ['order', '本末|物', 'small', '摊开眼前的江海，往回找它的来处。荀子把起点放在一条很容易被忽略的小水流上。',
-    '从“本末”去看千里和江海，成就显眼之处，要从最容易忽略的一步、一流说起。', 'related', '积少成多'],
+  ['order', '本末|物', 'roots', '若把天下放在面前，它的根本在哪里？孟子答到国，又答到家，最后一个“本”字落回了自己身上。',
+    '《大学》说事物有本末。孟子连用三个“本”，从天下追到国、家，再追到自身。', 'application', '本末与修身'],
   ['end', '靡|鲜', 'basket', '“靡”是没有谁，“鲜”是很少有人。开头和收尾的人数差了这么多，也许就差最后一筐土。',
     '“鲜”写能走到终点的人少，差一篑的山让人看清，停下来的地方甚至可能离终点很近。', 'elaboration', '善始善终'],
   ['spring', '混混|科|放|四海', 'ripples', '“混混”让人听见水涌出来，“科”却让人看见它暂时停下。孟子又一次写到这处洼地，这回连着人怎样求学一起说。',
@@ -371,7 +376,7 @@ export const readingLinks: Link[] = [
     '谄谀之害从听者一面说起。“巧言令色”让人再看说话者的言语和神色为何容易取悦人。', 'similar', '察言辨人'],
   ['flatter', '巧言令色|鲜|仁', 'listen', '单从声色看不清一个人，孔子便把耳朵听到的和眼睛看到的分两回记。',
     '好听的话、好看的神色都不足以认定仁德。孔子在言语之外又添上可以观察的行动。', 'elaboration', '听言观行'],
-  ['plan', '跲|困|疚|不穷', 'slow', '跲是话到嘴边受阻。可有一种迟缓是自己情愿的，孔子甚至把它当作君子的心愿。',
+  ['plan', '跲', 'slow', '跲是话到嘴边受阻。可有一种迟缓是自己情愿的，孔子甚至把它当作君子的心愿。',
     '“跲”是临到开口时受阻，“讷”却是主动求言语谨慎。一样说得慢，处境各有不同。', 'contrast', '言行先后'],
   ['promise', '言|信|行|果', 'listen', '说过的话和后来做的事，未必能一一对上。孔子记下自己在听人说话这件事上，改过一次主意。',
     '孟子从行事者一面说，守诺还要察义。孔子从听者一面说，听到承诺还要看实际行动。', 'related', '听言观行'],
@@ -393,8 +398,8 @@ export const readingLinks: Link[] = [
     '“观其澜”点出看水的关窍。“视而不见”提醒人，目光到了，心还可能游在别处。', 'contrast', '视与见'],
   ['limits', '不可|行', 'rest', '若一开口就有求于人，先前说的和气能撑多久？《易》把行动、说话、求人摆在一起，每一处都在“而后”之前留了一步。',
     '怎样相处才合宜？前句提出礼的节制，这一句把分寸落在行动、开口与求人之前。', 'application', '交往的分寸'],
-  ['rest', '语|定', 'plan', '开口以前，先让心平下来。再看《中庸》的“言前定”，同在开口以前，还有一件事能先想清楚。',
-    '“易其心”先安顿说话时的心绪，“言前定”再看要说的话有没有预先想好。', 'elaboration', '说话的准备'],
+  ['rest', '语|易', 'plan', '开口以前，先让心平下来。再看《中庸》的“言前定”，同在开口以前，还有一件事能先想清楚。',
+    '“易其心”的“易”指平和。说话前先平心，“言前定”还要把将说的话预先想好。', 'elaboration', '说话的准备'],
   ['promise', '义|所在', 'discern', '“惟义所在”给了人一把尺。两件事看起来都有道理，究竟怎样量？《中庸》把“明辨”放在了问和思之后。',
     '言行该不该坚持，孟子以合宜为准。怎样辨明合宜与否？可以从审问和慎思读起。', 'application', '辨明合宜'],
   ['discern', '慎思|思', 'mind', '问过别人，还要自己思量。孟子把这个“思”字放在心上，短短一句，说了三遍。到第三遍，前面添了一个“不”。',
@@ -437,39 +442,53 @@ export const readingLinks: Link[] = [
     '《易》从动身之前说“安其身”，曾子从每天做过的事说“省吾身”。', 'contrast', '安身与省身'],
   ['harmony', '同|小人', 'broth', '满桌人都说一样的话，能算和吗？齐景公也问过和与同有什么分别。晏子请他想一想，一碗羹是怎么调成的。',
     '孔子分开“和”与“同”。晏子用调羹说明，各种味道能彼此补偏，才调得出和味。', 'elaboration', '和与同'],
-  ['broth', '羹|味|济|过|和', 'ensemble', '舌头尝得出羹里的咸酸，耳朵也听得出钟、鼓、琴、瑟。把这些声音放在一起听，哪一种需要消失呢？',
+  ['broth', '羹|味|和', 'ensemble', '舌头尝得出羹里的咸酸，耳朵也听得出钟、磬、琴、瑟。把这些声音放在一起听，哪一种需要消失呢？',
     '晏子以调味说和，《诗经》写笙磬同音。味有浓淡，声有高低，各有分别也能相和。', 'similar', '味与声'],
+  ...branchContinuations,
 ];
 
-// A long session revisits the same edition. Group by the witnessed source
-// once, without reordering deliberate alternatives from the same paragraph.
-const directions = new Map<string, Link[]>();
-for (const link of readingLinks) {
-  const id = 'rysxguji-' + linkedPassages[link[0]][0];
-  const group = directions.get(id);
-  if (group) group.push(link);
-  else directions.set(id, [link]);
+// Keep the ordered walk independent of extra routes for explicit selections.
+// All routes use the same edition, quotation and visited-text checks below.
+function groupBySource(links: WordLink[]) {
+  const groups = new Map<string, WordLink[]>();
+  for (const link of links) {
+    const id = 'rysxguji-' + linkedPassages[link[0]][0];
+    const group = groups.get(id);
+    if (group) group.push(link);
+    else groups.set(id, [link]);
+  }
+  return groups;
 }
+const directions = groupBySource(readingLinks);
+const selections = groupBySource([...readingLinks, ...branchLinks]);
 
 export function linkedReading(frame: FlowFrame, word: { label: string; start: number; end: number } | undefined,
   avoid: string[], rows: PassageRecord[]) {
   if (!frame.ready || frame.work || frame.corpusVersion !== 'guji-core-v1') return;
-  for (const [from, labels, to, reflection, description, type, topic] of directions.get(frame.sourceId) ?? []) {
+  const links = (word ? selections : directions).get(frame.sourceId);
+  if (!links) return;
+  const byId = passagesById(rows);
+  const origin = byId.get(frame.sourceId);
+  if (!origin || origin.textHash !== frame.textHash || origin.text !== frame.fullText ||
+      origin.source !== frame.source || origin.chapter !== frame.chapterLabel ||
+      origin.corpusVersion !== frame.corpusVersion || frame.fullText.slice(frame.quoteStart, frame.quoteEnd) !== frame.quote) return;
+  for (const [from, labels, to, reflection, description, type, topic, within, senses] of links) {
     const [, witness] = linkedPassages[from];
-    if (!frame.quote.includes(witness)) continue;
-    const start = frame.quoteStart + frame.quote.indexOf(witness);
-    if (word && (word.start < start || word.end > start + witness.length || !labels.split('|').includes(word.label) ||
-        frame.fullText.slice(word.start, word.end) !== word.label)) continue;
+    const offset = frame.quote.indexOf(witness);
+    if (offset < 0) continue;
+    if (word) {
+      if (!labels.split('|').includes(word.label) || frame.fullText.slice(word.start, word.end) !== word.label) continue;
+      const scope = within ?? witness;
+      const index = witness.indexOf(scope);
+      const start = frame.quoteStart + offset + index;
+      if (index < 0 || word.start < start || word.end > start + scope.length) continue;
+    }
     const [targetId, quote, meaning] = linkedPassages[to];
-    if (repeatsQuotation(quote, avoid)) continue;
-    const byId = passagesById(rows);
-    const origin = byId.get(frame.sourceId);
     const target = byId.get('rysxguji-' + targetId);
-    if (!origin || origin.textHash !== frame.textHash || origin.text !== frame.fullText ||
-        origin.source !== frame.source || origin.chapter !== frame.chapterLabel ||
-        origin.corpusVersion !== frame.corpusVersion || frame.fullText.slice(frame.quoteStart, frame.quoteEnd) !== frame.quote ||
-        !target || target.corpusVersion !== frame.corpusVersion || !target.text.includes(quote)) continue;
-    return { target, quote, meaning, reflection, knowledge: { topics: [topic], relation: { type, description } },
+    if (!target || target.corpusVersion !== frame.corpusVersion || !target.text.includes(quote) ||
+        repeatsQuotation(quote, avoid)) continue;
+    const sense = word && senses?.[word.label];
+    return { target, quote, meaning, reflection, knowledge: { ...(sense ? { sense } : {}), topics: [topic], relation: { type, description } },
       ...(!word && frame.quote === witness ? { labels: labels.split('|') } : {}) };
   }
   return undefined;
