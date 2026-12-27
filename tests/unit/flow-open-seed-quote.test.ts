@@ -46,6 +46,16 @@ test('recognizes only a single complete Han quotation and refuses malformed requ
   }
 });
 
+test('the previous clause can stay inside one speaker’s quote but cannot cross speakers', async () => {
+  const scope = await resolveContentScope();
+  const same = row('one', '子曰：「三人行，必有我师焉。」');
+  jest.mocked(corpus.flowCorpus).mockResolvedValue([same]);
+  expect((await readerQuotation('必有我师焉上一句', scope)).adjacent).toMatchObject({ quote: '三人行，', quoteStart: 4 });
+  const other = row('two', '甲曰：「三人行。」乙曰：「必有我师焉。」');
+  jest.mocked(corpus.flowCorpus).mockResolvedValue([other]);
+  expect((await readerQuotation('必有我师焉上一句', scope)).adjacent).toBeUndefined();
+});
+
 test.each([
   ['甲曰：“穷则独善其身。”乙曰：“达则兼善天下。”', '上一句'],
   ['有人问，达则兼善天下。', '上句'],

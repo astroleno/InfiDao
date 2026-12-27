@@ -207,6 +207,15 @@ test.each([
   expect(next?.quote).toBe(linkedPassages[target][1]);
 });
 
+test.each([['同', 'broth'], ['不同', 'limits'], ['和', 'limits']] as const)(
+  'the exact selectable word %s keeps its own meaning in the harmony passage', async (label, target) => {
+    const frame = await checked('harmony');
+    const word = visible(frame).find(w => w.text === label)!;
+    const result = linkedReading(frame, { ...word, label }, [frame.quote], await flowCorpus());
+    expect(result?.quote).toBe(linkedPassages[target][1]);
+  },
+);
+
 test.each([
   ['order', '知', 'know'], ['river', '川上', 'ripples'], ['reeds', '道', 'steps'], ['steps', '自卑', 'humble'],
   ['water', '寿', 'moon'], ['still', '未尝', 'nature'], ['nature', '天', 'calling'], ['music', '形', 'waiting'],
