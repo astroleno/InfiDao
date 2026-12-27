@@ -2,7 +2,7 @@
 // Uses fixed planning terms and local edition data. No model or network.
 const { resolve } = require('node:path');
 const read = file => require(resolve('src/lib', file + '.ts'));
-const { candidatesFor } = read('flow/candidates');
+const { candidatesFor, flowCorpus } = read('flow/candidates');
 const { compactCandidates } = read('flow/context');
 const { readerQuotation } = read('flow/open-seed-quote');
 const { readingLinks, linkedPassages } = read('flow/reading-links');
@@ -19,6 +19,21 @@ const examples = [
   ['堆土 风雨', '积土成山'],
   ['站得高 看得远', '登高而招'],
 ];
+// Keep the other exploratory prompts, including known misses, alongside the
+// eight targeted examples. Expected strings use this edition's punctuation.
+const exploratory = [
+  ['堆山 最后一筐', '九仞'],
+  ['环境 熏陶', '蓬生麻中'],
+  ['周围的人 潜移默化', '蓬生麻中'],
+  ['积少成多 江河', '积水成渊'],
+  ['行路 积少成多', '不积蹞步'],
+  ['青色 染料', '青、取之于蓝'],
+  ['水 结冰', '冰、水为之'],
+  ['学习 超越老师', '取之于蓝'],
+  ['鱼 熊掌', '鱼，我所欲也'],
+  ['慎独 独处', '慎其独'],
+  ['堆山 丢掉最后一筐', '功亏一篑'],
+];
 const previous = [
   ['「思而不學則殆」的上一句呢？', '学而不思，则罔；'],
   ['达则兼善天下上半句', '穷则独善其身，'],
@@ -29,7 +44,9 @@ const previous = [
 
 async function replay() {
   const ranks = [];
-  for (const [clues, expected] of examples) {
+  const corpus = await flowCorpus();
+  for (const [clues, expected] of [...examples, ...exploratory]) {
+    if (!corpus.some(row => row.text.includes(expected))) throw new Error('Missing text: ' + expected);
     const terms = clues.split(' ');
     const rows = await candidatesFor(terms, '', new Set());
     const { input } = compactCandidates(rows, terms);
@@ -45,6 +62,6 @@ async function replay() {
   }
   const crossBook = readingLinks.filter(([from, , to]) =>
     linkedPassages[from][0].split('-')[0] !== linkedPassages[to][0].split('-')[0]).length;
-  console.log(JSON.stringify({ links: readingLinks.length, crossBook, ranks, verified }));
+  console.log(JSON.stringify({ links: readingLinks.length, crossBook, ranks, targeted: examples.length, inSix: ranks.filter(r => r && r <= 6).length, verified }));
 }
 replay().finally(resetContentStore).catch(error => { console.error(error); process.exitCode = 1; });
