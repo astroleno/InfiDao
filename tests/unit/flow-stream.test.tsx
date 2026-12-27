@@ -1726,6 +1726,35 @@ describe('reading intent across controls', () => {
   beforeEach(() => { jest.useFakeTimers(); });
   afterEach(() => { cleanup(); jest.useRealTimers(); });
 
+  test('a reader pause softens the next second of drift, while opening the menu leaves cruise speed alone', () => {
+    const options = { ...props, paused: false, reducedMotion: false, onResume: jest.fn() };
+    const view = render(<FlowStream {...options} />);
+    const panel = screen.getByRole('generic', { name: '经文阅读' });
+    Object.defineProperties(panel, { clientHeight: { value: 844 }, clientWidth: { value: 390 }, scrollHeight: { value: 3000 } });
+    const advance = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
+    const resume = () => {
+      view.rerender(<FlowStream {...options} />);
+      advance(16);
+      const start = panel.scrollTop;
+      advance(1008);
+      return panel.scrollTop - start;
+    };
+    advance(32);
+    fireEvent.click(screen.getByRole('button', { name: '更多阅读选项' }));
+    view.rerender(<FlowStream {...options} paused />);
+    advance(64);
+    fireEvent.click(screen.getByRole('button', { name: '关闭阅读选项' }));
+    // Allow one display frame for the idle scheduler to wake on resume.
+    expect(resume()).toBeCloseTo(12, 0);
+    fireEvent.keyDown(panel, { key: ' ' });
+    view.rerender(<FlowStream {...options} paused />);
+    const stopped = panel.scrollTop;
+    advance(10000);
+    expect(panel.scrollTop).toBe(stopped);
+    fireEvent.click(screen.getByRole('button', { name: '继续流动' }));
+    expect(resume()).toBeCloseTo(8, 0);
+  });
+
   test('assistive clicks without a preceding press can resume a paused passage', () => {
     const onResume = jest.fn();
     render(<FlowStream {...props} reducedMotion={false} onResume={onResume} />);

@@ -394,6 +394,7 @@ export function FlowStream(props: Props) {
     if (!target || !panelRef.current?.contains(target.heading) || document.querySelector('[aria-modal="true"]')) return;
     target.heading.tabIndex = -1;
     positionAt(target.heading);
+    scrollMotion.easeBackIn();
     props.onRead(target.entry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meaningFor]);
@@ -563,6 +564,8 @@ export function FlowStream(props: Props) {
       if (!height) return false;
       const nativeTop = scrollMotion.position(panel.scrollTop), activeElement = document.activeElement;
       fastManualScroll = manualScroll.sample(nativeTop, time, height);
+      if (manualScroll.movedBack && !live.current.paused && !live.current.reducedMotion && !live.current.sourceOpen &&
+        !arrivalCovered.current && live.current.autoScroll !== false) scrollMotion.easeBackIn();
       fastReading.current = fastManualScroll;
       // The last quality tier keeps the optics still; reading motion is unchanged.
       const quality = budget.settings;
@@ -897,6 +900,7 @@ export function FlowStream(props: Props) {
         probe({ time, cpuMs, totalWords, visibleWords: cachedRuns.length,
           indexedWordsVisited: frameWordsVisited, activeParts: activeParts.size, visibleParts: visibleParts.length,
           scrollTop: top, nativeScrollTop: panel.scrollTop, scrollRemainder: remainder,
+          autoScrollPxPerSecond: playing ? scrollMotion.pixelsPerSecond : 0,
           fastManualScroll, opticalEnergy: energy.value, idle: cadence.delay(time) > 0, moved, qualityTier: budget.tier, lens: lastLens,
           material: drawn && { calm: calmGlass, zone: drawn.settings.zone, flare: drawn.settings.flare,
             adhesion: drawn.settings.adhesion, ripple: drawn.settings.ripple, dispersion: drawn.settings.dispersion,
@@ -1175,6 +1179,13 @@ export function FlowStream(props: Props) {
     if (panelRef.current) props.onScroll(scrollMotion.position(panelRef.current.scrollTop));
     props.onPause();
   };
+  const pauseForReading = () => {
+    // Only a deliberate pause teaches pace. Opening a menu, pressing a word
+    // or focusing a control also freezes the stream, but is not a reread.
+    if (!props.reducedMotion && props.autoScroll !== false) scrollMotion.easeBackIn();
+    pause();
+    if (props.firstHint) props.onLearnPause?.();
+  };
   const showMeaning = (entry: StreamEntry, resume = !props.paused && !props.reducedMotion, trigger: HTMLElement | null = null) => {
     if (!explanationLabel(entry.frame)) return;
     if (lens.current.active) { lensHeld.current = true; lens.current.hold(); }
@@ -1357,10 +1368,8 @@ export function FlowStream(props: Props) {
         const wasPlaying = start?.resume ?? !props.paused;
         if (blank && !wasPlaying && props.onResume && !props.reducedMotion && props.autoScroll !== false && !window.getSelection()?.toString()) {
           resumeReading();
-        } else {
-          pause();
-          if (blank && wasPlaying && props.firstHint) props.onLearnPause?.();
-        }
+        } else if (blank && wasPlaying) pauseForReading();
+        else pause();
       }}
       onScroll={onScroll}
       onKeyDown={event => {
@@ -1373,7 +1382,7 @@ export function FlowStream(props: Props) {
           event.preventDefault();
           if (event.repeat) return;
           if (props.paused) resumeReading();
-          else { pause(); if (props.firstHint) props.onLearnPause?.(); }
+          else pauseForReading();
           return;
         }
         const editing = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]');
